@@ -1,0 +1,503 @@
+<?php
+
+declare(strict_types=1);
+
+namespace InvitationCard\Controllers;
+
+use InvitationCard\Core\Controller;
+use InvitationCard\Core\Response;
+use InvitationCard\Models\AlbumModel;
+use InvitationCard\Models\InviteModel;
+use InvitationCard\Models\PhotoModel;
+use InvitationCard\Models\WishModel;
+use InvitationCard\Services\IcsGenerator;
+use InvitationCard\Services\ImageService;
+use InvitationCard\Services\LunarCalendar;
+use InvitationCard\Services\RateLimiter;
+use InvitationCard\Services\VietQrService;
+
+/**
+ * Điều khiển các trang công khai: trang cưới, thiệp cá nhân hóa, album ảnh, lịch sự kiện và media.
+ */
+final class HomeController extends Controller
+{
+    public function index(): void
+    {
+        $this->renderWeddingPage(null);
+    }
+
+    /** @param array<string, string> $params */
+    public function invite(array $params): void
+    {
+        $slug = trim((string) ($params['slug'] ?? ''));
+        if ($slug === '') {
+            Response::notFound();
+        }
+
+        $inviteModel = new InviteModel($this->app->db());
+        $invite = $inviteModel->findBySlug($slug);
+        if ($invite === null) {
+            $redirected = $inviteModel->findByOldSlug($slug);
+            if ($redirected !== null && !empty($redirected['slug'])) {
+                Response::redirect('/moi/' . rawurlencode((string) $redirected['slug']), 301);
+            }
+            Response::notFound();
+        }
+
+        if ($this->currentAdmin() === null) {
+            $inviteModel->markOpened((int) $invite['id']);
+        }
+
+        $this->renderWeddingPage($invite);
+    }
+
+    public function unlockSite(): void
+    {
+        $this->requireCsrf();
+        $limiter = new RateLimiter($this->app->db());
+        $ip = $this->request->ip();
+
+        if (!$limiter->allowed('site_unlock', $ip)) {
+            $this->app->session()->flash('error', 'Bạn đã thử quá nhiều lần. Vui lòng đợi 15 phút.');
+            Response::redirect('/');
+        }
+
+        $password = $this->request->rawInput('password');
+        $hash = $this->settings->get('site_password_hash');
+        if ($hash !== '' && password_verify($password, $hash)) {
+            $limiter->clear('site_unlock', $ip);
+            $this->app->session()->set('site_unlocked', true);
+            $next = $this->request->input('next', '/');
+            if (!str_starts_with($next, '/') || str_starts_with($next, '//')) {
+                $next = '/';
+            }
+            Response::redirect($next);
+        }
+
+        $limiter->hit('site_unlock', $ip);
+        $this->app->session()->flash('error', 'Mật khẩu truy cập trang chưa chính xác.');
+        Response::redirect('/');
+    }
+
+    /** @param array<string, string> $params */
+    public function album(array $params): void
+    {
+        $this->guardSiteLock();
+        $slug = (string) ($params['slug'] ?? '');
+        $albumModel = new AlbumModel($this->app->db());
+        $album = $albumModel->findBySlug($slug);
+        if ($album === null || ($album['visibility'] === 'hidden' && $this->currentAdmin() === null)) {
+            Response::notFound();
+        }
+
+        if (!$this->isAlbumUnlocked($album)) {
+            $this->view('public/locked', [
+                'title' => 'Album được bảo vệ mật khẩu',
+                'actionUrl' => '/album/' . rawurlencode($slug) . '/unlock',
+                'heading' => 'Album: ' . (string) $album['title'],
+                'subtitle' => 'Vui lòng nhập mật khẩu để xem hình ảnh trong album này.',
+                'next' => '/album/' . rawurlencode($slug),
+            ], 'bare');
+        }
+
+        $photoModel = new PhotoModel($this->app->db());
+        $photos = $photoModel->byAlbum((int) $album['id'], $this->currentAdmin() === null);
+
+        $this->view('public/album', [
+            'title' => (string) $album['title'],
+            'album' => $album,
+            'photos' => $photos,
+            'theme' => $this->activeTheme(),
+        ], 'public');
+    }
+
+    /** @param array<string, string> $params */
+    public function unlockAlbum(array $params): void
+    {
+        $this->requireCsrf();
+        $slug = (string) ($params['slug'] ?? '');
+        $albumModel = new AlbumModel($this->app->db());
+        $album = $albumModel->findBySlug($slug);
+        if ($album === null) {
+            Response::notFound();
+        }
+
+        $limiter = new RateLimiter($this->app->db());
+        $ip = $this->request->ip();
+        if (!$limiter->allowed('album_unlock', $ip)) {
+            $this->app->session()->flash('error', 'Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.');
+            Response::redirect('/album/' . rawurlencode($slug));
+        }
+
+        $password = $this->request->rawInput('password');
+        if (!empty($album['password_hash']) && password_verify($password, (string) $album['password_hash'])) {
+            $limiter->clear('album_unlock', $ip);
+            $unlocked = (array) $this->app->session()->get('unlocked_albums', []);
+            $unlocked[] = (int) $album['id'];
+            $this->app->session()->set('unlocked_albums', array_values(array_unique($unlocked)));
+            Response::redirect('/album/' . rawurlencode($slug));
+        }
+
+        $limiter->hit('album_unlock', $ip);
+        $this->app->session()->flash('error', 'Mật khẩu album chưa chính xác.');
+        Response::redirect('/album/' . rawurlencode($slug));
+    }
+
+    /** @param array<string, string> $params */
+    public function downloadAlbumZip(array $params): void
+    {
+        $this->guardSiteLock();
+        if ($this->settings->get('album_download_enabled', '1') !== '1' && $this->currentAdmin() === null) {
+            Response::notFound();
+        }
+        if (!class_exists(\ZipArchive::class)) {
+            $this->app->session()->flash('error', 'Máy chủ chưa kích hoạt tiện ích nén ZIP.');
+            Response::redirect('/album/' . rawurlencode((string) ($params['slug'] ?? '')));
+        }
+
+        $albumModel = new AlbumModel($this->app->db());
+        $album = $albumModel->findBySlug((string) ($params['slug'] ?? ''));
+        if ($album === null || !$this->isAlbumUnlocked($album)) {
+            Response::notFound();
+        }
+
+        $photoModel = new PhotoModel($this->app->db());
+        $photos = $photoModel->byAlbum((int) $album['id'], true);
+        if ($photos === []) {
+            $this->app->session()->flash('error', 'Album hiện chưa có ảnh để tải xuống.');
+            Response::redirect('/album/' . rawurlencode((string) $album['slug']));
+        }
+
+        $tmpZip = tempnam(sys_get_temp_dir(), 'ic_zip_');
+        if ($tmpZip === false) {
+            Response::notFound();
+        }
+
+        $zip = new \ZipArchive();
+        if ($zip->open($tmpZip, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+            @unlink($tmpZip);
+            Response::notFound();
+        }
+
+        foreach ($photos as $idx => $photo) {
+            $key = (string) $photo['file_key'];
+            $ext = (string) $photo['ext'];
+            $path = $this->app->basePath('storage/uploads/photos/' . substr($key, 0, 2) . '/' . $key . '_o.' . $ext);
+            if (is_file($path)) {
+                $zip->addFile($path, sprintf('%03d_%s.%s', $idx + 1, $key, $ext));
+            }
+        }
+        $zip->close();
+
+        $content = (string) file_get_contents($tmpZip);
+        @unlink($tmpZip);
+        Response::downloadContent($content, 'album-' . (string) $album['slug'] . '.zip', 'application/zip');
+    }
+
+    /** @param array<string, string> $params */
+    public function calendar(array $params): void
+    {
+        $eventId = (string) ($params['id'] ?? '');
+        $events = $this->settings->events();
+        $target = null;
+        foreach ($events as $ev) {
+            if (($ev['id'] ?? '') === $eventId) {
+                $target = $ev;
+                break;
+            }
+        }
+        if ($target === null) {
+            Response::notFound();
+        }
+
+        $couple = $this->settings->get('groom_name') . ' & ' . $this->settings->get('bride_name');
+        $ics = IcsGenerator::buildEvent(
+            $eventId,
+            (string) ($target['title'] ?? 'Lễ cưới') . ' - ' . $couple,
+            (string) ($target['date'] ?? $this->settings->get('wedding_date')),
+            (string) ($target['time'] ?? '09:00'),
+            (string) ($target['end_time'] ?? '13:00'),
+            trim((string) ($target['venue'] ?? '') . ', ' . (string) ($target['address'] ?? ''), ', '),
+            'Trân trọng kính mời tham dự lễ cưới của ' . $couple
+        );
+
+        Response::downloadContent($ics, 'lich-cuoi-' . $eventId . '.ics', 'text/calendar; charset=utf-8');
+    }
+
+    public function vietqrPayload(): void
+    {
+        $side = $this->request->query('side', 'groom');
+        $amount = max(0, min(500_000_000, (int) $this->request->query('amount', '0')));
+        $note = $this->request->query('note', '');
+
+        $prefix = $side === 'bride' ? 'gift_bride_' : 'gift_groom_';
+        $bin = $this->settings->get($prefix . 'bank_bin');
+        $account = $this->settings->get($prefix . 'account');
+        if ($bin === '' || $account === '') {
+            Response::json(['ok' => false, 'error' => 'Tài khoản chưa được cấu hình.'], 404);
+        }
+
+        $payload = VietQrService::buildPayload($bin, $account, $amount, $note);
+        Response::json([
+            'ok' => $payload !== '',
+            'payload' => $payload,
+            'amount' => $amount,
+            'note' => VietQrService::sanitizeNote($note),
+        ]);
+    }
+
+    /** @param array<string, string> $params */
+    public function serveMedia(array $params): void
+    {
+        $type = (string) ($params['type'] ?? '');
+        $sub = (string) ($params['sub'] ?? '');
+        $file = (string) ($params['file'] ?? '');
+
+        if ($type === 'photos') {
+            if (!preg_match('/^[0-9a-f]{2}$/', $sub) || !preg_match('/^[0-9a-f]{32}_[omt]\.(jpg|png|webp|gif)$/', $file)) {
+                Response::notFound();
+            }
+            $path = $this->app->basePath('storage/uploads/photos/' . $sub . '/' . $file);
+        } elseif ($type === 'audio') {
+            if (!preg_match('/^[0-9a-f]{32}\.(mp3|m4a|ogg)$/', $file)) {
+                Response::notFound();
+            }
+            $path = $this->app->basePath('storage/uploads/media/' . $file);
+        } else {
+            Response::notFound();
+        }
+
+        if (!is_file($path)) {
+            Response::notFound();
+        }
+
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        $mimeMap = [
+            'jpg' => 'image/jpeg',
+            'png' => 'image/png',
+            'webp' => 'image/webp',
+            'gif' => 'image/gif',
+            'mp3' => 'audio/mpeg',
+            'm4a' => 'audio/mp4',
+            'ogg' => 'audio/ogg',
+        ];
+        $mime = $mimeMap[$ext] ?? 'application/octet-stream';
+        $size = (int) filesize($path);
+        $mtime = (int) filemtime($path);
+        $etag = '"' . dechex($mtime) . '-' . dechex($size) . '"';
+
+        Response::sendSecurityHeaders();
+        header('Cache-Control: public, max-age=2592000');
+        header('ETag: ' . $etag);
+        header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $mtime) . ' GMT');
+
+        if ($type === 'audio') {
+            $this->streamWithRange($path, $size, $mime);
+        }
+
+        if (trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')) === $etag) {
+            http_response_code(304);
+            exit;
+        }
+
+        header('Content-Type: ' . $mime);
+        header('Content-Length: ' . $size);
+        readfile($path);
+        exit;
+    }
+
+    public function health(): void
+    {
+        $ok = (int) $this->app->db()->fetchColumn('SELECT 1') === 1;
+        Response::json([
+            'ok' => $ok,
+            'app' => $this->app->config('app.name'),
+            'version' => $this->app->config('app.version'),
+            'time' => date('c'),
+        ], $ok ? 200 : 503);
+    }
+
+    /** @param array<string, mixed>|null $invite */
+    private function renderWeddingPage(?array $invite): void
+    {
+        $isAdmin = $this->currentAdmin() !== null;
+        if (!$isAdmin && $this->settings->get('is_published', '1') !== '1') {
+            $this->view('public/locked', [
+                'title' => 'Trang cưới đang được hoàn thiện',
+                'heading' => $this->settings->get('groom_name') . ' & ' . $this->settings->get('bride_name'),
+                'subtitle' => 'Trang thiệp cưới đang được cập nhật nội dung và sẽ sớm mở đón Quý khách.',
+                'actionUrl' => '',
+                'next' => '/',
+            ], 'bare', 503);
+        }
+
+        $this->guardSiteLock();
+
+        $events = $this->settings->events();
+        foreach ($events as &$ev) {
+            $ev['lunar'] = LunarCalendar::fromSolarString((string) ($ev['date'] ?? ''));
+            $ev['google_cal'] = IcsGenerator::googleCalendarUrl(
+                (string) ($ev['title'] ?? 'Lễ cưới') . ' - ' . $this->settings->get('groom_name') . ' & ' . $this->settings->get('bride_name'),
+                (string) ($ev['date'] ?? ''),
+                (string) ($ev['time'] ?? '09:00'),
+                (string) ($ev['end_time'] ?? '13:00'),
+                trim((string) ($ev['venue'] ?? '') . ', ' . (string) ($ev['address'] ?? ''), ', '),
+                'Trân trọng kính mời tham dự lễ cưới.'
+            );
+        }
+        unset($ev);
+
+        $albumModel = new AlbumModel($this->app->db());
+        $photoModel = new PhotoModel($this->app->db());
+        $wishModel = new WishModel($this->app->db());
+
+        $groomBin = $this->settings->get('gift_groom_bank_bin');
+        $groomAcct = $this->settings->get('gift_groom_account');
+        $brideBin = $this->settings->get('gift_bride_bank_bin');
+        $brideAcct = $this->settings->get('gift_bride_account');
+
+        $giftAccounts = [];
+        if ($groomBin !== '' && $groomAcct !== '') {
+            $giftAccounts[] = [
+                'side' => 'groom',
+                'label' => 'Mừng cưới Nhà Trai',
+                'bank_name' => $this->settings->get('gift_groom_bank_name', 'Vietcombank'),
+                'account' => $groomAcct,
+                'holder' => $this->settings->get('gift_groom_holder', 'NGUYEN THIEN DOAN'),
+                'branch' => $this->settings->get('gift_groom_branch', 'PGD Sông Vệ'),
+                'qr_image' => $this->settings->get('gift_groom_qr_image', '/assets/img/qr-vietcombank.jpg'),
+                'payload' => VietQrService::buildPayload($groomBin, $groomAcct),
+            ];
+        }
+        if ($brideBin !== '' && $brideAcct !== '') {
+            $giftAccounts[] = [
+                'side' => 'bride',
+                'label' => 'Mừng cưới Nhà Gái',
+                'bank_name' => $this->settings->get('gift_bride_bank_name'),
+                'account' => $brideAcct,
+                'holder' => $this->settings->get('gift_bride_holder', 'NGUYEN THI TUYET ANH'),
+                'branch' => $this->settings->get('gift_bride_branch'),
+                'qr_image' => '',
+                'payload' => VietQrService::buildPayload($brideBin, $brideAcct),
+            ];
+        }
+
+        $theme = $this->activeTheme();
+        $cardStyle = $this->request->query('card');
+        $cardStyles = $this->app->config('card_styles', []);
+        if (!isset($cardStyles[$cardStyle])) {
+            $cardStyle = $this->settings->get('card_style', 'wax-seal');
+        }
+
+        $this->view('public/wedding', [
+            'title' => $this->settings->get('groom_name') . ' & ' . $this->settings->get('bride_name'),
+            'theme' => $theme,
+            'themes' => $this->app->config('themes', []),
+            'cardStyle' => $cardStyle,
+            'cardStyles' => $cardStyles,
+            'invite' => $invite,
+            'voice' => InviteModel::buildVoice($invite),
+            'weddingLunar' => LunarCalendar::fromSolarString($this->settings->get('wedding_date')),
+            'events' => $events,
+            'stories' => $this->settings->stories(),
+            'albums' => $albumModel->listAll(true),
+            'photos' => $photoModel->recentApproved(18),
+            'wishes' => $wishModel->approved(50),
+            'giftAccounts' => $giftAccounts,
+            'editMode' => $isAdmin && $this->request->query('preview') !== 'guest',
+        ], 'public');
+    }
+
+    private function guardSiteLock(): void
+    {
+        if ($this->currentAdmin() !== null) {
+            return;
+        }
+        $hash = $this->settings->get('site_password_hash');
+        if ($hash !== '' && !$this->app->session()->get('site_unlocked', false)) {
+            $this->view('public/locked', [
+                'title' => 'Trang cưới riêng tư',
+                'heading' => $this->settings->get('groom_name') . ' & ' . $this->settings->get('bride_name'),
+                'subtitle' => 'Trang thiệp cưới này yêu cầu mật khẩu từ gia chủ để xem thông tin chi tiết.',
+                'actionUrl' => '/unlock',
+                'next' => $this->request->path(),
+            ], 'bare');
+        }
+    }
+
+    /** @param array<string, mixed> $album */
+    private function isAlbumUnlocked(array $album): bool
+    {
+        if ($this->currentAdmin() !== null || $album['visibility'] === 'public') {
+            return true;
+        }
+        if ($album['visibility'] === 'password') {
+            $unlocked = (array) $this->app->session()->get('unlocked_albums', []);
+            return in_array((int) $album['id'], $unlocked, true);
+        }
+
+        return false;
+    }
+
+    private function activeTheme(): string
+    {
+        $themes = $this->app->config('themes', []);
+        $requested = $this->request->query('theme');
+        if ($requested !== '' && isset($themes[$requested])) {
+            return $requested;
+        }
+        $saved = $this->settings->get('theme', 'ivory-gold');
+
+        return isset($themes[$saved]) ? $saved : 'ivory-gold';
+    }
+
+    private function streamWithRange(string $path, int $size, string $mime): never
+    {
+        $start = 0;
+        $end = $size - 1;
+        $status = 200;
+
+        $range = (string) ($_SERVER['HTTP_RANGE'] ?? '');
+        if ($range !== '' && preg_match('/^bytes=(\d*)-(\d*)$/', trim($range), $m)) {
+            if ($m[1] !== '') {
+                $start = (int) $m[1];
+                if ($m[2] !== '') {
+                    $end = min((int) $m[2], $size - 1);
+                }
+            } elseif ($m[2] !== '') {
+                $start = max(0, $size - (int) $m[2]);
+            }
+            if ($start > $end || $start >= $size) {
+                http_response_code(416);
+                header('Content-Range: bytes */' . $size);
+                exit;
+            }
+            $status = 206;
+        }
+
+        $length = $end - $start + 1;
+        http_response_code($status);
+        header('Content-Type: ' . $mime);
+        header('Accept-Ranges: bytes');
+        header('Content-Length: ' . $length);
+        if ($status === 206) {
+            header("Content-Range: bytes {$start}-{$end}/{$size}");
+        }
+
+        $fp = fopen($path, 'rb');
+        if ($fp !== false) {
+            fseek($fp, $start);
+            $remaining = $length;
+            while ($remaining > 0 && !feof($fp)) {
+                $chunk = fread($fp, min(65536, $remaining));
+                if ($chunk === false || $chunk === '') {
+                    break;
+                }
+                echo $chunk;
+                $remaining -= strlen($chunk);
+            }
+            fclose($fp);
+        }
+        exit;
+    }
+}
