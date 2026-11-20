@@ -1,0 +1,166 @@
+/* Giao diện trình chiếu toàn màn hình tại sảnh tiệc cưới */
+.slideshow-shell {
+    min-height: 100vh;
+    background: #0d1117;
+    color: #f4f1ea;
+    display: flex;
+    flex-direction: column;
+}
+
+.ss-header {
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ss-kicker {
+    margin: 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #d8b774;
+}
+
+.ss-title {
+    margin: 2px 0 0;
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+}
+
+.ss-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.ss-controls .btn-outline {
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #f4f1ea;
+}
+
+.ss-controls .btn-ghost {
+    color: #a1a1aa;
+}
+
+.ss-main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+    padding: 20px 28px 28px;
+}
+
+.ss-stage {
+    position: relative;
+    background: #161b22;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    min-height: 70vh;
+}
+
+.ss-stage img {
+    max-width: 100%;
+    max-height: 78vh;
+    object-fit: contain;
+    transition: opacity 0.45s ease;
+}
+
+.ss-placeholder {
+    text-align: center;
+    padding: 40px;
+    max-width: 520px;
+}
+
+.ss-monogram {
+    font-family: var(--font-display);
+    font-size: 4rem;
+    color: #d8b774;
+    margin: 0 0 12px;
+}
+
+.ss-hint {
+    color: #9ca3af;
+    font-size: 0.92rem;
+}
+
+.ss-caption-bar {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    padding: 12px 18px;
+    border-radius: 10px;
+    background: rgba(13, 17, 23, 0.78);
+    backdrop-filter: blur(8px);
+    font-size: 0.96rem;
+}
+
+.ss-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.ss-qr-panel,
+.ss-wish-panel {
+    background: #161b22;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 20px;
+}
+
+.ss-panel-title {
+    margin: 0 0 14px;
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #d8b774;
+    font-weight: 600;
+}
+
+.ss-qr-box {
+    width: 196px;
+    height: 196px;
+    margin: 0 auto 12px;
+    background: #ffffff;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.ss-qr-box svg {
+    width: 100%;
+    height: 100%;
+}
+
+.ss-qr-url {
+    margin: 0;
+    font-size: 0.78rem;
+    color: #9ca3af;
+    text-align: center;
+    word-break: break-all;
+}
+
+.ss-wish-panel {
+    flex: 1;
+}
+
+.ss-wish-box {
+    font-size: 0.96rem;
+    line-height: 1.65;
+}
+
+.ss-wish-author {
+    margin-top: 12px;
+    font-weight: 600;
+    color: #d8b774;
+}
+
+@media (max-width: 960px) {
+    .ss-main {
+        grid-template-columns: 1fr;
+    }
+}

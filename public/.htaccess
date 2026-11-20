@@ -1,0 +1,11 @@
+Options -Indexes
+RewriteEngine On
+
+# Chặn truy cập tệp ẩn và các tệp cấu hình
+RewriteRule (^|/)\. - [F,L]
+RewriteRule \.(db|sqlite|sql|env|log|ini|sh|bat|md)$ - [F,L,NC]
+
+# Chuyển toàn bộ yêu cầu động về front controller
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L]

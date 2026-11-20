@@ -1,0 +1,195 @@
+/* 4 phong cách thiệp mời mở đầu tương tác */
+.invite-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: color-mix(in srgb, var(--bg) 96%, #000000);
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    transition: opacity 0.55s ease, visibility 0.55s ease;
+}
+
+.invite-overlay.is-dismissed {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.invite-stage {
+    width: min(460px, 100%);
+    text-align: center;
+}
+
+.invite-envelope {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: var(--radius-lg);
+    padding: 44px 30px 36px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.16);
+    overflow: hidden;
+    transition: transform 0.65s ease;
+}
+
+.invite-overlay.is-opening .invite-envelope {
+    transform: scale(1.03);
+}
+
+.env-flap-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 70px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, var(--surface-soft)), transparent);
+    border-bottom: 1px solid var(--border);
+    transform-origin: top center;
+    transition: transform 0.6s ease;
+}
+
+.invite-overlay.is-opening .env-flap-top {
+    transform: rotateX(160deg);
+}
+
+.env-door-left,
+.env-door-right {
+    display: none;
+}
+
+/* Phong cách 2: Thiệp gập cánh cửa */
+.style-gatefold .env-flap-top {
+    display: none;
+}
+
+.style-gatefold .env-door-left,
+.style-gatefold .env-door-right {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 14%;
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface-soft));
+    transition: transform 0.65s ease;
+}
+
+.style-gatefold .env-door-left {
+    left: 0;
+    border-right: 1px solid var(--border);
+}
+
+.style-gatefold .env-door-right {
+    right: 0;
+    border-left: 1px solid var(--border);
+}
+
+.style-gatefold.is-opening .env-door-left {
+    transform: translateX(-100%);
+}
+
+.style-gatefold.is-opening .env-door-right {
+    transform: translateX(100%);
+}
+
+/* Phong cách 3: Cuộn thư truyền thống */
+.style-royal-scroll .invite-envelope {
+    border-radius: 6px;
+    border-top: 10px solid var(--accent);
+    border-bottom: 10px solid var(--accent);
+}
+
+/* Phong cách 4: Tối giản hiện đại */
+.style-minimal-frame .env-flap-top,
+.style-minimal-frame .wax-seal-btn {
+    display: none;
+}
+
+.invite-sheet {
+    position: relative;
+    z-index: 2;
+}
+
+.sheet-kicker {
+    margin: 0 0 12px;
+    font-size: 0.74rem;
+    letter-spacing: 0.24em;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.sheet-monogram {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 8px;
+}
+
+.sheet-couple {
+    margin: 0 0 6px;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 4.5vw, 2.2rem);
+    line-height: 1.2;
+}
+
+.sheet-couple span {
+    font-style: italic;
+    color: var(--accent);
+}
+
+.sheet-date {
+    margin: 0 0 18px;
+    font-size: 0.9rem;
+    letter-spacing: 0.16em;
+    color: var(--text-muted);
+}
+
+.sheet-divider {
+    width: 64px;
+    height: 1px;
+    background: var(--accent);
+    margin: 0 auto 18px;
+    opacity: 0.6;
+}
+
+.sheet-greeting {
+    margin: 0 0 10px;
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: var(--text);
+}
+
+.sheet-body {
+    margin: 0 0 24px;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+}
+
+.wax-seal-btn {
+    position: absolute;
+    top: 38px;
+    right: 24px;
+    z-index: 3;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--accent-contrast) 40%, transparent);
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.invite-skip-btn {
+    margin-top: 16px;
+    background: none;
+    border: 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-decoration: underline;
+}

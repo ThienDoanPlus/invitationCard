@@ -1,0 +1,32 @@
+/* Tối ưu bố cục khi in thiệp giấy và thẻ QR bàn tiệc */
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    body,
+    .admin-body {
+        display: block !important;
+        background: #ffffff !important;
+        color: #111111 !important;
+    }
+
+    .admin-content {
+        padding: 0 !important;
+    }
+
+    .print-workspace {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 24px !important;
+    }
+
+    .print-card-a5,
+    .print-table-tent {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        border: 0 !important;
+        box-shadow: none !important;
+        padding: 12mm !important;
+    }
+}
