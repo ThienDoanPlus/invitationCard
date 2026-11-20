@@ -6,7 +6,7 @@
 /** @var callable $e */
 /** @var callable $asset */
 /** @var callable $csrfToken */
-$activeTheme = $theme ?? ($settings['theme'] ?? 'ivory-gold');
+$activeTheme = $theme ?? ($settings['theme'] ?? 'hoang-kim');
 ?>
 <!doctype html>
 <html lang="<?= $e($lang->code()) ?>" data-theme="<?= $e($activeTheme) ?>">

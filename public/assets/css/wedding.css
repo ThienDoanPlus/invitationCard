@@ -1100,6 +1100,16 @@
     display: inline-block;
 }
 
+.theme-badge {
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: #c23b4b;
+    color: #ffffff;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
 .site-footer.has-editor-dock {
     padding-bottom: 148px;
 }

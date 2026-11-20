@@ -72,7 +72,7 @@
             <span>Giao diện trang cưới</span>
             <select name="theme">
                 <?php foreach ($themes as $key => $info): ?>
-                    <option value="<?= $e($key) ?>" <?= ($settings['theme'] ?? 'ivory-gold') === $key ? 'selected' : '' ?>>
+                    <option value="<?= $e($key) ?>" <?= ($settings['theme'] ?? 'hoang-kim') === $key ? 'selected' : '' ?>>
                         <?= $e($info['name']) ?> (<?= $e($info['category']) ?>)
                     </option>
                 <?php endforeach; ?>

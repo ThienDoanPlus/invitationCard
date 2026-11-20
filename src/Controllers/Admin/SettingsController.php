@@ -49,7 +49,7 @@ final class SettingsController extends Controller
             'hero_subtitle' => mb_substr($this->request->input('hero_subtitle'), 0, 240),
             'opening_quote' => mb_substr($this->request->input('opening_quote'), 0, 300),
             'closing_note' => mb_substr($this->request->input('closing_note'), 0, 300),
-            'theme' => $this->request->input('theme', 'ivory-gold'),
+            'theme' => $this->request->input('theme', 'hoang-kim'),
             'card_style' => $this->request->input('card_style', 'wax-seal'),
             'default_lang' => in_array($this->request->input('default_lang', 'vi'), ['vi', 'en'], true) ? $this->request->input('default_lang', 'vi') : 'vi',
             'is_published' => $this->request->input('is_published') === '1' ? '1' : '0',

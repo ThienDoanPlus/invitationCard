@@ -37,10 +37,13 @@ $showCard = ($settings['invite_card_enabled'] ?? '1') === '1' && (!$editMode || 
 $effectLabels = [
     'none' => 'Tắt hiệu ứng',
     'petals' => 'Cánh hoa đào',
+    'lotus' => 'Cánh sen hồng',
+    'lanterns' => 'Đèn lồng ấm áp',
     'gold' => 'Ánh kim tuyến',
-    'snow' => 'Bông tuyết',
-    'stars' => 'Hạt sao',
+    'snow' => 'Bông tuyết tinh khôi',
+    'stars' => 'Sao đêm & sao băng',
     'leaves' => 'Lá vàng mùa thu',
+    'bubbles' => 'Bọt sóng biển',
 ];
 
 $renderSlotControls = static function (string $slot, bool $hasImage) use ($editMode, $e): string {
@@ -713,7 +716,11 @@ $shareText = 'Trân trọng kính mời đến chung vui trong lễ thành hôn 
         <?php foreach ($themes as $tKey => $tInfo): ?>
             <button type="button"
                     class="theme-chip <?= $theme === $tKey ? 'is-active' : '' ?>"
-                    data-theme-pick="<?= $e($tKey) ?>">
+                    data-theme-pick="<?= $e($tKey) ?>"
+                    data-default-effect="<?= $e($tInfo['default_effect'] ?? 'none') ?>">
+                <?php if (!empty($tInfo['badge'])): ?>
+                    <span class="theme-badge"><?= $e($tInfo['badge']) ?></span>
+                <?php endif; ?>
                 <span class="theme-swatch" style="background: <?= $e($tInfo['accent']) ?>"></span>
                 <span><?= $e($tInfo['name']) ?></span>
             </button>

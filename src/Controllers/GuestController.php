@@ -146,7 +146,7 @@ final class GuestController extends Controller
             'enabled' => $enabled && $album !== null,
             'album' => $album,
             'recentPhotos' => $album ? array_slice($photoModel->byAlbum((int) $album['id'], true), 0, 12) : [],
-            'theme' => $this->settings->get('theme', 'ivory-gold'),
+            'theme' => $this->settings->get('theme', 'hoang-kim'),
         ], 'public');
     }
 

@@ -82,10 +82,10 @@ $pendPct = max(0, 100 - $yesPct - $noPct);
         <form method="post" action="/admin/content/appearance" class="stack-form">
             <?= $csrf() ?>
             <label class="field">
-                <span>Chủ đề giao diện (12 phong cách)</span>
+                <span>Chủ đề giao diện (23 phong cách)</span>
                 <select name="theme">
                     <?php foreach ($themes as $key => $info): ?>
-                        <option value="<?= $e($key) ?>" <?= ($settings['theme'] ?? 'ivory-gold') === $key ? 'selected' : '' ?>>
+                        <option value="<?= $e($key) ?>" <?= ($settings['theme'] ?? 'hoang-kim') === $key ? 'selected' : '' ?>>
                             <?= $e($info['name']) ?> - <?= $e($info['category']) ?>
                         </option>
                     <?php endforeach; ?>

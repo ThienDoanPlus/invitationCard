@@ -23,7 +23,7 @@ final class ContentController extends Controller
 
     private const ALLOWED_SLOTS = ['hero', 'groom', 'bride', 'event', 'quote'];
 
-    private const ALLOWED_EFFECTS = ['none', 'petals', 'gold', 'snow', 'stars', 'leaves'];
+    private const ALLOWED_EFFECTS = ['none', 'petals', 'lotus', 'lanterns', 'gold', 'snow', 'stars', 'leaves', 'bubbles'];
 
     public function inlineSave(): void
     {

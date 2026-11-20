@@ -242,24 +242,30 @@
         });
 
         const palette = {
-            petals: ['#f2c2cf', '#e8a2b4', '#f8dce3'],
-            gold: ['#d8b774', '#e8cf95', '#b9934c'],
-            snow: ['#ffffff', '#e6eff8', '#dce8f5'],
+            petals: ['#f4b8c8', '#e88da5', '#fad8e0'],
+            lotus: ['#f2a7be', '#d97695', '#fae0e8'],
+            lanterns: ['#f59e0b', '#ea580c', '#fcd34d'],
+            gold: ['#d8b774', '#f0d89d', '#b9934c'],
+            snow: ['#ffffff', '#e6eff8', '#d7e5f3'],
             stars: ['#f5e6b8', '#d8b774', '#ffffff'],
-            leaves: ['#d48c46', '#c26d3a', '#e3b261'],
+            leaves: ['#c9863f', '#a65c2e', '#d9a752'],
+            bubbles: ['#7cc6e8', '#bae6fd', '#e0f2fe'],
         };
 
-        const count = Math.min(36, Math.max(18, Math.floor(width / 38)));
+        const count = Math.min(38, Math.max(18, Math.floor(width / 36)));
         const particles = Array.from({ length: count }, () => ({
             x: Math.random() * width,
             y: Math.random() * height,
-            r: 3 + Math.random() * 5,
-            vx: -0.4 + Math.random() * 0.8,
-            vy: 0.45 + Math.random() * 0.9,
+            r: 3.5 + Math.random() * 5.5,
+            vx: -0.38 + Math.random() * 0.76,
+            vy: 0.45 + Math.random() * 0.85,
             angle: Math.random() * Math.PI * 2,
-            spin: -0.025 + Math.random() * 0.05,
+            spin: -0.024 + Math.random() * 0.048,
+            phase: Math.random() * Math.PI * 2,
             ci: Math.floor(Math.random() * 3),
         }));
+
+        let meteor = null;
 
         const render = () => {
             ctx.clearRect(0, 0, width, height);
@@ -268,45 +274,110 @@
                 return;
             }
             const colors = palette[activeEffect] || palette.petals;
+            const rising = activeEffect === 'lanterns' || activeEffect === 'bubbles';
+
             for (const p of particles) {
                 p.x += p.vx + Math.sin(p.angle) * 0.35;
-                p.y += p.vy;
+                p.y += rising ? -p.vy * 0.75 : p.vy;
                 p.angle += p.spin;
-                if (p.y > height + 12) {
-                    p.y = -12;
+                p.phase += 0.04;
+
+                if (!rising && p.y > height + 16) {
+                    p.y = -16;
+                    p.x = Math.random() * width;
+                } else if (rising && p.y < -18) {
+                    p.y = height + 18;
                     p.x = Math.random() * width;
                 }
-                if (p.x < -12) p.x = width + 12;
-                if (p.x > width + 12) p.x = -12;
+                if (p.x < -16) p.x = width + 16;
+                if (p.x > width + 16) p.x = -16;
 
                 ctx.save();
                 ctx.translate(p.x, p.y);
-                ctx.rotate(p.angle);
                 ctx.fillStyle = colors[p.ci];
-                ctx.globalAlpha = 0.65;
-                if (activeEffect === 'snow' || activeEffect === 'gold') {
+
+                if (activeEffect === 'lanterns') {
+                    const glow = 0.55 + Math.sin(p.phase) * 0.2;
+                    ctx.globalAlpha = glow * 0.35;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.r * 2.1, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = glow;
+                    ctx.beginPath();
+                    ctx.roundRect ? ctx.roundRect(-p.r * 0.65, -p.r * 0.85, p.r * 1.3, p.r * 1.7, 3) : ctx.rect(-p.r * 0.65, -p.r * 0.85, p.r * 1.3, p.r * 1.7);
+                    ctx.fill();
+                } else if (activeEffect === 'bubbles') {
+                    ctx.globalAlpha = 0.45;
+                    ctx.strokeStyle = colors[p.ci];
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.r * 0.9, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.globalAlpha = 0.16;
+                    ctx.fill();
+                } else if (activeEffect === 'snow' || activeEffect === 'gold') {
+                    ctx.globalAlpha = activeEffect === 'gold' ? (0.45 + Math.sin(p.phase) * 0.35) : 0.72;
                     ctx.beginPath();
                     ctx.arc(0, 0, p.r * 0.55, 0, Math.PI * 2);
                     ctx.fill();
                 } else if (activeEffect === 'stars') {
+                    ctx.rotate(p.angle * 0.5);
+                    ctx.globalAlpha = 0.4 + Math.abs(Math.sin(p.phase)) * 0.55;
                     ctx.beginPath();
                     ctx.moveTo(0, -p.r);
-                    ctx.lineTo(p.r * 0.35, -p.r * 0.35);
+                    ctx.lineTo(p.r * 0.28, -p.r * 0.28);
                     ctx.lineTo(p.r, 0);
-                    ctx.lineTo(p.r * 0.35, p.r * 0.35);
+                    ctx.lineTo(p.r * 0.28, p.r * 0.28);
                     ctx.lineTo(0, p.r);
-                    ctx.lineTo(-p.r * 0.35, p.r * 0.35);
+                    ctx.lineTo(-p.r * 0.28, p.r * 0.28);
                     ctx.lineTo(-p.r, 0);
-                    ctx.lineTo(-p.r * 0.35, -p.r * 0.35);
+                    ctx.lineTo(-p.r * 0.28, -p.r * 0.28);
                     ctx.closePath();
                     ctx.fill();
+                } else if (activeEffect === 'lotus') {
+                    ctx.rotate(p.angle);
+                    ctx.globalAlpha = 0.68;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -p.r * 1.15);
+                    ctx.quadraticCurveTo(p.r * 0.9, 0, 0, p.r * 1.15);
+                    ctx.quadraticCurveTo(-p.r * 0.9, 0, 0, -p.r * 1.15);
+                    ctx.fill();
                 } else {
+                    ctx.rotate(p.angle);
+                    ctx.globalAlpha = 0.65;
                     ctx.beginPath();
                     ctx.ellipse(0, 0, p.r, p.r * 0.52, 0, 0, Math.PI * 2);
                     ctx.fill();
                 }
                 ctx.restore();
             }
+
+            // Sao băng thỉnh thoảng lướt qua ở hiệu ứng Đêm sao
+            if (activeEffect === 'stars') {
+                if (!meteor && Math.random() < 0.008) {
+                    meteor = { x: Math.random() * width * 0.8 + width * 0.1, y: Math.random() * height * 0.35, vx: 8, vy: 4.5, life: 1 };
+                }
+                if (meteor) {
+                    ctx.save();
+                    const grad = ctx.createLinearGradient(meteor.x, meteor.y, meteor.x - meteor.vx * 9, meteor.y - meteor.vy * 9);
+                    grad.addColorStop(0, `rgba(245, 230, 184, ${meteor.life})`);
+                    grad.addColorStop(1, 'rgba(245, 230, 184, 0)');
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.moveTo(meteor.x, meteor.y);
+                    ctx.lineTo(meteor.x - meteor.vx * 9, meteor.y - meteor.vy * 9);
+                    ctx.stroke();
+                    ctx.restore();
+                    meteor.x += meteor.vx;
+                    meteor.y += meteor.vy;
+                    meteor.life -= 0.03;
+                    if (meteor.life <= 0) meteor = null;
+                }
+            } else {
+                meteor = null;
+            }
+
             fxRaf = requestAnimationFrame(render);
         };
 

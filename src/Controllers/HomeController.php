@@ -473,9 +473,9 @@ final class HomeController extends Controller
         if ($requested !== '' && isset($themes[$requested])) {
             return $requested;
         }
-        $saved = $this->settings->get('theme', 'ivory-gold');
+        $saved = $this->settings->get('theme', 'hoang-kim');
 
-        return isset($themes[$saved]) ? $saved : 'ivory-gold';
+        return isset($themes[$saved]) ? $saved : 'hoang-kim';
     }
 
     private function streamWithRange(string $path, int $size, string $mime): never

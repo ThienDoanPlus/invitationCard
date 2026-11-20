@@ -37,19 +37,22 @@
         });
     });
 
-    // 2. Chọn giao diện trực tiếp bằng dải thẻ (Theme Chips)
+    // 2. Chọn giao diện trực tiếp bằng dải thẻ (Theme Chips) kèm tự động đồng bộ hiệu ứng đặc trưng
+    const effectSelect = document.getElementById('editor-effect-select');
     document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
         btn.addEventListener('click', async () => {
             const theme = btn.getAttribute('data-theme-pick') || '';
+            const defaultEffect = btn.getAttribute('data-default-effect') || 'none';
             if (!theme) return;
             document.documentElement.setAttribute('data-theme', theme);
             document.querySelectorAll('[data-theme-pick]').forEach((b) => b.classList.toggle('is-active', b === btn));
-            await saveAppearance({ theme });
+            if (window.ICFx) window.ICFx.setEffect(defaultEffect);
+            if (effectSelect) effectSelect.value = defaultEffect;
+            await saveAppearance({ theme, effect: defaultEffect });
         });
     });
 
     // 3. Chọn hiệu ứng rơi, kiểu thiệp mở đầu và trạng thái xuất bản
-    const effectSelect = document.getElementById('editor-effect-select');
     if (effectSelect) {
         effectSelect.addEventListener('change', async () => {
             if (window.ICFx) window.ICFx.setEffect(effectSelect.value);

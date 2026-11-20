@@ -1,34 +1,210 @@
-/* Hệ thống 12 chủ đề giao diện thiết kế riêng cho invitationCard */
+/* Hệ thống 23 chủ đề giao diện và hiệu ứng đặc trưng của invitationCard */
 
-/* 01. Ngọc Ngà (Ivory Gold) */
-[data-theme="ivory-gold"] {
-    --bg: #fbf8f3;
+/* ==========================================================================
+   NHÓM 1: 10 GIAO DIỆN DI SẢN & PHONG CẢNH VIỆT NAM
+   ========================================================================== */
+
+/* 01. Sen hồng */
+[data-theme="sen-hong"] {
+    --bg: #fdf7f9;
     --surface: #ffffff;
-    --surface-soft: #f4ede2;
-    --text: #2a241d;
-    --text-muted: #6f6458;
-    --accent: #9e7b4f;
-    --accent-dark: #7d5f39;
+    --surface-soft: #f7e9ef;
+    --text: #341d26;
+    --text-muted: #785865;
+    --accent: #b34d6b;
+    --accent-dark: #8e3852;
     --accent-contrast: #ffffff;
-    --border: rgba(158, 123, 79, 0.22);
+    --border: rgba(179, 77, 107, 0.22);
 }
 
-/* 02. Bạc Hà Thanh Lịch (Sage Mint) */
-[data-theme="sage-mint"] {
-    --bg: #f4f7f4;
+[data-theme="sen-hong"] .person-card,
+[data-theme="sen-hong"] .event-card {
+    border-top: 3px solid var(--accent);
+}
+
+/* 02. Mai đào */
+[data-theme="mai-dao"] {
+    --bg: #fff9f4;
     --surface: #ffffff;
-    --surface-soft: #e8f0e9;
+    --surface-soft: #fdefe4;
+    --text: #361c1d;
+    --text-muted: #7a5859;
+    --accent: #c23b4b;
+    --accent-dark: #9c2b38;
+    --accent-contrast: #ffffff;
+    --border: rgba(194, 59, 75, 0.22);
+}
+
+[data-theme="mai-dao"] .hero-section {
+    background:
+        radial-gradient(circle at 20% 10%, rgba(235, 185, 72, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 15%, rgba(194, 59, 75, 0.12), transparent 50%),
+        var(--bg);
+}
+
+/* 03. Phố Hội */
+[data-theme="pho-hoi"] {
+    --bg: #fbf3e2;
+    --surface: #fffbf2;
+    --surface-soft: #f2e2c4;
+    --text: #3a2614;
+    --text-muted: #785b3f;
+    --accent: #b85d19;
+    --accent-dark: #90450e;
+    --accent-contrast: #fffaf0;
+    --border: rgba(184, 93, 25, 0.26);
+}
+
+[data-theme="pho-hoi"] .person-card,
+[data-theme="pho-hoi"] .event-card,
+[data-theme="pho-hoi"] .gift-card {
+    box-shadow: inset 0 0 0 1px rgba(184, 93, 25, 0.14), var(--shadow-sm);
+}
+
+/* 04. Men lam */
+[data-theme="men-lam"] {
+    --bg: #f4f8fc;
+    --surface: #ffffff;
+    --surface-soft: #e5eff8;
+    --text: #16293d;
+    --text-muted: #4e6780;
+    --accent: #264e70;
+    --accent-dark: #1a3954;
+    --accent-contrast: #ffffff;
+    --border: rgba(38, 78, 112, 0.24);
+}
+
+[data-theme="men-lam"] .event-card,
+[data-theme="men-lam"] .person-card {
+    outline: 1px solid rgba(38, 78, 112, 0.14);
+    outline-offset: -6px;
+}
+
+/* 05. Đồng quê */
+[data-theme="dong-que"] {
+    --bg: #f8f6ee;
+    --surface: #fffef9;
+    --surface-soft: #ece8d6;
+    --text: #2c3120;
+    --text-muted: #656c52;
+    --accent: #6e7f43;
+    --accent-dark: #546230;
+    --accent-contrast: #ffffff;
+    --border: rgba(110, 127, 67, 0.24);
+}
+
+/* 06. Hoa sữa */
+[data-theme="hoa-sua"] {
+    --bg: #fbf9f4;
+    --surface: #ffffff;
+    --surface-soft: #f0ebe0;
+    --text: #302821;
+    --text-muted: #706458;
+    --accent: #7a6855;
+    --accent-dark: #5d4e3e;
+    --accent-contrast: #ffffff;
+    --border: rgba(122, 104, 85, 0.22);
+}
+
+/* 07. Biển xanh */
+[data-theme="bien-xanh"] {
+    --bg: #f3fafd;
+    --surface: #ffffff;
+    --surface-soft: #e1f2f9;
+    --text: #132c3d;
+    --text-muted: #4b6e82;
+    --accent: #1a759f;
+    --accent-dark: #135878;
+    --accent-contrast: #ffffff;
+    --border: rgba(26, 117, 159, 0.22);
+}
+
+[data-theme="bien-xanh"] .hero-section {
+    background:
+        linear-gradient(180deg, rgba(26, 117, 159, 0.12) 0%, transparent 65%),
+        var(--bg);
+}
+
+/* 08. Tím Huế */
+[data-theme="tim-hue"] {
+    --bg: #faf6fc;
+    --surface: #ffffff;
+    --surface-soft: #efe5f5;
+    --text: #2e1d36;
+    --text-muted: #6c5778;
+    --accent: #6e457e;
+    --accent-dark: #533161;
+    --accent-contrast: #fff8eb;
+    --border: rgba(110, 69, 126, 0.24);
+}
+
+[data-theme="tim-hue"] .hero-date-main {
+    color: #9e7b3c;
+}
+
+/* 09. Tinh khôi */
+[data-theme="tinh-khoi"] {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-soft: #f6f7f9;
+    --text: #1f2429;
+    --text-muted: #67707a;
+    --accent: #5c6773;
+    --accent-dark: #3f4852;
+    --accent-contrast: #ffffff;
+    --border: rgba(31, 36, 41, 0.12);
+}
+
+/* 10. Đông Hồ */
+[data-theme="dong-ho"] {
+    --bg: #f7eedb;
+    --surface: #fcf7eb;
+    --surface-soft: #ecdfc2;
+    --text: #292017;
+    --text-muted: #695948;
+    --accent: #9e2a2b;
+    --accent-dark: #781c1d;
+    --accent-contrast: #fcf7eb;
+    --border: rgba(41, 32, 23, 0.24);
+    --radius-md: 4px;
+    --radius-lg: 6px;
+}
+
+[data-theme="dong-ho"] body,
+[data-theme="dong-ho"] .hero-section {
+    background-image:
+        radial-gradient(rgba(158, 123, 79, 0.14) 1px, transparent 1px),
+        radial-gradient(rgba(41, 32, 23, 0.06) 1px, transparent 1px);
+    background-size: 28px 28px, 19px 19px;
+    background-position: 0 0, 10px 10px;
+}
+
+[data-theme="dong-ho"] .person-card,
+[data-theme="dong-ho"] .event-card,
+[data-theme="dong-ho"] .gift-card {
+    border: 2px solid rgba(41, 32, 23, 0.32);
+}
+
+/* ==========================================================================
+   NHÓM 2: 10 GIAO DIỆN CỔ ĐIỂN & HIỆN ĐẠI
+   ========================================================================== */
+
+/* 11. Bạc hà */
+[data-theme="bac-ha"] {
+    --bg: #f4f8f5;
+    --surface: #ffffff;
+    --surface-soft: #e6f0e9;
     --text: #1f2e26;
     --text-muted: #586c60;
     --accent: #4d7460;
     --accent-dark: #385848;
     --accent-contrast: #ffffff;
-    --border: rgba(77, 116, 96, 0.2);
+    --border: rgba(77, 116, 96, 0.22);
 }
 
-/* 03. Oải Hương Chiều (Lavender) */
-[data-theme="lavender"] {
-    --bg: #f8f6fb;
+/* 12. Oải hương */
+[data-theme="oai-huong"] {
+    --bg: #f9f6fc;
     --surface: #ffffff;
     --surface-soft: #eee8f5;
     --text: #2a2333;
@@ -39,21 +215,101 @@
     --border: rgba(120, 98, 142, 0.22);
 }
 
-/* 04. Hoàng Hôn Đất Nung (Terracotta) */
-[data-theme="terracotta"] {
-    --bg: #fdf6f1;
+/* 13. Hoàng hôn */
+[data-theme="hoang-hon"] {
+    --bg: #fff6f1;
     --surface: #ffffff;
-    --surface-soft: #f5e6dc;
-    --text: #33221b;
-    --text-muted: #755b50;
-    --accent: #b35b41;
-    --accent-dark: #8e452f;
+    --surface-soft: #fbe8de;
+    --text: #38211b;
+    --text-muted: #7c5b52;
+    --accent: #c9654b;
+    --accent-dark: #a34c36;
     --accent-contrast: #ffffff;
-    --border: rgba(179, 91, 65, 0.22);
+    --border: rgba(201, 101, 75, 0.24);
 }
 
-/* 05. Tạp Chí Biên Tập (Editorial Vogue) */
-[data-theme="editorial"] {
+[data-theme="hoang-hon"] .hero-section {
+    background:
+        linear-gradient(180deg, rgba(235, 148, 105, 0.2) 0%, rgba(201, 101, 75, 0.06) 45%, transparent 100%),
+        var(--bg);
+}
+
+/* 14. Hoài cổ */
+[data-theme="hoai-co"] {
+    --bg: #f6f0e6;
+    --surface: #fcf9f2;
+    --surface-soft: #eae0cf;
+    --text: #33271e;
+    --text-muted: #726052;
+    --accent: #7c5a43;
+    --accent-dark: #5d412e;
+    --accent-contrast: #ffffff;
+    --border: rgba(124, 90, 67, 0.26);
+}
+
+[data-theme="hoai-co"] .event-card,
+[data-theme="hoai-co"] .person-card {
+    border-style: double;
+    border-width: 3px;
+}
+
+/* 15. Hoàng kim (kèm hiệu ứng ánh kim lướt qua tên cô dâu chú rể) */
+[data-theme="hoang-kim"] {
+    --bg: #fbf8f1;
+    --surface: #ffffff;
+    --surface-soft: #f4ecdc;
+    --text: #2a241b;
+    --text-muted: #6f6454;
+    --accent: #a8823a;
+    --accent-dark: #866528;
+    --accent-contrast: #ffffff;
+    --border: rgba(168, 130, 58, 0.28);
+}
+
+@keyframes goldShimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+}
+
+[data-theme="hoang-kim"] .hero-names {
+    background: linear-gradient(110deg, #2a241b 25%, #c9a24b 50%, #2a241b 75%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: goldShimmer 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-theme="hoang-kim"] .hero-names {
+        animation: none;
+        color: var(--text);
+        background: none;
+    }
+}
+
+/* 16. Song hỷ */
+[data-theme="song-hy"] {
+    --bg: #fcf5eb;
+    --surface: #ffffff;
+    --surface-soft: #f5e6d5;
+    --text: #331416;
+    --text-muted: #754e51;
+    --accent: #8f1d24;
+    --accent-dark: #6d1319;
+    --accent-contrast: #fff7e6;
+    --border: rgba(143, 29, 36, 0.26);
+}
+
+[data-theme="song-hy"] .person-card,
+[data-theme="song-hy"] .event-card,
+[data-theme="song-hy"] .gift-card {
+    border: 1px solid rgba(143, 29, 36, 0.32);
+    box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px rgba(201, 162, 75, 0.45), var(--shadow-sm);
+}
+
+/* 17. Tạp chí */
+[data-theme="tap-chi"] {
     --bg: #ffffff;
     --surface: #ffffff;
     --surface-soft: #f4f4f5;
@@ -62,64 +318,79 @@
     --accent: #18181b;
     --accent-dark: #000000;
     --accent-contrast: #ffffff;
-    --border: rgba(17, 17, 17, 0.16);
-    --radius-md: 4px;
-    --radius-lg: 6px;
+    --border: rgba(17, 17, 17, 0.18);
+    --radius-sm: 2px;
+    --radius-md: 2px;
+    --radius-lg: 2px;
 }
 
-/* 06. Đêm Sao Huyền Bí (Midnight Star) */
-[data-theme="midnight-star"] {
+[data-theme="tap-chi"] .hero-names {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* 18. Vườn hoa */
+[data-theme="vuon-hoa"] {
+    --bg: #f8f9f3;
+    --surface: #ffffff;
+    --surface-soft: #ecf0e2;
+    --text: #24301f;
+    --text-muted: #5b6953;
+    --accent: #5a7348;
+    --accent-dark: #435734;
+    --accent-contrast: #ffffff;
+    --border: rgba(90, 115, 72, 0.24);
+}
+
+[data-theme="vuon-hoa"] .hero-banner-slot.has-image {
+    border-radius: 180px 180px 18px 18px;
+}
+
+/* 19. Đêm sao */
+[data-theme="dem-sao"] {
     --bg: #0f172a;
-    --surface: #17223a;
-    --surface-soft: #111b30;
+    --surface: #162038;
+    --surface-soft: #111a2f;
     --text: #f3efe6;
-    --text-muted: #a7b4cc;
+    --text-muted: #a6b4cc;
     --accent: #d8b774;
     --accent-dark: #bfa05d;
     --accent-contrast: #0f172a;
-    --border: rgba(216, 183, 116, 0.24);
+    --border: rgba(216, 183, 116, 0.26);
 }
 
-/* 07. Song Hỷ Truyền Thống (Crimson Silk) */
-[data-theme="crimson-silk"] {
-    --bg: #fcf6ee;
-    --surface: #ffffff;
-    --surface-soft: #f6e9dc;
-    --text: #311517;
-    --text-muted: #745153;
-    --accent: #8f1d24;
-    --accent-dark: #6d1319;
-    --accent-contrast: #fff8eb;
-    --border: rgba(143, 29, 36, 0.22);
+[data-theme="dem-sao"] .hero-section {
+    background:
+        radial-gradient(2px 2px at 18% 22%, rgba(255, 255, 255, 0.7), transparent),
+        radial-gradient(1.5px 1.5px at 78% 18%, rgba(216, 183, 116, 0.8), transparent),
+        radial-gradient(2px 2px at 62% 35%, rgba(255, 255, 255, 0.55), transparent),
+        radial-gradient(1.5px 1.5px at 32% 42%, rgba(216, 183, 116, 0.6), transparent),
+        radial-gradient(circle at 50% 0%, rgba(216, 183, 116, 0.14), transparent 60%),
+        var(--bg);
 }
 
-/* 08. Sen Hồng Cố Đô (Lotus Hue) */
-[data-theme="lotus-hue"] {
-    --bg: #fdf6f8;
+/* 20. Đất nung */
+[data-theme="dat-nung"] {
+    --bg: #fdf7f3;
     --surface: #ffffff;
-    --surface-soft: #f6e7ec;
-    --text: #311d25;
-    --text-muted: #765763;
-    --accent: #a64b63;
-    --accent-dark: #84374b;
+    --surface-soft: #f5e6dc;
+    --text: #33221b;
+    --text-muted: #755b50;
+    --accent: #b35b41;
+    --accent-dark: #8e452f;
     --accent-contrast: #ffffff;
-    --border: rgba(166, 75, 99, 0.22);
+    --border: rgba(179, 91, 65, 0.24);
 }
 
-/* 09. Men Lam Gốm Việt (Indigo Ceramic) */
-[data-theme="indigo-ceramic"] {
-    --bg: #f4f7fb;
-    --surface: #ffffff;
-    --surface-soft: #e6eef7;
-    --text: #18293b;
-    --text-muted: #52687e;
-    --accent: #264e70;
-    --accent-dark: #1b3a54;
-    --accent-contrast: #ffffff;
-    --border: rgba(38, 78, 112, 0.22);
+[data-theme="dat-nung"] .person-card {
+    border-radius: 140px 140px 22px 22px;
 }
 
-/* 10. Đại Tiệc Gatsby (Art Deco Gold) */
+/* ==========================================================================
+   NHÓM 3: 3 GIAO DIỆN MỞ RỘNG CAO CẤP
+   ========================================================================== */
+
+/* 21. Đại Tiệc Gatsby */
 [data-theme="gatsby-deco"] {
     --bg: #141414;
     --surface: #1e1d1a;
@@ -129,12 +400,17 @@
     --accent: #c9a24b;
     --accent-dark: #aa8535;
     --accent-contrast: #141414;
-    --border: rgba(201, 162, 75, 0.32);
+    --border: rgba(201, 162, 75, 0.34);
     --radius-md: 4px;
-    --radius-lg: 6px;
+    --radius-lg: 4px;
 }
 
-/* 11. Thiền Tối Giản (Wabi-Sabi) */
+[data-theme="gatsby-deco"] .event-card,
+[data-theme="gatsby-deco"] .person-card {
+    box-shadow: inset 0 0 0 1px rgba(201, 162, 75, 0.25);
+}
+
+/* 22. Thiền Tối Giản */
 [data-theme="wabi-sabi"] {
     --bg: #f5f2ec;
     --surface: #fcfaf6;
@@ -147,7 +423,7 @@
     --border: rgba(110, 99, 86, 0.2);
 }
 
-/* 12. Địa Trung Hải (Santorini Azure) */
+/* 23. Địa Trung Hải */
 [data-theme="santorini"] {
     --bg: #f6fafd;
     --surface: #ffffff;
