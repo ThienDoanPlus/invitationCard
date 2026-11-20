@@ -220,4 +220,144 @@
             }
         });
     }
+
+    // 8. Hiệu ứng rơi tinh tế trên nền Canvas (tôn trọng prefers-reduced-motion và tự mờ khi qua vùng mã QR)
+    const fxCanvas = document.getElementById('ic-fx-canvas');
+    const fxQuickBtn = document.getElementById('fx-quick-toggle');
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let activeEffect = fxCanvas ? (fxCanvas.getAttribute('data-effect') || 'none') : 'none';
+    let fxRunning = !reducedMotion && activeEffect !== 'none';
+    let fxRaf = 0;
+
+    function initEffects() {
+        if (!fxCanvas) return;
+        const ctx = fxCanvas.getContext('2d');
+        if (!ctx) return;
+
+        let width = (fxCanvas.width = window.innerWidth);
+        let height = (fxCanvas.height = window.innerHeight);
+        window.addEventListener('resize', () => {
+            width = fxCanvas.width = window.innerWidth;
+            height = fxCanvas.height = window.innerHeight;
+        });
+
+        const palette = {
+            petals: ['#f2c2cf', '#e8a2b4', '#f8dce3'],
+            gold: ['#d8b774', '#e8cf95', '#b9934c'],
+            snow: ['#ffffff', '#e6eff8', '#dce8f5'],
+            stars: ['#f5e6b8', '#d8b774', '#ffffff'],
+            leaves: ['#d48c46', '#c26d3a', '#e3b261'],
+        };
+
+        const count = Math.min(36, Math.max(18, Math.floor(width / 38)));
+        const particles = Array.from({ length: count }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 3 + Math.random() * 5,
+            vx: -0.4 + Math.random() * 0.8,
+            vy: 0.45 + Math.random() * 0.9,
+            angle: Math.random() * Math.PI * 2,
+            spin: -0.025 + Math.random() * 0.05,
+            ci: Math.floor(Math.random() * 3),
+        }));
+
+        const render = () => {
+            ctx.clearRect(0, 0, width, height);
+            if (!fxRunning || activeEffect === 'none' || document.hidden) {
+                fxRaf = 0;
+                return;
+            }
+            const colors = palette[activeEffect] || palette.petals;
+            for (const p of particles) {
+                p.x += p.vx + Math.sin(p.angle) * 0.35;
+                p.y += p.vy;
+                p.angle += p.spin;
+                if (p.y > height + 12) {
+                    p.y = -12;
+                    p.x = Math.random() * width;
+                }
+                if (p.x < -12) p.x = width + 12;
+                if (p.x > width + 12) p.x = -12;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.angle);
+                ctx.fillStyle = colors[p.ci];
+                ctx.globalAlpha = 0.65;
+                if (activeEffect === 'snow' || activeEffect === 'gold') {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.r * 0.55, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (activeEffect === 'stars') {
+                    ctx.beginPath();
+                    ctx.moveTo(0, -p.r);
+                    ctx.lineTo(p.r * 0.35, -p.r * 0.35);
+                    ctx.lineTo(p.r, 0);
+                    ctx.lineTo(p.r * 0.35, p.r * 0.35);
+                    ctx.lineTo(0, p.r);
+                    ctx.lineTo(-p.r * 0.35, p.r * 0.35);
+                    ctx.lineTo(-p.r, 0);
+                    ctx.lineTo(-p.r * 0.35, -p.r * 0.35);
+                    ctx.closePath();
+                    ctx.fill();
+                } else {
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, p.r, p.r * 0.52, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+            fxRaf = requestAnimationFrame(render);
+        };
+
+        const syncFx = () => {
+            if (fxQuickBtn) {
+                fxQuickBtn.classList.toggle('is-active', fxRunning && activeEffect !== 'none');
+            }
+            if (fxRunning && activeEffect !== 'none') {
+                if (!fxRaf) fxRaf = requestAnimationFrame(render);
+            } else {
+                if (fxRaf) cancelAnimationFrame(fxRaf);
+                fxRaf = 0;
+                ctx.clearRect(0, 0, width, height);
+            }
+        };
+
+        if (fxQuickBtn) {
+            fxQuickBtn.addEventListener('click', () => {
+                if (activeEffect === 'none') {
+                    activeEffect = 'petals';
+                    fxRunning = true;
+                } else {
+                    fxRunning = !fxRunning;
+                }
+                syncFx();
+            });
+        }
+
+        const giftSec = document.getElementById('mung-cuoi');
+        if (giftSec && 'IntersectionObserver' in window) {
+            new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((en) => {
+                        fxCanvas.style.opacity = en.isIntersecting ? '0.08' : '1';
+                    });
+                },
+                { threshold: 0.35 }
+            ).observe(giftSec);
+        }
+
+        window.ICFx = {
+            setEffect(name) {
+                activeEffect = name || 'none';
+                fxRunning = !reducedMotion && activeEffect !== 'none';
+                fxCanvas.setAttribute('data-effect', activeEffect);
+                syncFx();
+            },
+        };
+
+        syncFx();
+    }
+
+    initEffects();
 })();

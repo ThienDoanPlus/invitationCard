@@ -7,6 +7,7 @@ namespace InvitationCard\Controllers;
 use InvitationCard\Core\Controller;
 use InvitationCard\Core\Response;
 use InvitationCard\Models\AlbumModel;
+use InvitationCard\Models\ChecklistModel;
 use InvitationCard\Models\InviteModel;
 use InvitationCard\Models\PhotoModel;
 use InvitationCard\Models\WishModel;
@@ -389,19 +390,45 @@ final class HomeController extends Controller
             $cardStyle = $this->settings->get('card_style', 'wax-seal');
         }
 
+        $slotImagesRaw = json_decode($this->settings->get('slot_images_json', '{}'), true);
+        $slotImages = is_array($slotImagesRaw) ? $slotImagesRaw : [];
+        foreach ($slotImages as $slotKey => $slotMeta) {
+            if (!empty($slotMeta['file_key'])) {
+                $slotImages[$slotKey]['url'] = ImageService::url(
+                    (string) $slotMeta['file_key'],
+                    'm',
+                    (string) ($slotMeta['ext'] ?? 'jpg')
+                );
+            }
+        }
+
+        $stories = $this->settings->stories();
+        foreach ($stories as &$st) {
+            if (!empty($st['file_key'])) {
+                $st['url'] = ImageService::url((string) $st['file_key'], 'm', (string) ($st['ext'] ?? 'jpg'));
+            }
+        }
+        unset($st);
+
+        $checklistSummary = $isAdmin ? (new ChecklistModel($this->app->db()))->summary() : null;
+
         $this->view('public/wedding', [
             'title' => $this->settings->get('groom_name') . ' & ' . $this->settings->get('bride_name'),
             'theme' => $theme,
             'themes' => $this->app->config('themes', []),
             'cardStyle' => $cardStyle,
             'cardStyles' => $cardStyles,
+            'effect' => $this->settings->get('effect', 'petals'),
+            'storyEnabled' => $this->settings->get('story_enabled', '1') === '1',
+            'slotImages' => $slotImages,
+            'checklistSummary' => $checklistSummary,
             'invite' => $invite,
             'voice' => InviteModel::buildVoice($invite),
             'weddingLunar' => LunarCalendar::fromSolarString($this->settings->get('wedding_date')),
             'events' => $events,
-            'stories' => $this->settings->stories(),
+            'stories' => $stories,
             'albums' => $albumModel->listAll(true),
-            'photos' => $photoModel->recentApproved(18),
+            'photos' => $photoModel->recentApproved(24),
             'wishes' => $wishModel->approved(50),
             'giftAccounts' => $giftAccounts,
             'editMode' => $isAdmin && $this->request->query('preview') !== 'guest',

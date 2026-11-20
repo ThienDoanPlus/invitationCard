@@ -82,7 +82,13 @@ $router->get('/admin', [DashboardController::class, 'index']);
 $router->post('/admin/content/inline', [ContentController::class, 'inlineSave']);
 $router->post('/admin/content/appearance', [ContentController::class, 'updateAppearance']);
 $router->post('/admin/content/events', [ContentController::class, 'saveEvents']);
+$router->post('/admin/content/events-ajax', [ContentController::class, 'saveEventsAjax']);
 $router->post('/admin/content/stories', [ContentController::class, 'saveStories']);
+$router->post('/admin/content/stories-ajax', [ContentController::class, 'saveStoriesAjax']);
+$router->post('/admin/content/slot-upload', [ContentController::class, 'uploadSlotImage']);
+$router->post('/admin/content/slot-position', [ContentController::class, 'saveSlotPosition']);
+$router->post('/admin/content/album-upload', [ContentController::class, 'uploadAlbumPhotosAjax']);
+$router->post('/admin/content/album-delete', [ContentController::class, 'deleteAlbumPhotoAjax']);
 
 $router->get('/admin/guests', [GuestAdminController::class, 'index']);
 $router->post('/admin/guests/store', [GuestAdminController::class, 'store']);
