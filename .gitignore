@@ -1,0 +1,26 @@
+# Tệp cấu hình môi trường và dữ liệu vận hành
+.env
+storage/database/*.db
+storage/database/*.db-wal
+storage/database/*.db-shm
+storage/database/*.db-journal
+storage/database/backups/*
+!storage/database/backups/.gitkeep
+storage/sessions/*
+!storage/sessions/.gitkeep
+storage/logs/*
+!storage/logs/.gitkeep
+storage/uploads/photos/*
+!storage/uploads/photos/.gitkeep
+storage/uploads/media/*
+!storage/uploads/media/.gitkeep
+storage/cache/*
+!storage/cache/.gitkeep
+
+# Tệp hệ điều hành và trình soạn thảo
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
