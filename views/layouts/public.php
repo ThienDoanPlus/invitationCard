@@ -3,6 +3,7 @@
 /** @var string $content */
 /** @var string $theme */
 /** @var array<string, string> $settings */
+/** @var \InvitationCard\Services\Localization $lang */
 /** @var callable $e */
 /** @var callable $asset */
 /** @var callable $csrfToken */
@@ -37,8 +38,11 @@ $activeTheme = $theme ?? ($settings['theme'] ?? 'hoang-kim');
 
     <div id="ic-toast" class="ic-toast" role="status" aria-live="polite" hidden></div>
 
+    <script>window.IC_I18N = <?= json_encode($lang->clientMessages(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
     <script src="<?= $e($asset('assets/js/core.js')) ?>" defer></script>
+    <script src="<?= $e($asset('assets/js/dropdown.js')) ?>" defer></script>
     <script src="<?= $e($asset('assets/js/qr.js')) ?>" defer></script>
+    <script src="<?= $e($asset('assets/js/music.js')) ?>" defer></script>
     <script src="<?= $e($asset('assets/js/invite-card.js')) ?>" defer></script>
     <script src="<?= $e($asset('assets/js/wedding.js')) ?>" defer></script>
     <script src="<?= $e($asset('assets/js/landing.js')) ?>" defer></script>

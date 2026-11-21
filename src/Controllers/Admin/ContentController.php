@@ -160,9 +160,21 @@ final class ContentController extends Controller
             Response::json(['ok' => false, 'error' => 'Vị trí ảnh không hợp lệ.'], 422);
         }
 
-        $file = $this->request->file('photo');
-        if ($file === null || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-            Response::json(['ok' => false, 'error' => 'Vui lòng chọn tệp ảnh hợp lệ.'], 400);
+        $file = $this->request->file('photo') ?? $this->request->file('file');
+        if ($file === null) {
+            Response::json(['ok' => false, 'error' => 'Không nhận được dữ liệu tệp ảnh (vui lòng kiểm tra dung lượng tối đa 25 MB).'], 400);
+        }
+        $uploadErr = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+        if ($uploadErr !== UPLOAD_ERR_OK) {
+            $errMap = [
+                UPLOAD_ERR_INI_SIZE => 'Ảnh vượt quá giới hạn dung lượng máy chủ cho phép.',
+                UPLOAD_ERR_FORM_SIZE => 'Ảnh vượt quá giới hạn dung lượng biểu mẫu.',
+                UPLOAD_ERR_PARTIAL => 'Tệp ảnh mới tải lên một phần, vui lòng thử lại.',
+                UPLOAD_ERR_NO_FILE => 'Vui lòng chọn một tệp ảnh hợp lệ.',
+                UPLOAD_ERR_NO_TMP_DIR => 'Máy chủ thiếu thư mục tạm để nhận ảnh.',
+                UPLOAD_ERR_CANT_WRITE => 'Máy chủ không có quyền ghi tệp tạm.',
+            ];
+            Response::json(['ok' => false, 'error' => $errMap[$uploadErr] ?? 'Tải ảnh thất bại (mã lỗi ' . $uploadErr . ').'], 400);
         }
 
         $maxMb = (int) $this->app->config('app.upload_max_mb', 25);
@@ -255,6 +267,64 @@ final class ContentController extends Controller
             'zoom' => $zoom,
             'unpublished' => $siteConfig->hasUnpublishedChanges(),
         ]);
+    }
+
+    public function saveMusicAjax(): void
+    {
+        $this->requireAdmin();
+        $this->requireCsrf();
+
+        $presets = $this->app->config('music_presets', []);
+        $preset = $this->request->input('music_preset');
+        $file = $this->request->file('music');
+
+        if ($file !== null && (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+            if ((int) ($file['size'] ?? 0) > 20 * 1024 * 1024) {
+                Response::json(['ok' => false, 'error' => 'Tệp nhạc vượt quá giới hạn 20 MB.'], 413);
+            }
+            $ext = strtolower(pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION));
+            if (!in_array($ext, ['mp3', 'm4a', 'ogg'], true)) {
+                Response::json(['ok' => false, 'error' => 'Chỉ hỗ trợ tệp âm thanh MP3, M4A hoặc OGG.'], 400);
+            }
+            $dir = $this->app->basePath('storage/uploads/media');
+            if (!is_dir($dir)) {
+                mkdir($dir, 0775, true);
+            }
+            $fileName = bin2hex(random_bytes(16)) . '.' . $ext;
+            if (!move_uploaded_file((string) $file['tmp_name'], $dir . '/' . $fileName)) {
+                Response::json(['ok' => false, 'error' => 'Không thể lưu tệp nhạc lên máy chủ.'], 500);
+            }
+            $old = $this->settings->get('music_file');
+            if ($old !== '') {
+                @unlink($dir . '/' . basename($old));
+            }
+            $title = SanitizerService::cleanText($this->request->rawInput('music_title'), 80)
+                ?: SanitizerService::cleanText(pathinfo((string) $file['name'], PATHINFO_FILENAME), 80);
+            $this->settings->setMany([
+                'music_file' => $fileName,
+                'music_title' => $title,
+            ]);
+            Response::json([
+                'ok' => true,
+                'url' => '/media/audio/' . rawurlencode($fileName),
+                'title' => $title,
+                'message' => 'Đã tải lên bản nhạc nền mới.',
+            ]);
+        }
+
+        if ($preset !== '' && isset($presets[$preset])) {
+            $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
+            $siteConfig->patchDraft(['music_preset' => $preset]);
+            $this->settings->set('music_preset', $preset);
+            Response::json([
+                'ok' => true,
+                'music_preset' => $preset,
+                'title' => (string) $presets[$preset],
+                'unpublished' => $siteConfig->hasUnpublishedChanges(),
+            ]);
+        }
+
+        Response::json(['ok' => false, 'error' => 'Vui lòng chọn bản nhạc hoặc tệp âm thanh hợp lệ.'], 422);
     }
 
     public function saveStoriesAjax(): void

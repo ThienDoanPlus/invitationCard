@@ -195,16 +195,18 @@
     if (slotInput) {
         slotInput.addEventListener('change', async () => {
             if (!pendingSlot || !slotInput.files || !slotInput.files[0]) return;
+            const pickedSlot = pendingSlot;
             const fd = new FormData();
-            fd.append('slot', pendingSlot);
+            fd.append('slot', pickedSlot);
             fd.append('photo', slotInput.files[0]);
             window.IC.showToast('Đang tải ảnh lên...');
             const res = await window.IC.postForm('/admin/content/slot-upload', fd);
+            slotInput.value = '';
             if (!res.ok) {
                 window.IC.showToast(res.error || 'Tải ảnh thất bại.');
                 return;
             }
-            const box = document.querySelector(`[data-slot-box="${pendingSlot}"]`);
+            const box = document.querySelector(`[data-slot-box="${pickedSlot}"]`);
             if (box) {
                 box.classList.add('has-image');
                 box.setAttribute('data-zoom', '1.00');
@@ -213,7 +215,7 @@
                 let img = box.querySelector('img');
                 if (!img) {
                     img = document.createElement('img');
-                    img.setAttribute('data-slot-img', pendingSlot);
+                    img.setAttribute('data-slot-img', pickedSlot);
                     img.alt = 'Ảnh trang cưới';
                     box.prepend(img);
                 }
@@ -221,10 +223,10 @@
                 img.style.objectPosition = '50% 50%';
                 img.style.transform = 'scale(1.00)';
                 img.style.transformOrigin = '50% 50%';
-                const repBtn = box.querySelector('[data-slot-reposition]');
+                const repBtn = document.querySelector(`[data-slot-reposition="${pickedSlot}"]`);
                 if (repBtn) repBtn.hidden = false;
 
-                if (pendingSlot.startsWith('story:')) {
+                if (pickedSlot.startsWith('story:')) {
                     const storyCard = box.closest('[data-story-item]');
                     if (storyCard) {
                         storyCard.setAttribute('data-file-key', res.file_key || '');
@@ -249,8 +251,8 @@
     function toggleReposition(slot, btn) {
         const box = document.querySelector(`[data-slot-box="${slot}"]`);
         const img = box ? box.querySelector('img') : null;
-        const zoomWrap = box ? box.querySelector(`[data-slot-zoom-wrap="${slot}"]`) : null;
-        const zoomSlider = box ? box.querySelector(`[data-slot-zoom="${slot}"]`) : null;
+        const zoomWrap = document.querySelector(`[data-slot-zoom-wrap="${slot}"]`);
+        const zoomSlider = document.querySelector(`[data-slot-zoom="${slot}"]`);
         if (!box || !img) return;
 
         if (box.classList.contains('is-repositioning')) {
@@ -623,6 +625,53 @@
     if (onboardToggle && onboardBody) {
         onboardToggle.addEventListener('click', () => {
             onboardBody.hidden = !onboardBody.hidden;
+        });
+    }
+
+    // 11. Chọn giai điệu nhạc nền & tải tệp MP3 trực tiếp từ thanh chỉnh sửa
+    const musicSelect = document.getElementById('editor-music-select');
+    if (musicSelect) {
+        musicSelect.addEventListener('change', async () => {
+            const val = musicSelect.value;
+            const fd = new FormData();
+            fd.append('music_preset', val);
+            const res = await window.IC.postForm('/admin/content/music', fd);
+            if (res.ok) {
+                if (window.ICMusic) {
+                    window.ICMusic.setPreset(val, false);
+                    if (val !== 'off') window.ICMusic.start();
+                }
+                markUnpublished(Boolean(res.unpublished));
+                window.IC.showToast('Đã cập nhật giai điệu nhạc nền.');
+            } else {
+                window.IC.showToast(res.error || 'Không thể cập nhật nhạc nền.');
+            }
+        });
+    }
+
+    const musicUploadBtn = document.getElementById('editor-music-upload-btn');
+    const musicFileInput = document.getElementById('editor-music-input');
+    if (musicUploadBtn && musicFileInput) {
+        musicUploadBtn.addEventListener('click', () => {
+            musicFileInput.value = '';
+            musicFileInput.click();
+        });
+        musicFileInput.addEventListener('change', async () => {
+            if (!musicFileInput.files || !musicFileInput.files[0]) return;
+            const fd = new FormData();
+            fd.append('music', musicFileInput.files[0]);
+            window.IC.showToast('Đang tải tệp nhạc nền lên...');
+            const res = await window.IC.postForm('/admin/content/music', fd);
+            musicFileInput.value = '';
+            if (res.ok && res.url) {
+                if (window.ICMusic) {
+                    window.ICMusic.setCustomSource(res.url, res.title || 'Nhạc nền');
+                    window.ICMusic.start();
+                }
+                window.IC.showToast(res.message || 'Đã kích hoạt tệp nhạc nền mới.');
+            } else {
+                window.IC.showToast(res.error || 'Tải tệp nhạc thất bại.');
+            }
         });
     }
 })();

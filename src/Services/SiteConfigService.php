@@ -242,6 +242,7 @@ final class SiteConfigService
             'card_text_color' => $s['card_text_color'] ?? '#2A241B',
             'card_font_size' => (int) ($s['card_font_size'] ?? 18),
             'effect' => $s['effect'] ?? 'gold',
+            'music_preset' => $s['music_preset'] ?? 'piano-canon',
             'gift_title' => $s['gift_title'] ?? 'Hộp Mừng Cưới',
             'gift_note' => $s['gift_note'] ?? '',
             'blocks' => [

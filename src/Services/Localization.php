@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace InvitationCard\Services;
 
 /**
- * Hỗ trợ đa ngôn ngữ và bản địa hóa văn hóa cho 6 ngôn ngữ (vi, en, zh, th, lo, fr) theo FR-06.
+ * Hệ thống đa ngôn ngữ i18n theo tệp tài nguyên lang/{locale}.php cho 6 ngôn ngữ (vi, en, zh, th, lo, fr) theo FR-06.
  */
 final class Localization
 {
@@ -18,161 +18,74 @@ final class Localization
         'fr' => 'Français',
     ];
 
-    private string $locale;
+    /** Ánh xạ tương thích ngược từ cụm từ tiếng Việt sang khóa i18n chuẩn */
+    private const LEGACY_KEY_MAP = [
+        'Lễ Thành Hôn' => 'hero.ceremony',
+        'Trân trọng kính mời' => 'card.cordially',
+        'Mở Thiệp Mời' => 'hero.open_card',
+        'Câu Chuyện Tình Yêu' => 'story.title',
+        'Lịch Trình Sự Kiện' => 'venue.title',
+        'Thêm vào lịch' => 'ceremony.add_calendar',
+        'Chỉ đường bản đồ' => 'venue.directions',
+        'Album Ảnh Cưới' => 'gallery.title',
+        'Gửi Ảnh Kỷ Niệm' => 'guest_photo.heading',
+        'Xác Nhận Tham Dự' => 'rsvp.title',
+        'Sổ Lời Chúc' => 'wishes.title',
+        'Hộp Mừng Cưới' => 'gift.title',
+        'Ngày' => 'ceremony.days',
+        'Giờ' => 'ceremony.hours',
+        'Phút' => 'ceremony.minutes',
+        'Giây' => 'ceremony.seconds',
+        'Sẽ tham dự' => 'rsvp.yes',
+        'Rất tiếc không thể tham dự' => 'rsvp.no',
+        'Số lượng khách' => 'rsvp.guests',
+        'Buổi lễ tham dự' => 'rsvp.event_choice',
+        'Cả hai buổi lễ' => 'rsvp.event_both',
+        'Tiệc Nhà Trai' => 'rsvp.event_groom',
+        'Tiệc Nhà Gái' => 'rsvp.event_bride',
+        'Yêu cầu ẩm thực' => 'rsvp.dietary',
+        'Thực đơn tiêu chuẩn' => 'rsvp.diet_normal',
+        'Thực đơn ăn chay' => 'rsvp.diet_veg',
+        'Có ghi chú dị ứng' => 'rsvp.diet_allergy',
+        'Gửi Xác Nhận' => 'rsvp.submit',
+        'Gửi Lời Chúc' => 'wishes.submit',
+        'Sao chép số tài khoản' => 'gift.copy_account',
+        'Tải ảnh mã QR' => 'gift.download_qr',
+        'Quản trị' => 'nav.admin',
+        'Trình chiếu' => 'guest_photo.slideshow',
+        'Bật nhạc nền' => 'music.play',
+        'Tắt nhạc nền' => 'music.pause',
+    ];
 
     /** @var array<string, array<string, string>> */
-    private const DICT = [
-        'en' => [
-            'Lễ Thành Hôn' => 'Wedding Celebration',
-            'Trân trọng kính mời' => 'Cordially Invites You',
-            'Mở Thiệp Mời' => 'Open Invitation',
-            'Câu Chuyện Tình Yêu' => 'Our Love Story',
-            'Lịch Trình Sự Kiện' => 'Wedding Schedule',
-            'Thêm vào lịch' => 'Add to Calendar',
-            'Chỉ đường bản đồ' => 'View on Map',
-            'Album Ảnh Cưới' => 'Wedding Gallery',
-            'Gửi Ảnh Kỷ Niệm' => 'Share Your Photos',
-            'Xác Nhận Tham Dự' => 'RSVP',
-            'Sổ Lời Chúc' => 'Wedding Wishes',
-            'Hộp Mừng Cưới' => 'Wedding Gift',
-            'Ngày' => 'Days',
-            'Giờ' => 'Hours',
-            'Phút' => 'Minutes',
-            'Giây' => 'Seconds',
-            'Sẽ tham dự' => 'Joyfully Accepts',
-            'Rất tiếc không thể tham dự' => 'Regretfully Declines',
-            'Số lượng khách' => 'Number of Guests',
-            'Buổi lễ tham dự' => 'Ceremony Attendance',
-            'Cả hai buổi lễ' => 'Both Ceremonies',
-            'Tiệc Nhà Trai' => 'Groom Reception',
-            'Tiệc Nhà Gái' => 'Bride Reception',
-            'Yêu cầu ẩm thực' => 'Dietary Preference',
-            'Thực đơn tiêu chuẩn' => 'Standard Menu',
-            'Thực đơn ăn chay' => 'Vegetarian Menu',
-            'Có ghi chú dị ứng' => 'Allergy Note',
-            'Gửi Xác Nhận' => 'Confirm Attendance',
-            'Gửi Lời Chúc' => 'Send Wishes',
-            'Sao chép số tài khoản' => 'Copy Account Number',
-            'Tải ảnh mã QR' => 'Download QR Image',
-            'Quản trị' => 'Admin',
-            'Trình chiếu' => 'Slideshow',
-            'Bật nhạc nền' => 'Play Music',
-            'Tắt nhạc nền' => 'Pause Music',
-        ],
-        'zh' => [
-            'Lễ Thành Hôn' => '结婚典礼',
-            'Trân trọng kính mời' => '诚挚邀请',
-            'Mở Thiệp Mời' => '打开请柬',
-            'Câu Chuyện Tình Yêu' => '我们的爱情故事',
-            'Lịch Trình Sự Kiện' => '婚礼日程',
-            'Thêm vào lịch' => '添加到日历',
-            'Chỉ đường bản đồ' => '查看地图',
-            'Album Ảnh Cưới' => '婚纱相册',
-            'Gửi Ảnh Kỷ Niệm' => '上传婚礼照片',
-            'Xác Nhận Tham Dự' => '出席确认',
-            'Sổ Lời Chúc' => '祝福留言',
-            'Hộp Mừng Cưới' => '婚礼礼金',
-            'Ngày' => '天',
-            'Giờ' => '时',
-            'Phút' => '分',
-            'Giây' => '秒',
-            'Sẽ tham dự' => '准时出席',
-            'Rất tiếc không thể tham dự' => '遗憾缺席',
-            'Gửi Xác Nhận' => '提交确认',
-            'Gửi Lời Chúc' => '发送祝福',
-            'Sao chép số tài khoản' => '复制账号',
-            'Tải ảnh mã QR' => '保存二维码',
-            'Quản trị' => '管理',
-            'Trình chiếu' => '现场大屏',
-            'Bật nhạc nền' => '播放音乐',
-            'Tắt nhạc nền' => '暂停音乐',
-        ],
-        'th' => [
-            'Lễ Thành Hôn' => 'พิธีมงคลสมรส',
-            'Trân trọng kính mời' => 'ขอเรียนเชิญ',
-            'Mở Thiệp Mời' => 'เปิดการ์ดเชิญ',
-            'Câu Chuyện Tình Yêu' => 'เรื่องราวความรักของเรา',
-            'Lịch Trình Sự Kiện' => 'กำหนดการพิธี',
-            'Chỉ đường bản đồ' => 'ดูแผนที่',
-            'Album Ảnh Cưới' => 'อัลบั้มภาพงานแต่ง',
-            'Gửi Ảnh Kỷ Niệm' => 'ส่งภาพความทรงจำ',
-            'Xác Nhận Tham Dự' => 'ยืนยันการเข้าร่วมงาน',
-            'Sổ Lời Chúc' => 'คำอวยพร',
-            'Hộp Mừng Cưới' => 'ร่วมแสดงความยินดี',
-            'Ngày' => 'วัน',
-            'Giờ' => 'ชม.',
-            'Phút' => 'นาที',
-            'Giây' => 'วินาที',
-            'Sẽ tham dự' => 'ยินดีเข้าร่วมงาน',
-            'Rất tiếc không thể tham dự' => 'ขออภัยไม่สามารถเข้าร่วมได้',
-            'Gửi Xác Nhận' => 'ส่งคำยืนยัน',
-            'Gửi Lời Chúc' => 'ส่งคำอวยพร',
-            'Sao chép số tài khoản' => 'คัดลอกเลขบัญชี',
-            'Tải ảnh mã QR' => 'บันทึกคิวอาร์โค้ด',
-            'Quản trị' => 'ผู้ดูแล',
-            'Trình chiếu' => 'สไลด์โชว์',
-            'Bật nhạc nền' => 'เปิดเพลง',
-            'Tắt nhạc nền' => 'ปิดเพลง',
-        ],
-        'lo' => [
-            'Lễ Thành Hôn' => 'ພິທີມຸງຄຸນສົມລົດ',
-            'Trân trọng kính mời' => 'ຂໍເຊີນດ້ວຍຄວາມນັບຖື',
-            'Mở Thiệp Mời' => 'ເປີດບັດເຊີນ',
-            'Câu Chuyện Tình Yêu' => 'ເລື່ອງລາວຄວາມຮັກ',
-            'Lịch Trình Sự Kiện' => 'ກຳນົດການພິທີ',
-            'Chỉ đường bản đồ' => 'ເບິ່ງແຜນທີ່',
-            'Album Ảnh Cưới' => 'ອະລະບ້ຳຮູບແຕ່ງດອງ',
-            'Gửi Ảnh Kỷ Niệm' => 'ສົ່ງຮູບພາບທີ່ລະນຶກ',
-            'Xác Nhận Tham Dự' => 'ຢືນຢັນການເຂົ້າຮ່ວມ',
-            'Sổ Lời Chúc' => 'ຄຳອວຍພອນ',
-            'Hộp Mừng Cưới' => 'ຂອງຂວັນວັນແຕ່ງດອງ',
-            'Ngày' => 'ມື້',
-            'Giờ' => 'ຊົ່ວໂມງ',
-            'Phút' => 'ນາທີ',
-            'Giây' => 'ວິນາທີ',
-            'Sẽ tham dự' => 'ຈະເຂົ້າຮ່ວມ',
-            'Rất tiếc không thể tham dự' => 'ບໍ່ສາມາດເຂົ້າຮ່ວມໄດ້',
-            'Gửi Xác Nhận' => 'ສົ່ງການຢືນຢັນ',
-            'Gửi Lời Chúc' => 'ສົ່ງຄຳອວຍພອນ',
-            'Sao chép số tài khoản' => 'ຄັດລອກເລກບັນຊີ',
-            'Tải ảnh mã QR' => 'ດາວໂຫຼດ QR',
-            'Quản trị' => 'ຜູ້ດູແລ',
-            'Trình chiếu' => 'ສະໄລ້ໂຊ',
-            'Bật nhạc nền' => 'ເປີດເພງ',
-            'Tắt nhạc nền' => 'ປິດເພງ',
-        ],
-        'fr' => [
-            'Lễ Thành Hôn' => 'Célébration de Mariage',
-            'Trân trọng kính mời' => 'Vous invitent chaleureusement',
-            'Mở Thiệp Mời' => 'Ouvrir l’invitation',
-            'Câu Chuyện Tình Yêu' => 'Notre Histoire',
-            'Lịch Trình Sự Kiện' => 'Programme du Mariage',
-            'Chỉ đường bản đồ' => 'Voir sur la carte',
-            'Album Ảnh Cưới' => 'Galerie Photo',
-            'Gửi Ảnh Kỷ Niệm' => 'Partager vos photos',
-            'Xác Nhận Tham Dự' => 'Confirmer votre présence',
-            'Sổ Lời Chúc' => 'Livre d’Or',
-            'Hộp Mừng Cưới' => 'Cadeau de Mariage',
-            'Ngày' => 'Jours',
-            'Giờ' => 'Heures',
-            'Phút' => 'Minutes',
-            'Giây' => 'Secondes',
-            'Sẽ tham dự' => 'Sera présent(e)',
-            'Rất tiếc không thể tham dự' => 'Ne pourra pas assister',
-            'Gửi Xác Nhận' => 'Envoyer la réponse',
-            'Gửi Lời Chúc' => 'Envoyer mes vœux',
-            'Sao chép số tài khoản' => 'Copier le RIB',
-            'Tải ảnh mã QR' => 'Télécharger le QR',
-            'Quản trị' => 'Administration',
-            'Trình chiếu' => 'Diaporama',
-            'Bật nhạc nền' => 'Lire la musique',
-            'Tắt nhạc nền' => 'Mettre en pause',
-        ],
-    ];
+    private static array $cache = [];
+
+    private string $locale;
+    /** @var array<string, string> */
+    private array $messages;
+    /** @var array<string, string> */
+    private array $fallbackMessages;
 
     public function __construct(string $locale = 'vi')
     {
         $this->locale = isset(self::SUPPORTED[$locale]) ? $locale : 'vi';
+        $this->fallbackMessages = self::loadCatalog('vi');
+        $this->messages = $this->locale === 'vi'
+            ? $this->fallbackMessages
+            : self::loadCatalog($this->locale);
+    }
+
+    /** @return array<string, string> */
+    private static function loadCatalog(string $locale): array
+    {
+        if (isset(self::$cache[$locale])) {
+            return self::$cache[$locale];
+        }
+        $path = dirname(__DIR__, 2) . '/lang/' . $locale . '.php';
+        $loaded = is_file($path) ? require $path : [];
+        self::$cache[$locale] = is_array($loaded) ? $loaded : [];
+
+        return self::$cache[$locale];
     }
 
     /**
@@ -198,17 +111,41 @@ final class Localization
         return $this->locale;
     }
 
-    public function t(string $vi): string
+    /**
+     * Dịch theo khóa i18n chuẩn (ví dụ `nav.couple`) hoặc cụm từ tiếng Việt cũ, hỗ trợ tham số `{param}`.
+     *
+     * @param array<string, string|int> $params
+     */
+    public function t(string $key, array $params = []): string
     {
-        if ($this->locale !== 'vi' && isset(self::DICT[$this->locale][$vi])) {
-            return self::DICT[$this->locale][$vi];
+        $resolvedKey = self::LEGACY_KEY_MAP[$key] ?? $key;
+        $text = $this->messages[$resolvedKey]
+            ?? $this->fallbackMessages[$resolvedKey]
+            ?? $key;
+
+        if ($params !== []) {
+            foreach ($params as $pKey => $pVal) {
+                $text = str_replace('{' . $pKey . '}', (string) $pVal, $text);
+            }
         }
 
-        return $vi;
+        return $text;
+    }
+
+    /**
+     * Xuất tập từ điển i18n cho phía JavaScript trình duyệt.
+     *
+     * @return array<string, string>
+     */
+    public function clientMessages(): array
+    {
+        return array_merge($this->fallbackMessages, $this->messages);
     }
 
     /**
      * Định dạng ngày cưới theo đặc thù văn hóa từng ngôn ngữ (BR-06.2).
+     *
+     * @return array{primary: string, secondary: string}
      */
     public function formatCulturalDate(string $solarDate): array
     {
@@ -250,7 +187,7 @@ final class Localization
     }
 
     /**
-     * Điều chỉnh câu chào khách theo chuẩn quốc tế cho tiếng Anh và tiếng Pháp (BR-06.2).
+     * Điều chỉnh câu chào khách theo chuẩn quốc tế cho tiếng Anh, tiếng Pháp và tiếng Trung (BR-06.2).
      */
     public function formatInternationalGreeting(string $guestName, string $defaultViGreeting): string
     {

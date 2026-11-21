@@ -2288,3 +2288,128 @@
         padding-bottom: 180px;
     }
 }
+
+
+/* Khung bao ngoài không cắt nút Đổi ảnh/Căn chỉnh và Khu vực Âm nhạc đám cưới */
+.slot-frame-wrap {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.hero-portrait-wrap {
+    margin: 0 auto 24px;
+}
+
+.hero-portrait-wrap .hero-portrait-ring {
+    margin-bottom: 0;
+}
+
+.person-photo-wrap {
+    margin: 0 auto 14px;
+}
+
+.person-photo-wrap .person-photo-slot {
+    margin-bottom: 0;
+}
+
+.slot-controls--outside {
+    position: static;
+    transform: none !important;
+    justify-content: center;
+    flex-wrap: wrap;
+    z-index: 12;
+}
+
+.music-showcase-card {
+    display: grid;
+    gap: 18px;
+}
+
+.music-showcase-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+}
+
+.music-eq {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--surface-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    padding-bottom: 12px;
+    flex-shrink: 0;
+}
+
+.music-eq span {
+    width: 3px;
+    height: 8px;
+    border-radius: 3px;
+    background: var(--accent);
+    transition: height 0.2s ease;
+}
+
+@keyframes eqPulse {
+    0%, 100% { height: 6px; }
+    50% { height: 20px; }
+}
+
+.music-eq.is-playing span:nth-child(1) { animation: eqPulse 0.7s infinite 0s; }
+.music-eq.is-playing span:nth-child(2) { animation: eqPulse 0.55s infinite 0.15s; }
+.music-eq.is-playing span:nth-child(3) { animation: eqPulse 0.8s infinite 0.3s; }
+.music-eq.is-playing span:nth-child(4) { animation: eqPulse 0.6s infinite 0.1s; }
+
+.music-meta {
+    flex: 1;
+    min-width: 160px;
+}
+
+.music-state-tag {
+    margin: 0 0 2px;
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.music-track-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.32rem;
+    line-height: 1.25;
+}
+
+.music-controls-row {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 16px;
+    align-items: end;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+}
+
+.music-vol-field input[type="range"] {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    accent-color: var(--accent);
+    background: transparent;
+}
+
+@media (max-width: 640px) {
+    .music-controls-row {
+        grid-template-columns: 1fr;
+    }
+    .music-showcase-top .btn {
+        width: 100%;
+    }
+}

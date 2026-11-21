@@ -98,6 +98,7 @@ $router->post('/admin/content/stories', [ContentController::class, 'saveStories'
 $router->post('/admin/content/stories-ajax', [ContentController::class, 'saveStoriesAjax']);
 $router->post('/admin/content/slot-upload', [ContentController::class, 'uploadSlotImage']);
 $router->post('/admin/content/slot-position', [ContentController::class, 'saveSlotPosition']);
+$router->post('/admin/content/music', [ContentController::class, 'saveMusicAjax']);
 $router->post('/admin/content/album-upload', [ContentController::class, 'uploadAlbumPhotosAjax']);
 $router->post('/admin/content/album-delete', [ContentController::class, 'deleteAlbumPhotoAjax']);
 

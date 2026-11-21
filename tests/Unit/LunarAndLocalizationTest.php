@@ -31,15 +31,19 @@ return static function (TestRunner $t): void {
             $t->assertSame(null, LunarCalendar::fromSolarString(''));
         });
 
-        $t->test('FR-06: Hỗ trợ đầy đủ 6 ngôn ngữ (vi, en, zh, th, lo, fr)', static function (TestRunner $t): void {
+        $t->test('FR-06: Hỗ trợ đầy đủ 6 ngôn ngữ i18n (vi, en, zh, th, lo, fr) qua tệp lang/*.php', static function (TestRunner $t): void {
             $t->assertSame(['vi', 'en', 'zh', 'th', 'lo', 'fr'], array_keys(Localization::SUPPORTED));
             foreach (array_keys(Localization::SUPPORTED) as $code) {
                 $loc = new Localization($code);
                 $t->assertSame($code, $loc->code());
-                $t->assertTrue($loc->t('Lễ Thành Hôn') !== '');
+                $t->assertTrue($loc->t('hero.ceremony') !== 'hero.ceremony');
+                $t->assertTrue($loc->t('nav.couple') !== 'nav.couple');
+                $t->assertTrue($loc->t('music.section_title') !== 'music.section_title');
+                $t->assertTrue(count($loc->clientMessages()) >= 80);
             }
             $en = new Localization('en');
             $t->assertSame('RSVP', $en->t('Xác Nhận Tham Dự'));
+            $t->assertSame('Wedding Music', $en->t('music.section_title'));
             $fr = new Localization('fr');
             $t->assertSame('Livre d’Or', $fr->t('Sổ Lời Chúc'));
             $zh = new Localization('zh');

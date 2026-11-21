@@ -453,6 +453,8 @@ final class HomeController extends Controller
             'themes' => $this->app->config('themes', []),
             'cardStyle' => $cardStyle,
             'cardStyles' => $cardStyles,
+            'musicPresets' => $this->app->config('music_presets', []),
+            'musicPreset' => (string) ($siteContent['music_preset'] ?? $this->settings->get('music_preset', 'piano-canon')),
             'effect' => (string) ($siteContent['effect'] ?? 'gold'),
             'storyEnabled' => (bool) ($blocks['story'] ?? true),
             'slotImages' => $slotImages,

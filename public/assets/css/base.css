@@ -295,3 +295,177 @@ body {
         bottom: calc(20px + env(safe-area-inset-bottom, 0px));
     }
 }
+
+
+/* Thành phần Dropdown nhỏ gọn cho các select box nhiều lựa chọn hoặc không gian hẹp */
+.ic-native-select-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.ic-dd {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    min-width: 0;
+}
+
+.ic-dd--compact {
+    width: auto;
+    max-width: 190px;
+}
+
+.ic-dd-trigger {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font: 500 0.88rem/1.25 var(--font-sans);
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ic-dd--compact .ic-dd-trigger {
+    min-height: 32px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+}
+
+.ic-dd--dark .ic-dd-trigger {
+    background: #27272a;
+    color: #f4f4f5;
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+.ic-dd-trigger:hover {
+    border-color: var(--accent);
+}
+
+.ic-dd-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ic-dd-caret {
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.ic-dd.is-open .ic-dd-caret {
+    transform: rotate(180deg);
+}
+
+.ic-dd-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: max(100%, 210px);
+    max-width: min(320px, 90vw);
+    z-index: 260;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 18px 44px rgba(15, 12, 10, 0.22);
+    overflow: hidden;
+}
+
+.ic-dd--compact .ic-dd-menu {
+    left: auto;
+    right: 0;
+}
+
+.ic-dd.is-dropup .ic-dd-menu {
+    top: auto;
+    bottom: calc(100% + 6px);
+}
+
+.ic-dd--dark .ic-dd-menu {
+    background: #1c1e26;
+    color: #f4f4f5;
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+.ic-dd-search-wrap {
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+.ic-dd-search {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: inherit;
+    font: 400 0.84rem/1.3 var(--font-sans);
+}
+
+.ic-dd--dark .ic-dd-search {
+    background: #27272a;
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+.ic-dd-list {
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 6px;
+    display: grid;
+    gap: 2px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.ic-dd-opt {
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: 400 0.84rem/1.3 var(--font-sans);
+    text-align: left;
+    cursor: pointer;
+}
+
+.ic-dd-opt:hover {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.ic-dd-opt.is-selected {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-weight: 600;
+}
+
+.ic-dd-empty {
+    padding: 12px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+/* Input tệp ẩn an toàn tương thích Safari/Chrome/Mobile WebView (không dùng display:none) */
+.sr-file-input {
+    position: fixed;
+    left: -9999px;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}

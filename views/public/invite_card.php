@@ -50,10 +50,10 @@ $rsvpGuests = (int) ($invite['guests'] ?? 1);
                 </div>
 
                 <div class="env-belly-band" data-open-cover>
-                    <button type="button" class="wax-seal-btn" data-open-cover aria-label="Mở thiệp mời">
+                    <button type="button" class="wax-seal-btn" data-open-cover aria-label="<?= $e($lang->t('hero.open_card')) ?>">
                         <span>Đ &amp; A</span>
                     </button>
-                    <p class="band-kicker">KÍNH GỬI</p>
+                    <p class="band-kicker"><?= $e($lang->t('card.to')) ?></p>
                     <p class="band-guest"><?= $e($guestTitle) ?></p>
                     <p class="band-date"><?= $e($dayNum . ' . ' . $monthNum . ' . ' . $yearNum) ?></p>
                 </div>
@@ -68,13 +68,13 @@ $rsvpGuests = (int) ($invite['guests'] ?? 1);
                     </svg>
 
                     <div class="sheet-crest" aria-hidden="true"><span>Đ &amp; A</span></div>
-                    <p class="sheet-kicker"><?= $e($lang->t('Trân trọng kính mời')) ?></p>
+                    <p class="sheet-kicker"><?= $e($lang->t('card.cordially')) ?></p>
                     <p class="sheet-greeting"><?= $e($greetingText) ?></p>
                     <p class="sheet-body"><?= $e($voice['body']) ?></p>
 
                     <div class="sheet-divider" aria-hidden="true"></div>
 
-                    <p class="sheet-ceremony-label"><?= $e($lang->t('Lễ Thành Hôn')) ?></p>
+                    <p class="sheet-ceremony-label"><?= $e($lang->t('hero.ceremony')) ?></p>
                     <h2 class="sheet-couple"><?= $e($groom) ?> <span>&amp;</span> <?= $e($bride) ?></h2>
 
                     <p class="sheet-time-line"><?= $e($weekdayLabel) ?> &middot; <?= $e($weddingTime) ?></p>
@@ -99,7 +99,7 @@ $rsvpGuests = (int) ($invite['guests'] ?? 1);
                             <p class="sheet-venue-addr"><?= $e($primaryEvent['address'] ?? '') ?></p>
                             <?php if (!empty($primaryEvent['map_url'])): ?>
                                 <a href="<?= $e($primaryEvent['map_url']) ?>" target="_blank" rel="noopener noreferrer" class="sheet-map-link">
-                                    <?= $e($lang->t('Chỉ đường bản đồ')) ?>
+                                    <?= $e($lang->t('venue.directions')) ?>
                                 </a>
                             <?php endif; ?>
                         </div>
@@ -112,33 +112,33 @@ $rsvpGuests = (int) ($invite['guests'] ?? 1);
                                 <div class="card-rsvp-done" data-card-rsvp-done>
                                     <p class="card-rsvp-status">
                                         <?= $rsvpStatus === 'yes'
-                                            ? $e($voice['display_name']) . ' sẽ tham dự (' . max(1, $rsvpGuests) . ' người)'
-                                            : $e($voice['display_name']) . ' đã gửi lời chúc và báo vắng mặt' ?>
+                                            ? $e($voice['display_name']) . ' — ' . $e($lang->t('rsvp.yes')) . ' (' . max(1, $rsvpGuests) . ')'
+                                            : $e($voice['display_name']) . ' — ' . $e($lang->t('card.decline_short')) ?>
                                     </p>
-                                    <button type="button" class="card-rsvp-change" data-card-rsvp-reset>Đổi câu trả lời</button>
+                                    <button type="button" class="card-rsvp-change" data-card-rsvp-reset><?= $e($lang->t('card.change_reply')) ?></button>
                                 </div>
                             <?php endif; ?>
 
                             <div class="card-rsvp-prompt" data-card-rsvp-prompt <?= ($rsvpStatus === 'yes' || $rsvpStatus === 'no') ? 'hidden' : '' ?>>
-                                <p class="card-rsvp-q"><?= $e($voice['display_name']) ?> sẽ đến chung vui cùng gia đình chứ?</p>
+                                <p class="card-rsvp-q"><?= $e($lang->t('rsvp.title')) ?> — <?= $e($voice['display_name']) ?></p>
                                 <div class="card-rsvp-btns">
-                                    <button type="button" class="btn btn-primary btn-xs" data-card-rsvp-choice="yes"><?= $e($lang->t('Sẽ tham dự')) ?></button>
-                                    <button type="button" class="btn btn-outline btn-xs" data-card-rsvp-choice="no">Không thể đến</button>
+                                    <button type="button" class="btn btn-primary btn-xs" data-card-rsvp-choice="yes"><?= $e($lang->t('rsvp.yes')) ?></button>
+                                    <button type="button" class="btn btn-outline btn-xs" data-card-rsvp-choice="no"><?= $e($lang->t('card.decline_short')) ?></button>
                                 </div>
                             </div>
                         </div>
                     <?php endif; ?>
 
                     <button type="button" class="btn btn-outline sheet-enter-btn" data-enter-wedding>
-                        Xem trang cưới
+                        <?= $e($lang->t('card.enter_site')) ?>
                     </button>
                 </div>
             </div>
         </div>
 
         <div class="invite-stage-actions">
-            <button type="button" class="invite-open-pill" data-open-cover>Chạm để mở thiệp</button>
-            <button type="button" class="invite-skip-btn" data-skip-invite>Vào thẳng trang cưới</button>
+            <button type="button" class="invite-open-pill" data-open-cover><?= $e($lang->t('card.tap_open')) ?></button>
+            <button type="button" class="invite-skip-btn" data-skip-invite><?= $e($lang->t('card.skip')) ?></button>
         </div>
     </div>
 </div>

@@ -86,6 +86,7 @@ $navItems = [
     <div id="ic-toast" class="ic-toast no-print" role="status" aria-live="polite" hidden></div>
 
     <script src="<?= $e($asset('assets/js/core.js')) ?>" defer></script>
+    <script src="<?= $e($asset('assets/js/dropdown.js')) ?>" defer></script>
     <script src="<?= $e($asset('assets/js/qr.js')) ?>" defer></script>
     <script src="<?= $e($asset('assets/js/admin.js')) ?>" defer></script>
 </body>

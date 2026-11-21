@@ -510,6 +510,13 @@ return [
         'branch' => 'PGD Sông Vệ',
         'static_image' => '/assets/img/qr-vietcombank.jpg',
     ],
+    'music_presets' => [
+        'piano-canon' => 'Canon in D (Piano dịu nhẹ)',
+        'musicbox-romance' => 'Hộp nhạc lãng mạn (Music Box)',
+        'harp-garden' => 'Đàn hạc vườn hoa (Harp)',
+        'guitar-sunset' => 'Guitar hoàng hôn (Acoustic)',
+        'off' => 'Tắt nhạc nền mặc định',
+    ],
     'rate_limits' => [
         'login' => [10, 900],
         'site_unlock' => [15, 900],

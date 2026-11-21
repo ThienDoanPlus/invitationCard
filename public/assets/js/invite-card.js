@@ -6,18 +6,8 @@
     if (!overlay) return;
 
     const triggerMusicOnGesture = () => {
-        const audio = document.getElementById('wedding-audio');
-        const musicBtn = document.getElementById('music-toggle');
-        if (!audio || !audio.paused) return;
-        const playPromise = audio.play();
-        if (playPromise && typeof playPromise.then === 'function') {
-            playPromise.then(() => {
-                if (musicBtn) {
-                    musicBtn.setAttribute('aria-pressed', 'true');
-                    const label = musicBtn.querySelector('[data-music-label]');
-                    if (label) label.textContent = 'Tắt nhạc nền';
-                }
-            }).catch(() => {});
+        if (window.ICMusic && typeof window.ICMusic.start === 'function') {
+            window.ICMusic.start();
         }
     };
 

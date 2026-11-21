@@ -199,27 +199,7 @@
         });
     }
 
-    // 7. Điều khiển nhạc nền
-    const audio = document.getElementById('wedding-audio');
-    const musicBtn = document.getElementById('music-toggle');
-    if (audio && musicBtn) {
-        const label = musicBtn.querySelector('[data-music-label]');
-        musicBtn.addEventListener('click', async () => {
-            if (audio.paused) {
-                try {
-                    await audio.play();
-                    musicBtn.setAttribute('aria-pressed', 'true');
-                    if (label) label.textContent = 'Tắt nhạc nền';
-                } catch (_) {
-                    window.IC.showToast('Trình duyệt yêu cầu tương tác để phát âm thanh.');
-                }
-            } else {
-                audio.pause();
-                musicBtn.setAttribute('aria-pressed', 'false');
-                if (label) label.textContent = 'Bật nhạc nền';
-            }
-        });
-    }
+    // 7. Điều khiển nhạc nền đã được chuyển sang music.js (window.ICMusic)
 
     // 8. Hiệu ứng rơi tinh tế trên nền Canvas (tôn trọng prefers-reduced-motion và tự mờ khi qua vùng mã QR)
     const fxCanvas = document.getElementById('ic-fx-canvas');
