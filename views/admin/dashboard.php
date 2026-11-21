@@ -154,7 +154,7 @@ $pendPct = max(0, 100 - $yesPct - $noPct);
             </thead>
             <tbody>
                 <?php foreach ($recentInvites as $inv): ?>
-                    <?php $link = !empty($inv['slug']) ? $baseUrl . '/moi/' . (string) $inv['slug'] : ''; ?>
+                    <?php $link = !empty($inv['slug']) ? $baseUrl . '/' . (string) $inv['slug'] : ''; ?>
                     <tr>
                         <td><strong><?= $e(trim((string) $inv['salutation'] . ' ' . (string) $inv['name'])) ?></strong></td>
                         <td><?= $inv['side'] === 'bride' ? 'Nhà gái' : 'Nhà trai' ?></td>

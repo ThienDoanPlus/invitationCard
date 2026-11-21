@@ -40,7 +40,7 @@ $groomParents = (string) ($sc['groom_parents'] ?? $settings['groom_parents'] ?? 
 $brideParents = (string) ($sc['bride_parents'] ?? $settings['bride_parents'] ?? '');
 $groomBio = (string) ($sc['groom_bio'] ?? $settings['groom_bio'] ?? '');
 $brideBio = (string) ($sc['bride_bio'] ?? $settings['bride_bio'] ?? '');
-$heroSubtitle = (string) ($sc['hero_subtitle'] ?? $settings['hero_subtitle'] ?? '');
+$heroSubtitle = (string) ($sc['hero_subtitle'] ?? $settings['hero_subtitle'] ?? 'Chúng mình về chung một nhà');
 $openingQuote = (string) ($sc['opening_quote'] ?? $settings['opening_quote'] ?? '');
 $closingNote = (string) ($sc['closing_note'] ?? $settings['closing_note'] ?? '');
 $giftTitle = (string) ($sc['gift_title'] ?? $settings['gift_title'] ?? 'Hộp Mừng Cưới');
@@ -49,6 +49,13 @@ $weddingDate = (string) ($sc['wedding_date'] ?? $settings['wedding_date'] ?? '20
 $weddingTime = (string) ($sc['wedding_time'] ?? $settings['wedding_time'] ?? '11:00');
 $cardColor = (string) ($sc['card_text_color'] ?? '#2A241B');
 $cardSize = (int) ($sc['card_font_size'] ?? 18);
+
+$dateTs = $weddingDate !== '' ? strtotime($weddingDate) : false;
+$dayNum = $dateTs ? date('d', $dateTs) : '20';
+$monthNum = $dateTs ? date('m', $dateTs) : '12';
+$yearNum = $dateTs ? date('Y', $dateTs) : '2026';
+$weekdaysVi = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
+$weekdayLabel = $dateTs ? $weekdaysVi[(int) date('w', $dateTs)] : 'Chủ nhật';
 
 $formattedDate = $culturalDate['primary'] ?? ($weddingDate !== '' ? date('d . m . Y', strtotime($weddingDate)) : '');
 $secondaryDate = $culturalDate['secondary'] ?? ($weddingLunar !== null ? 'Nhằm ' . $weddingLunar['formatted'] . ' (Âm lịch)' : '');
@@ -60,15 +67,15 @@ $editableAttr = static fn (string $field): string => $editMode
 $showCard = ($settings['invite_card_enabled'] ?? '1') === '1' && (!$editMode || $invite !== null);
 
 $effectLabels = [
-    'none' => 'Tắt hiệu ứng',
     'petals' => 'Cánh hoa đào',
     'lotus' => 'Cánh sen hồng',
     'lanterns' => 'Đèn lồng ấm áp',
     'gold' => 'Ánh kim tuyến',
-    'snow' => 'Bông tuyết tinh khôi',
-    'stars' => 'Sao đêm & sao băng',
+    'snow' => 'Tuyết tinh khôi',
+    'stars' => 'Sao đêm lấp lánh',
     'leaves' => 'Lá vàng mùa thu',
     'bubbles' => 'Bọt sóng biển',
+    'none' => 'Tắt hiệu ứng',
 ];
 
 $imgStyle = static function (?array $slot): string {
@@ -111,21 +118,29 @@ $renderBlockBar = static function (string $blockKey, string $label) use ($editMo
         . '</div>';
 };
 
-$renderOrnament = static fn (): string => '<svg class="section-ornament" viewBox="0 0 180 22" width="144" height="18" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">'
-    . '<path d="M4 11 H68 M112 11 H176" opacity="0.45"/>'
-    . '<path d="M74 11 C82 3, 98 3, 106 11 C98 19, 82 19, 74 11 Z"/>'
+$renderOrnament = static fn (): string => '<svg class="section-ornament" viewBox="0 0 180 22" width="148" height="18" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">'
+    . '<path d="M4 11 H66 M114 11 H176" opacity="0.45"/>'
+    . '<polygon points="90,3 98,11 90,19 82,11"/>'
     . '<circle cx="90" cy="11" r="2.2" fill="currentColor"/>'
+    . '<circle cx="72" cy="11" r="1.6" fill="currentColor" opacity="0.65"/>'
+    . '<circle cx="108" cy="11" r="1.6" fill="currentColor" opacity="0.65"/>'
     . '</svg>';
+
+$renderCornerBrackets = static fn (): string => '<span class="corner-bracket cb-tl" aria-hidden="true"></span>'
+    . '<span class="corner-bracket cb-tr" aria-hidden="true"></span>'
+    . '<span class="corner-bracket cb-bl" aria-hidden="true"></span>'
+    . '<span class="corner-bracket cb-br" aria-hidden="true"></span>';
 
 $heroSlot = $slotImages['hero'] ?? null;
 $groomSlot = $slotImages['groom'] ?? null;
 $brideSlot = $slotImages['bride'] ?? null;
 $eventSlot = $slotImages['event'] ?? null;
 $quoteSlot = $slotImages['quote'] ?? null;
-$shareUrl = $baseUrl . ($invite && !empty($invite['slug']) ? '/moi/' . (string) $invite['slug'] : '/');
+$shareUrl = $baseUrl . ($invite && !empty($invite['slug']) ? '/' . (string) $invite['slug'] : '/');
 $uploadQrUrl = $baseUrl . '/gui-anh';
 $shareText = 'Trân trọng kính mời đến chung vui trong lễ thành hôn của ' . $groom . ' và ' . $bride . ' (' . $formattedDate . '). Xem thiệp cưới trực tuyến: ' . $shareUrl;
 $guestPhotosList = $guestPhotos ?? [];
+$primaryEvent = $events[0] ?? null;
 ?>
 
 <canvas id="ic-fx-canvas" class="fx-canvas" data-effect="<?= $e($effect) ?>" aria-hidden="true"></canvas>
@@ -134,114 +149,111 @@ $guestPhotosList = $guestPhotos ?? [];
     <?php require __DIR__ . '/invite_card.php'; ?>
 <?php endif; ?>
 
-<header class="site-header">
-    <div class="container header-inner">
-        <a href="#dau-trang" class="monogram-link" aria-label="Đầu trang">
-            <span class="monogram-text">Đ &amp; A</span>
-        </a>
-        <nav class="site-nav" aria-label="Điều hướng chính">
+<header class="site-header site-header--editorial">
+    <div class="container header-editorial-grid">
+        <nav class="site-nav site-nav-left" aria-label="Điều hướng trái">
             <?php if ($isBlockOn('couple') || $editMode): ?>
                 <a href="#cap-doi">Cặp đôi</a>
             <?php endif; ?>
-            <?php if ($isBlockOn('story') || $editMode): ?>
-                <a href="#cau-chuyen"><?= $e($lang->t('Câu Chuyện Tình Yêu')) ?></a>
-            <?php endif; ?>
             <?php if ($isBlockOn('events') || $editMode): ?>
-                <a href="#lich-trinh"><?= $e($lang->t('Lịch Trình Sự Kiện')) ?></a>
-            <?php endif; ?>
-            <?php if ($isBlockOn('gallery') || $editMode): ?>
-                <a href="#album"><?= $e($lang->t('Album Ảnh Cưới')) ?></a>
-            <?php endif; ?>
-            <?php if (($isBlockOn('rsvp_wishes') && ($settings['rsvp_enabled'] ?? '1') === '1') || $editMode): ?>
-                <a href="#xac-nhan"><?= $e($lang->t('Xác Nhận Tham Dự')) ?></a>
-            <?php endif; ?>
-            <?php if (($isBlockOn('guest_photos') && ($settings['guest_upload_enabled'] ?? '1') === '1') || $editMode): ?>
-                <a href="#anh-khach"><?= $e($lang->t('Gửi Ảnh Kỷ Niệm')) ?></a>
-            <?php endif; ?>
-            <?php if (($isBlockOn('gift') && $giftAccounts !== []) || $editMode): ?>
-                <a href="#mung-cuoi"><?= $e($lang->t('Hộp Mừng Cưới')) ?></a>
+                <a href="#le-cuoi">Lễ cưới</a>
+                <a href="#lich-trinh">Địa điểm</a>
             <?php endif; ?>
         </nav>
-        <div class="header-actions">
-            <button type="button" class="fx-toggle-btn" id="fx-quick-toggle" title="Bật hoặc tắt hiệu ứng rơi">Hiệu ứng</button>
-            <select class="lang-select" aria-label="Chọn ngôn ngữ" onchange="if(this.value) window.location.search='?lang='+this.value">
-                <?php foreach ($supportedLangs as $lCode => $lLabel): ?>
-                    <option value="<?= $e($lCode) ?>" <?= $lang->code() === $lCode ? 'selected' : '' ?>><?= $e(strtoupper($lCode) . ' - ' . $lLabel) ?></option>
-                <?php endforeach; ?>
-            </select>
-            <?php if (!empty($adminUser)): ?>
-                <a href="/admin" class="nav-admin-link"><?= $e($lang->t('Quản trị')) ?></a>
-            <?php endif; ?>
+
+        <a href="#dau-trang" class="monogram-crest" aria-label="Đầu trang">
+            <span>Đ &amp; A</span>
+        </a>
+
+        <div class="header-right-cluster">
+            <nav class="site-nav site-nav-right" aria-label="Điều hướng phải">
+                <?php if ($isBlockOn('gallery') || $editMode): ?>
+                    <a href="#album">Album</a>
+                <?php endif; ?>
+                <?php if (($isBlockOn('guest_photos') && ($settings['guest_upload_enabled'] ?? '1') === '1') || $editMode): ?>
+                    <a href="#anh-khach">Gửi ảnh</a>
+                <?php endif; ?>
+                <?php if (($isBlockOn('rsvp_wishes') && ($settings['rsvp_enabled'] ?? '1') === '1') || $editMode): ?>
+                    <a href="#xac-nhan">Xác nhận</a>
+                    <a href="#loi-chuc">Lời chúc</a>
+                <?php endif; ?>
+            </nav>
+
+            <div class="header-actions">
+                <select class="lang-select" aria-label="Chọn ngôn ngữ" onchange="if(this.value) window.location.search='?lang='+this.value">
+                    <?php foreach ($supportedLangs as $lCode => $lLabel): ?>
+                        <option value="<?= $e($lCode) ?>" <?= $lang->code() === $lCode ? 'selected' : '' ?>><?= $e(strtoupper($lCode)) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <?php if (!empty($adminUser)): ?>
+                    <a href="/admin" class="nav-admin-link"><?= $e($lang->t('Quản trị')) ?></a>
+                <?php endif; ?>
+            </div>
         </div>
     </div>
 </header>
 
 <main id="dau-trang">
     <?php if ($isBlockOn('hero') || $editMode): ?>
-    <section class="hero-section <?= !$isBlockOn('hero') ? 'is-section-hidden-guest' : '' ?>" data-block-section="hero">
-        <div class="container">
-            <?= $renderBlockBar('hero', $blockLabels['hero'] ?? 'Ảnh bìa & Đếm ngược') ?>
-            <div class="hero-banner-slot media-slot <?= !empty($heroSlot['url']) ? 'has-image' : '' ?>" data-slot-box="hero" data-zoom="<?= sprintf('%.2f', (float) ($heroSlot['zoom'] ?? 1.0)) ?>">
-                <?php if (!empty($heroSlot['url'])): ?>
-                    <img src="<?= $e($heroSlot['url']) ?>"
-                         alt="Ảnh bìa lễ cưới"
-                         style="<?= $imgStyle($heroSlot) ?>"
-                         data-slot-img="hero">
-                <?php else: ?>
-                    <div class="slot-placeholder-hero" data-slot-placeholder="hero">
-                        <svg viewBox="0 0 240 40" width="220" height="36" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
-                            <line x1="0" y1="20" x2="90" y2="20" opacity="0.5"/>
-                            <polygon points="120,6 134,20 120,34 106,20"/>
-                            <circle cx="120" cy="20" r="4" fill="currentColor"/>
-                            <line x1="150" y1="20" x2="240" y2="20" opacity="0.5"/>
-                        </svg>
-                        <?php if ($editMode): ?>
-                            <p class="slot-hint">Bấm "Đổi ảnh" để tải ảnh bìa lễ cưới lên khung này</p>
+    <section class="hero-section hero-section--framed <?= !$isBlockOn('hero') ? 'is-section-hidden-guest' : '' ?>" data-block-section="hero">
+        <div class="hero-luxury-frame">
+            <?= $renderCornerBrackets() ?>
+
+            <div class="container">
+                <?= $renderBlockBar('hero', $blockLabels['hero'] ?? 'Ảnh bìa & Đếm ngược') ?>
+
+                <div class="hero-portrait-ring">
+                    <div class="hero-portrait-slot media-slot <?= !empty($heroSlot['url']) ? 'has-image' : '' ?>" data-slot-box="hero" data-zoom="<?= sprintf('%.2f', (float) ($heroSlot['zoom'] ?? 1.0)) ?>">
+                        <?php if (!empty($heroSlot['url'])): ?>
+                            <img src="<?= $e($heroSlot['url']) ?>"
+                                 alt="Ảnh bìa lễ cưới"
+                                 style="<?= $imgStyle($heroSlot) ?>"
+                                 data-slot-img="hero">
+                        <?php else: ?>
+                            <div class="hero-portrait-placeholder" data-slot-placeholder="hero">
+                                <span class="hero-monogram-big">Đ &amp; A</span>
+                                <?php if ($editMode): ?>
+                                    <span class="slot-hint">Bấm "Đổi ảnh"</span>
+                                <?php endif; ?>
+                            </div>
                         <?php endif; ?>
+                        <?= $renderSlotControls('hero', !empty($heroSlot['url']), $heroSlot) ?>
                     </div>
+                </div>
+
+                <?php if ($invite !== null): ?>
+                    <p class="hero-personalized-tag"><?= $e($displayGreeting ?? $voice['greeting']) ?></p>
                 <?php endif; ?>
-                <?= $renderSlotControls('hero', !empty($heroSlot['url']), $heroSlot) ?>
+
+                <p class="hero-eyebrow"<?= $editableAttr('hero_subtitle') ?>><?= $e($heroSubtitle) ?></p>
+
+                <h1 class="hero-names">
+                    <span class="name-groom"<?= $editableAttr('groom_name') ?>><?= $e($groom) ?></span>
+                    <span class="name-amp" aria-hidden="true">&amp;</span>
+                    <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
+                </h1>
+
+                <div class="hero-date-block">
+                    <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($formattedDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                    <?php if ($secondaryDate !== ''): ?>
+                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                    <?php endif; ?>
+                </div>
+
+                <?= $renderOrnament() ?>
+
+                <div class="hero-cta-row">
+                    <?php if ($isBlockOn('rsvp_wishes') && ($settings['rsvp_enabled'] ?? '1') === '1'): ?>
+                        <a href="#xac-nhan" class="btn btn-primary"><?= $e($lang->t('Xác Nhận Tham Dự')) ?></a>
+                    <?php endif; ?>
+                    <?php if ($isBlockOn('gift') && $giftAccounts !== []): ?>
+                        <a href="#mung-cuoi" class="btn btn-outline"><?= $e($lang->t('Hộp Mừng Cưới')) ?></a>
+                    <?php endif; ?>
+                    <?php if ($showCard): ?>
+                        <button type="button" class="btn btn-ghost" data-reopen-card><?= $e($lang->t('Mở Thiệp Mời')) ?></button>
+                    <?php endif; ?>
+                </div>
             </div>
-        </div>
-
-        <p class="hero-eyebrow"><?= $e($lang->t('Lễ Thành Hôn')) ?></p>
-
-        <?php if ($invite !== null): ?>
-            <p class="hero-personalized-tag"><?= $e($displayGreeting ?? $voice['greeting']) ?></p>
-        <?php endif; ?>
-
-        <h1 class="hero-names">
-            <span class="name-groom"<?= $editableAttr('groom_name') ?>><?= $e($groom) ?></span>
-            <span class="name-amp" aria-hidden="true">&amp;</span>
-            <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
-        </h1>
-
-        <p class="hero-subtitle"<?= $editableAttr('hero_subtitle') ?>><?= $e($heroSubtitle) ?></p>
-
-        <div class="hero-date-block">
-            <span class="hero-date-main"><?= $e($formattedDate) ?> | <?= $e($weddingTime) ?></span>
-            <?php if ($secondaryDate !== ''): ?>
-                <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
-            <?php endif; ?>
-        </div>
-
-        <div class="countdown-grid" data-countdown="<?= $e($weddingDate . 'T' . $weddingTime . ':00+07:00') ?>" aria-label="Đếm ngược ngày cưới">
-            <div class="cd-box"><strong data-cd="days">00</strong><span><?= $e($lang->t('Ngày')) ?></span></div>
-            <div class="cd-box"><strong data-cd="hours">00</strong><span><?= $e($lang->t('Giờ')) ?></span></div>
-            <div class="cd-box"><strong data-cd="minutes">00</strong><span><?= $e($lang->t('Phút')) ?></span></div>
-            <div class="cd-box"><strong data-cd="seconds">00</strong><span><?= $e($lang->t('Giây')) ?></span></div>
-        </div>
-
-        <div class="hero-cta-row">
-            <?php if ($isBlockOn('rsvp_wishes') && ($settings['rsvp_enabled'] ?? '1') === '1'): ?>
-                <a href="#xac-nhan" class="btn btn-primary"><?= $e($lang->t('Xác Nhận Tham Dự')) ?></a>
-            <?php endif; ?>
-            <?php if ($isBlockOn('gift') && $giftAccounts !== []): ?>
-                <a href="#mung-cuoi" class="btn btn-outline"><?= $e($lang->t('Hộp Mừng Cưới')) ?></a>
-            <?php endif; ?>
-            <?php if ($showCard): ?>
-                <button type="button" class="btn btn-ghost" data-reopen-card><?= $e($lang->t('Mở Thiệp Mời')) ?></button>
-            <?php endif; ?>
         </div>
     </section>
     <?php endif; ?>
@@ -256,8 +268,9 @@ $guestPhotosList = $guestPhotos ?? [];
             </div>
             <?= $renderBlockBar('couple', $blockLabels['couple'] ?? 'Cô dâu, Chú rể & Gia đình') ?>
 
-            <div class="couple-grid">
-                <article class="person-card">
+            <div class="couple-split-layout">
+                <article class="person-card person-card--editorial">
+                    <div class="ribbon-badge"><span>NHÀ TRAI</span></div>
                     <div class="person-photo-slot media-slot <?= !empty($groomSlot['url']) ? 'has-image' : '' ?>" data-slot-box="groom" data-zoom="<?= sprintf('%.2f', (float) ($groomSlot['zoom'] ?? 1.0)) ?>">
                         <?php if (!empty($groomSlot['url'])): ?>
                             <img src="<?= $e($groomSlot['url']) ?>"
@@ -269,13 +282,24 @@ $guestPhotosList = $guestPhotos ?? [];
                         <?php endif; ?>
                         <?= $renderSlotControls('groom', !empty($groomSlot['url']), $groomSlot) ?>
                     </div>
-                    <p class="person-role">Nhà trai | Chú rể</p>
+                    <p class="person-role">CHÚ RỂ</p>
                     <h3 class="person-name"<?= $editableAttr('groom_name') ?>><?= $e($groom) ?></h3>
-                    <p class="person-parents"<?= $editableAttr('groom_parents') ?>><?= $e($groomParents) ?></p>
-                    <p class="person-bio"<?= $editableAttr('groom_bio') ?>><?= $e($groomBio) ?></p>
+                    <?php if ($groomParents !== '' || $editMode): ?>
+                        <p class="person-parents"<?= $editableAttr('groom_parents') ?>><?= $e($groomParents) ?></p>
+                    <?php endif; ?>
+                    <?php if ($groomBio !== '' || $editMode): ?>
+                        <p class="person-bio"<?= $editableAttr('groom_bio') ?>><?= $e($groomBio) ?></p>
+                    <?php endif; ?>
                 </article>
 
-                <article class="person-card">
+                <div class="couple-center-divider" aria-hidden="true">
+                    <span class="couple-center-line"></span>
+                    <span class="couple-center-crest">Đ &amp; A</span>
+                    <span class="couple-center-line"></span>
+                </div>
+
+                <article class="person-card person-card--editorial">
+                    <div class="ribbon-badge"><span>NHÀ GÁI</span></div>
                     <div class="person-photo-slot media-slot <?= !empty($brideSlot['url']) ? 'has-image' : '' ?>" data-slot-box="bride" data-zoom="<?= sprintf('%.2f', (float) ($brideSlot['zoom'] ?? 1.0)) ?>">
                         <?php if (!empty($brideSlot['url'])): ?>
                             <img src="<?= $e($brideSlot['url']) ?>"
@@ -287,10 +311,14 @@ $guestPhotosList = $guestPhotos ?? [];
                         <?php endif; ?>
                         <?= $renderSlotControls('bride', !empty($brideSlot['url']), $brideSlot) ?>
                     </div>
-                    <p class="person-role">Nhà gái | Cô dâu</p>
+                    <p class="person-role">CÔ DÂU</p>
                     <h3 class="person-name"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></h3>
-                    <p class="person-parents"<?= $editableAttr('bride_parents') ?>><?= $e($brideParents) ?></p>
-                    <p class="person-bio"<?= $editableAttr('bride_bio') ?>><?= $e($brideBio) ?></p>
+                    <?php if ($brideParents !== '' || $editMode): ?>
+                        <p class="person-parents"<?= $editableAttr('bride_parents') ?>><?= $e($brideParents) ?></p>
+                    <?php endif; ?>
+                    <?php if ($brideBio !== '' || $editMode): ?>
+                        <p class="person-bio"<?= $editableAttr('bride_bio') ?>><?= $e($brideBio) ?></p>
+                    <?php endif; ?>
                 </article>
             </div>
         </div>
@@ -358,77 +386,137 @@ $guestPhotosList = $guestPhotos ?? [];
     <?php endif; ?>
 
     <?php if ($isBlockOn('events') || $editMode): ?>
+    <section id="le-cuoi" class="section ceremony-section reveal <?= !$isBlockOn('events') ? 'is-section-hidden-guest' : '' ?>" data-block-section="events">
+        <div class="container">
+            <div class="section-head">
+                <p class="section-kicker">Báo tin hỷ sự</p>
+                <h2><?= $e($lang->t('Lễ Thành Hôn')) ?></h2>
+                <?= $renderOrnament() ?>
+            </div>
+            <?= $renderBlockBar('events', $blockLabels['events'] ?? 'Lễ cưới & Địa điểm') ?>
+
+            <div class="ceremony-showcase-card">
+                <div class="ceremony-arch-col">
+                    <div class="ceremony-arch-window media-slot <?= !empty($eventSlot['url']) ? 'has-image' : '' ?>" data-slot-box="event" data-zoom="<?= sprintf('%.2f', (float) ($eventSlot['zoom'] ?? 1.0)) ?>">
+                        <?php if (!empty($eventSlot['url'])): ?>
+                            <img src="<?= $e($eventSlot['url']) ?>"
+                                 alt="Ảnh lễ thành hôn"
+                                 style="<?= $imgStyle($eventSlot) ?>"
+                                 data-slot-img="event">
+                        <?php else: ?>
+                            <div class="ceremony-arch-placeholder" data-slot-placeholder="event">
+                                <span class="arch-crest">Đ &amp; A</span>
+                                <p><?= $editMode ? 'Bấm "Đổi ảnh" để đặt ảnh lễ cưới' : 'Trăm năm hạnh phúc' ?></p>
+                            </div>
+                        <?php endif; ?>
+                        <?= $renderSlotControls('event', !empty($eventSlot['url']), $eventSlot) ?>
+                    </div>
+                </div>
+
+                <div class="ceremony-info-col">
+                    <?= $renderCornerBrackets() ?>
+                    <p class="ceremony-kicker">TRÂN TRỌNG BÁO TIN LỄ THÀNH HÔN CỦA</p>
+                    <h3 class="ceremony-couple"><?= $e($groom) ?> <span>&amp;</span> <?= $e($bride) ?></h3>
+                    <p class="ceremony-sub">Cùng đếm ngược tới ngày vui của chúng mình</p>
+                    <p class="ceremony-weekday"><?= $e($weekdayLabel) ?> &middot; <?= $e($weddingTime) ?></p>
+
+                    <div class="date-editorial-lockup" aria-label="<?= $e($formattedDate) ?>">
+                        <span class="date-col-side">Tháng <?= $e($monthNum) ?></span>
+                        <i aria-hidden="true"></i>
+                        <strong class="date-col-day"><?= $e($dayNum) ?></strong>
+                        <i aria-hidden="true"></i>
+                        <span class="date-col-side"><?= $e($yearNum) ?></span>
+                    </div>
+
+                    <?php if ($secondaryDate !== ''): ?>
+                        <p class="ceremony-lunar"><?= $e($secondaryDate) ?></p>
+                    <?php endif; ?>
+
+                    <div class="countdown-envelopes" data-countdown="<?= $e($weddingDate . 'T' . $weddingTime . ':00+07:00') ?>" aria-label="Đếm ngược ngày cưới">
+                        <div class="cd-env-tile"><strong data-cd="days">00</strong><span><?= $e($lang->t('Ngày')) ?></span></div>
+                        <div class="cd-env-tile"><strong data-cd="hours">00</strong><span><?= $e($lang->t('Giờ')) ?></span></div>
+                        <div class="cd-env-tile"><strong data-cd="minutes">00</strong><span><?= $e($lang->t('Phút')) ?></span></div>
+                        <div class="cd-env-tile"><strong data-cd="seconds">00</strong><span><?= $e($lang->t('Giây')) ?></span></div>
+                    </div>
+
+                    <div class="ceremony-actions">
+                        <?php if ($primaryEvent !== null): ?>
+                            <a href="/calendar/<?= $e(rawurlencode((string) ($primaryEvent['id'] ?? 'su-kien-1'))) ?>" class="btn btn-primary btn-sm">
+                                <?= $e($lang->t('Thêm vào lịch')) ?>
+                            </a>
+                        <?php endif; ?>
+                        <a href="#lich-trinh" class="btn btn-outline btn-sm">Xem địa điểm</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <section id="lich-trinh" class="section events-section reveal <?= !$isBlockOn('events') ? 'is-section-hidden-guest' : '' ?>" data-block-section="events">
         <div class="container">
-            <?= $renderBlockBar('events', $blockLabels['events'] ?? 'Lễ cưới & Địa điểm') ?>
-            <?php if (!empty($eventSlot['url']) || $editMode): ?>
-                <div class="feature-banner-slot media-slot <?= !empty($eventSlot['url']) ? 'has-image' : '' ?>" data-slot-box="event" data-zoom="<?= sprintf('%.2f', (float) ($eventSlot['zoom'] ?? 1.0)) ?>">
-                    <?php if (!empty($eventSlot['url'])): ?>
-                        <img src="<?= $e($eventSlot['url']) ?>"
-                             alt="Ảnh lễ thành hôn"
-                             style="<?= $imgStyle($eventSlot) ?>"
-                             data-slot-img="event">
-                    <?php else: ?>
-                        <div class="slot-placeholder-banner" data-slot-placeholder="event">
-                            Ảnh trang trí khu vực Lễ thành hôn (bấm "Đổi ảnh" để tải lên)
-                        </div>
-                    <?php endif; ?>
-                    <?= $renderSlotControls('event', !empty($eventSlot['url']), $eventSlot) ?>
-                </div>
-            <?php endif; ?>
-
             <div class="section-head">
                 <p class="section-kicker">Thời gian và địa điểm</p>
-                <h2><?= $e($lang->t('Lịch Trình Sự Kiện')) ?></h2>
+                <h2>Địa điểm tổ chức</h2>
                 <?= $renderOrnament() ?>
             </div>
 
             <div class="events-grid" id="events-grid">
                 <?php foreach ($events as $ev): ?>
-                    <article class="event-card"
+                    <?php
+                    $addrQuery = trim((string) ($ev['venue'] ?? '') . ', ' . (string) ($ev['address'] ?? ''), ', ');
+                    $embedQuery = !empty($ev['coords']) ? (string) $ev['coords'] : $addrQuery;
+                    $fallbackMap = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($embedQuery);
+                    $mapLink = !empty($ev['map_url']) ? (string) $ev['map_url'] : $fallbackMap;
+                    ?>
+                    <article class="venue-bundle"
                              data-event-item
                              data-ev-date="<?= $e($ev['date'] ?? '') ?>"
                              data-ev-time="<?= $e($ev['time'] ?? '') ?>"
                              data-ev-end="<?= $e($ev['end_time'] ?? '') ?>"
                              data-ev-map="<?= $e($ev['map_url'] ?? '') ?>">
-                        <p class="event-time">
-                            <span <?= $editMode ? 'contenteditable="true" data-ev-field="time"' : '' ?>><?= $e($ev['time'] ?? '') ?></span>
-                            <?php if (!empty($ev['date'])): ?>
-                                | <span <?= $editMode ? 'contenteditable="true" data-ev-field="date"' : '' ?>><?= $e($ev['date']) ?></span>
-                            <?php endif; ?>
-                        </p>
-                        <h3 <?= $editMode ? 'contenteditable="true" data-ev-field="title"' : '' ?>><?= $e($ev['title'] ?? '') ?></h3>
-                        <?php if (!empty($ev['lunar']['formatted'])): ?>
-                            <p class="event-lunar">Âm lịch: <?= $e($ev['lunar']['formatted']) ?></p>
-                        <?php endif; ?>
-                        <p class="event-venue" <?= $editMode ? 'contenteditable="true" data-ev-field="venue"' : '' ?>><?= $e($ev['venue'] ?? '') ?></p>
-                        <p class="event-address" <?= $editMode ? 'contenteditable="true" data-ev-field="address"' : '' ?>><?= $e($ev['address'] ?? '') ?></p>
-                        <?php if (!empty($ev['dress_code']) || $editMode): ?>
-                            <p class="event-dress">
-                                Trang phục gợi ý:
-                                <span <?= $editMode ? 'contenteditable="true" data-ev-field="dress_code"' : '' ?>><?= $e($ev['dress_code'] ?? 'Trang phục lịch sự') ?></span>
-                            </p>
-                        <?php endif; ?>
+                        <div class="venue-card-top">
+                            <div class="venue-card-inner">
+                                <p class="event-time">
+                                    <span <?= $editMode ? 'contenteditable="true" data-ev-field="time"' : '' ?>><?= $e($ev['time'] ?? '') ?></span>
+                                    <?php if (!empty($ev['date'])): ?>
+                                        &middot; <span <?= $editMode ? 'contenteditable="true" data-ev-field="date"' : '' ?>><?= $e($ev['date']) ?></span>
+                                    <?php endif; ?>
+                                </p>
+                                <h3 <?= $editMode ? 'contenteditable="true" data-ev-field="title"' : '' ?>><?= $e($ev['title'] ?? '') ?></h3>
+                                <?php if (!empty($ev['lunar']['formatted'])): ?>
+                                    <p class="event-lunar">Âm lịch: <?= $e($ev['lunar']['formatted']) ?></p>
+                                <?php endif; ?>
+                                <p class="event-venue" <?= $editMode ? 'contenteditable="true" data-ev-field="venue"' : '' ?>><?= $e($ev['venue'] ?? '') ?></p>
+                                <p class="event-address" <?= $editMode ? 'contenteditable="true" data-ev-field="address"' : '' ?>><?= $e($ev['address'] ?? '') ?></p>
+                                <?php if (!empty($ev['dress_code']) || $editMode): ?>
+                                    <p class="event-dress">
+                                        Trang phục: <span <?= $editMode ? 'contenteditable="true" data-ev-field="dress_code"' : '' ?>><?= $e($ev['dress_code'] ?? 'Trang phục lịch sự') ?></span>
+                                    </p>
+                                <?php endif; ?>
 
-                        <div class="event-actions">
-                            <?php if (!empty($ev['map_url'])): ?>
-                                <a href="<?= $e($ev['map_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-ev-map-link>
-                                    <?= $e($lang->t('Chỉ đường bản đồ')) ?>
-                                </a>
-                            <?php endif; ?>
-                            <a href="/calendar/<?= $e(rawurlencode((string) ($ev['id'] ?? 'su-kien-1'))) ?>" class="btn btn-ghost btn-sm">
-                                Tải lịch (.ics)
-                            </a>
-                            <a href="<?= $e($ev['google_cal']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
-                                Google Calendar
-                            </a>
+                                <div class="event-actions">
+                                    <a href="<?= $e($mapLink) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" data-ev-map-link>
+                                        <?= $e($lang->t('Chỉ đường bản đồ')) ?>
+                                    </a>
+                                    <a href="/calendar/<?= $e(rawurlencode((string) ($ev['id'] ?? 'su-kien-1'))) ?>" class="btn btn-outline btn-sm">
+                                        <?= $e($lang->t('Thêm vào lịch')) ?>
+                                    </a>
+                                </div>
+
+                                <?php if ($editMode): ?>
+                                    <div class="item-inline-actions">
+                                        <button type="button" class="btn btn-outline btn-xs" data-ev-edit-map>Link bản đồ riêng</button>
+                                        <button type="button" class="btn btn-danger btn-xs" data-ev-delete>Xóa địa điểm</button>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
                         </div>
 
-                        <?php if ($editMode): ?>
-                            <div class="item-inline-actions">
-                                <button type="button" class="btn btn-outline btn-xs" data-ev-edit-map>Link bản đồ riêng</button>
-                                <button type="button" class="btn btn-danger btn-xs" data-ev-delete>Xóa địa điểm</button>
-                            </div>
+                        <?php if ($embedQuery !== ''): ?>
+                        <div class="venue-map-strip" data-map-box data-map-query="<?= $e($embedQuery) ?>">
+                            <button type="button" class="venue-map-btn" data-load-map>Xem bản đồ tại đây</button>
+                            <p class="venue-map-caption"><?= $e($ev['address'] ?? $ev['venue'] ?? '') ?></p>
+                        </div>
                         <?php endif; ?>
                     </article>
                 <?php endforeach; ?>
@@ -443,28 +531,23 @@ $guestPhotosList = $guestPhotos ?? [];
     </section>
     <?php endif; ?>
 
-    <section class="section quote-banner-section reveal">
-        <div class="container">
-            <?php if (!empty($quoteSlot['url']) || $editMode): ?>
-                <div class="feature-banner-slot media-slot <?= !empty($quoteSlot['url']) ? 'has-image' : '' ?>" data-slot-box="quote" data-zoom="<?= sprintf('%.2f', (float) ($quoteSlot['zoom'] ?? 1.0)) ?>">
-                    <?php if (!empty($quoteSlot['url'])): ?>
-                        <img src="<?= $e($quoteSlot['url']) ?>"
-                             alt="Ảnh trích dẫn"
-                             style="<?= $imgStyle($quoteSlot) ?>"
-                             data-slot-img="quote">
-                    <?php else: ?>
-                        <div class="slot-placeholder-banner" data-slot-placeholder="quote">
-                            Ảnh kỷ niệm nổi bật (bấm "Đổi ảnh" để tải lên)
-                        </div>
-                    <?php endif; ?>
-                    <?= $renderSlotControls('quote', !empty($quoteSlot['url']), $quoteSlot) ?>
-                </div>
-            <?php endif; ?>
-
-            <blockquote class="opening-quote"<?= $editableAttr('opening_quote') ?>>
+    <section class="quote-fullbleed reveal <?= !empty($quoteSlot['url']) ? 'has-bg-image' : '' ?>" data-slot-box="quote" data-zoom="<?= sprintf('%.2f', (float) ($quoteSlot['zoom'] ?? 1.0)) ?>">
+        <?php if (!empty($quoteSlot['url'])): ?>
+            <img class="quote-bg-img"
+                 src="<?= $e($quoteSlot['url']) ?>"
+                 alt="Ảnh trích dẫn"
+                 style="<?= $imgStyle($quoteSlot) ?>"
+                 data-slot-img="quote">
+        <?php endif; ?>
+        <div class="quote-fullbleed-scrim" aria-hidden="true"></div>
+        <div class="container quote-fullbleed-inner">
+            <span class="quote-rule" aria-hidden="true"></span>
+            <blockquote class="quote-fullbleed-text"<?= $editableAttr('opening_quote') ?>>
                 <?= $e($openingQuote) ?>
             </blockquote>
+            <span class="quote-rule" aria-hidden="true"></span>
         </div>
+        <?= $renderSlotControls('quote', !empty($quoteSlot['url']), $quoteSlot) ?>
     </section>
 
     <?php if ($isBlockOn('gallery') || $editMode): ?>
@@ -521,48 +604,6 @@ $guestPhotosList = $guestPhotos ?? [];
     </section>
     <?php endif; ?>
 
-    <?php if (($isBlockOn('guest_photos') && ($settings['guest_upload_enabled'] ?? '1') === '1') || $editMode): ?>
-    <section id="anh-khach" class="section guest-photos-section reveal <?= !$isBlockOn('guest_photos') ? 'is-section-hidden-guest' : '' ?>" data-block-section="guest_photos">
-        <div class="container">
-            <div class="section-head">
-                <p class="section-kicker">Góc kỷ niệm từ bàn tiệc</p>
-                <h2><?= $e($lang->t('Gửi Ảnh Kỷ Niệm')) ?></h2>
-                <p class="section-desc">Quét mã QR hoặc bấm nút bên dưới để chia sẻ ngay ảnh chụp tại tiệc cưới (không cần đăng nhập, tối đa 5 ảnh/lần).</p>
-                <?= $renderOrnament() ?>
-            </div>
-            <?= $renderBlockBar('guest_photos', $blockLabels['guest_photos'] ?? 'Ảnh kỷ niệm từ khách mời') ?>
-
-            <div class="guest-upload-cta-box card-panel">
-                <div class="guest-upload-qr" data-qr-value="<?= $e($uploadQrUrl) ?>"></div>
-                <div class="guest-upload-copy">
-                    <h3>Chia sẻ khoảnh khắc cùng cô dâu và chú rể</h3>
-                    <p>Ảnh tải lên được tự động loại bỏ thông tin định vị EXIF và hiển thị trực tiếp tại album kỷ niệm cũng như màn hình trình chiếu tại sảnh tiệc.</p>
-                    <div class="row-actions">
-                        <a href="/gui-anh" class="btn btn-primary btn-sm">Gửi ảnh ngay</a>
-                        <a href="/trinh-chieu" target="_blank" class="btn btn-outline btn-sm"><?= $e($lang->t('Trình chiếu')) ?></a>
-                    </div>
-                </div>
-            </div>
-
-            <?php if ($guestPhotosList !== []): ?>
-                <div class="photo-grid" style="margin-top:28px" data-lightbox-gallery>
-                    <?php foreach ($guestPhotosList as $gp): ?>
-                        <?php
-                        $gThumb = ImageService::url((string) $gp['file_key'], 't', (string) $gp['ext'], 'guest_photos');
-                        $gMed = ImageService::url((string) $gp['file_key'], 'm', (string) $gp['ext'], 'guest_photos');
-                        ?>
-                        <figure class="photo-item">
-                            <a href="<?= $e($gMed) ?>" data-lightbox-item data-caption="<?= $e($gp['guest_name'] . (!empty($gp['caption']) ? ' - ' . $gp['caption'] : '')) ?>">
-                                <img src="<?= $e($gThumb) ?>" alt="Ảnh khách mời" loading="lazy" decoding="async">
-                            </a>
-                        </figure>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
-        </div>
-    </section>
-    <?php endif; ?>
-
     <?php if ($isBlockOn('rsvp_wishes') || $editMode): ?>
     <div data-block-section="rsvp_wishes" class="<?= !$isBlockOn('rsvp_wishes') ? 'is-section-hidden-guest' : '' ?>">
         <?php if ($editMode): ?>
@@ -581,14 +622,26 @@ $guestPhotosList = $guestPhotos ?? [];
                     <?= $renderOrnament() ?>
                 </div>
 
-                <form method="post" action="/xac-nhan" class="card-panel rsvp-form" data-ajax-form="rsvp">
+                <?php if ($invite !== null && in_array($invite['status'] ?? '', ['yes', 'no'], true)): ?>
+                    <div class="rsvp-status-banner">
+                        <strong>
+                            <?= $invite['status'] === 'yes'
+                                ? $e($voice['display_name']) . ' sẽ tham dự (' . max(1, (int) $invite['guests']) . ' người)'
+                                : $e($voice['display_name']) . ' đã phản hồi không thể tham dự' ?>
+                        </strong>
+                        <span>Muốn cập nhật lại thông tin? Chọn lại ngay bên dưới.</span>
+                    </div>
+                <?php endif; ?>
+
+                <form method="post" action="/xac-nhan" class="card-panel framed-panel rsvp-form" data-ajax-form="rsvp">
+                    <?= $renderCornerBrackets() ?>
                     <?= $csrf() ?>
                     <input type="hidden" name="invite_id" value="<?= $invite ? (int) $invite['id'] : 0 ?>">
                     <input type="text" name="website_hp" value="" class="hp-field" tabindex="-1" autocomplete="off">
 
                     <?php if ($invite !== null): ?>
                         <div class="invite-identity-box">
-                            <span>Thiệp mời dành riêng cho:</span>
+                            <span>Lời mời dành riêng cho</span>
                             <strong><?= $e($voice['display_name']) ?></strong>
                         </div>
                     <?php else: ?>
@@ -654,7 +707,7 @@ $guestPhotosList = $guestPhotos ?? [];
                     </div>
 
                     <label class="field">
-                        <span>Ghi chú thêm hoặc lời nhắn gửi cô dâu, chú rể</span>
+                        <span>Lời chúc gửi cô dâu &amp; chú rể (hiển thị tại mục Lời chúc)</span>
                         <textarea name="message" rows="3" maxlength="400" placeholder="Ví dụ: Chúc hai bạn trăm năm hạnh phúc..."><?= $e($invite['rsvp_message'] ?? '') ?></textarea>
                     </label>
 
@@ -675,7 +728,8 @@ $guestPhotosList = $guestPhotos ?? [];
                 </div>
 
                 <div class="wishes-layout">
-                    <form method="post" action="/loi-chuc" class="card-panel wish-form" data-ajax-form="wish">
+                    <form method="post" action="/loi-chuc" class="card-panel framed-panel wish-form" data-ajax-form="wish">
+                        <?= $renderCornerBrackets() ?>
                         <?= $csrf() ?>
                         <input type="text" name="website_hp" value="" class="hp-field" tabindex="-1" autocomplete="off">
                         <label class="field">
@@ -694,25 +748,76 @@ $guestPhotosList = $guestPhotos ?? [];
                         <p class="form-feedback" data-form-feedback hidden></p>
                     </form>
 
-                    <div class="wishes-list" id="wishes-list">
-                        <?php foreach ($wishes as $w): ?>
-                            <article class="wish-card">
-                                <div class="wish-header">
-                                    <strong><?= $e($w['name']) ?></strong>
-                                    <?php if (!empty($w['relation'])): ?>
-                                        <span class="wish-relation"><?= $e($w['relation']) ?></span>
-                                    <?php endif; ?>
-                                </div>
-                                <p class="wish-body"><?= nl2br($e($w['message'])) ?></p>
-                                <time class="wish-time"><?= $e(date('d/m/Y H:i', strtotime((string) $w['created_at']))) ?></time>
-                            </article>
-                        <?php endforeach; ?>
+                    <div class="wishes-grid-wrap">
+                        <div class="wishes-grid" id="wishes-list">
+                            <?php foreach ($wishes as $wIdx => $w): ?>
+                                <article class="wish-card wish-card--editorial <?= $wIdx >= 6 ? 'is-wish-collapsed' : '' ?>" <?= $wIdx >= 6 ? 'hidden' : '' ?>>
+                                    <p class="wish-body"><?= nl2br($e($w['message'])) ?></p>
+                                    <div class="wish-footer-meta">
+                                        <strong>&mdash; <?= $e($w['name']) ?></strong>
+                                        <?php if (!empty($w['relation'])): ?>
+                                            <span class="wish-relation"><?= $e($w['relation']) ?></span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <time class="wish-time"><?= $e(date('d/m/Y H:i', strtotime((string) $w['created_at']))) ?></time>
+                                </article>
+                            <?php endforeach; ?>
+                        </div>
+                        <?php if (count($wishes) > 6): ?>
+                            <div class="inline-add-wrap">
+                                <button type="button" class="btn btn-outline btn-sm" data-wishes-more>
+                                    Xem thêm lời chúc (<?= count($wishes) - 6 ?>)
+                                </button>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
         </section>
         <?php endif; ?>
     </div>
+    <?php endif; ?>
+
+    <?php if (($isBlockOn('guest_photos') && ($settings['guest_upload_enabled'] ?? '1') === '1') || $editMode): ?>
+    <section id="anh-khach" class="section guest-photos-section reveal <?= !$isBlockOn('guest_photos') ? 'is-section-hidden-guest' : '' ?>" data-block-section="guest_photos">
+        <div class="container">
+            <div class="section-head">
+                <p class="section-kicker">Góc kỷ niệm từ bàn tiệc</p>
+                <h2>Bạn có ảnh đẹp của chúng mình?</h2>
+                <?= $renderOrnament() ?>
+            </div>
+            <?= $renderBlockBar('guest_photos', $blockLabels['guest_photos'] ?? 'Ảnh kỷ niệm từ khách mời') ?>
+
+            <div class="guest-upload-cta-box card-panel framed-panel">
+                <?= $renderCornerBrackets() ?>
+                <div class="guest-upload-qr" data-qr-value="<?= $e($uploadQrUrl) ?>"></div>
+                <div class="guest-upload-copy">
+                    <h3>Gửi ảnh kỷ niệm ngày cưới</h3>
+                    <p>Không cần cài ứng dụng, không cần đăng nhập. Chọn tối đa 5 ảnh/lần — hệ thống tự xóa dữ liệu vị trí EXIF và hiển thị trực tiếp lên màn hình sảnh tiệc.</p>
+                    <div class="row-actions">
+                        <a href="/gui-anh" class="btn btn-primary btn-sm">Gửi ảnh ngay</a>
+                        <a href="/trinh-chieu" target="_blank" class="btn btn-outline btn-sm"><?= $e($lang->t('Trình chiếu')) ?></a>
+                    </div>
+                </div>
+            </div>
+
+            <?php if ($guestPhotosList !== []): ?>
+                <div class="photo-grid" style="margin-top:28px" data-lightbox-gallery>
+                    <?php foreach ($guestPhotosList as $gp): ?>
+                        <?php
+                        $gThumb = ImageService::url((string) $gp['file_key'], 't', (string) $gp['ext'], 'guest_photos');
+                        $gMed = ImageService::url((string) $gp['file_key'], 'm', (string) $gp['ext'], 'guest_photos');
+                        ?>
+                        <figure class="photo-item">
+                            <a href="<?= $e($gMed) ?>" data-lightbox-item data-caption="<?= $e($gp['guest_name'] . (!empty($gp['caption']) ? ' - ' . $gp['caption'] : '')) ?>">
+                                <img src="<?= $e($gThumb) ?>" alt="Ảnh khách mời" loading="lazy" decoding="async">
+                            </a>
+                        </figure>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    </section>
     <?php endif; ?>
 
     <?php if (($isBlockOn('gift') && $giftAccounts !== []) || $editMode): ?>
@@ -788,10 +893,15 @@ $guestPhotosList = $guestPhotos ?? [];
     <?php endif; ?>
 </main>
 
-<footer class="site-footer <?= $editMode ? 'has-editor-dock' : '' ?>">
+<footer class="site-footer site-footer--editorial <?= $editMode ? 'has-editor-dock' : '' ?>">
     <div class="container">
+        <div class="footer-crest" aria-hidden="true"><span>Đ &amp; A</span></div>
         <p class="footer-names"><?= $e($groom) ?> &amp; <?= $e($bride) ?></p>
+        <p class="footer-date"><?= $e($formattedDate) ?></p>
         <p class="footer-closing"<?= $editableAttr('closing_note') ?>><?= $e($closingNote) ?></p>
+        <?php if (!empty($settings['music_title'])): ?>
+            <p class="footer-music-credit">Nhạc nền: <?= $e($settings['music_title']) ?></p>
+        <?php endif; ?>
         <div class="footer-links">
             <?php if (($settings['slideshow_enabled'] ?? '1') === '1'): ?>
                 <a href="/trinh-chieu"><?= $e($lang->t('Trình chiếu')) ?></a>
@@ -804,13 +914,39 @@ $guestPhotosList = $guestPhotos ?? [];
     </div>
 </footer>
 
+<?php if ($showCard): ?>
+<button type="button" class="reopen-card-fab <?= $editMode ? 'has-editor-dock' : '' ?>" data-reopen-card>
+    Thiệp mời
+</button>
+<?php endif; ?>
+
+<div class="floating-right-stack <?= $editMode ? 'has-editor-dock' : '' ?>">
+    <div class="fx-popover-anchor">
+        <button type="button" class="fab-pill" data-fx-popover-toggle aria-expanded="false">Hiệu ứng</button>
+        <div class="fx-popover" data-fx-popover hidden role="menu" aria-label="Chọn hiệu ứng nền">
+            <?php foreach ($effectLabels as $efKey => $efLabel): ?>
+                <button type="button" class="fx-chip <?= $effect === $efKey ? 'is-active' : '' ?>" data-fx-chip="<?= $e($efKey) ?>">
+                    <?= $e($efLabel) ?>
+                </button>
+            <?php endforeach; ?>
+        </div>
+    </div>
+
+    <?php if (!empty($settings['music_file'])): ?>
+        <audio id="wedding-audio" loop preload="none" src="/media/audio/<?= $e(rawurlencode((string) $settings['music_file'])) ?>"></audio>
+        <button type="button" id="music-toggle" class="music-btn" aria-pressed="false" title="<?= $e($settings['music_title'] ?? 'Nhạc nền') ?>">
+            <span data-music-label><?= $e($lang->t('Bật nhạc nền')) ?></span>
+        </button>
+    <?php endif; ?>
+</div>
+
 <?php if ($editMode): ?>
 <input type="file" id="editor-slot-input" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
 
 <?php if (!empty($onboardingChecklist)): ?>
 <aside class="onboarding-float" id="onboarding-float" aria-label="Tiến độ khởi tạo trang cưới">
     <button type="button" class="onboarding-float-toggle" id="onboarding-float-toggle">
-        Hoàn thiện trang (<?= (int) $onboardingChecklist['completed'] ?>/<?= (int) $onboardingChecklist['total'] ?>)
+        Việc cần làm (<?= (int) $onboardingChecklist['completed'] ?>/<?= (int) $onboardingChecklist['total'] ?>)
     </button>
     <div class="onboarding-float-body" id="onboarding-float-body" hidden>
         <ul>
@@ -830,10 +966,10 @@ $guestPhotosList = $guestPhotos ?? [];
     <div class="editor-dock-top">
         <div class="dock-status">
             <button type="button" class="dock-pub-btn <?= empty($hasUnpublishedChanges) ? 'is-live' : 'has-draft' ?>" id="editor-publish-now">
-                <?= empty($hasUnpublishedChanges) ? 'Đã xuất bản mới nhất' : 'Xuất bản bản nháp ngay' ?>
+                <?= empty($hasUnpublishedChanges) ? 'Khách đang xem bản này' : 'Xuất bản bản nháp ngay' ?>
             </button>
             <span class="dock-tip" id="editor-draft-status">
-                <?= empty($hasUnpublishedChanges) ? 'Chạm vào chữ hoặc ảnh để sửa trực tiếp (tự động lưu sau 800ms)' : 'Đang có thay đổi trong bản nháp — bấm Xuất bản để khách mời thấy' ?>
+                <?= empty($hasUnpublishedChanges) ? 'Chạm vào chữ hoặc ảnh để sửa trực tiếp — tự lưu sau 800ms' : 'Đang có thay đổi chưa xuất bản' ?>
             </span>
         </div>
         <div class="dock-actions">
@@ -854,14 +990,14 @@ $guestPhotosList = $guestPhotos ?? [];
                 </select>
             </label>
             <label class="dock-select">
-                <span>Màu chữ thiệp</span>
+                <span>Màu chữ</span>
                 <input type="color" id="editor-card-color" value="<?= $e($cardColor) ?>">
             </label>
             <label class="dock-select">
                 <span>Cỡ chữ</span>
                 <input type="number" id="editor-card-size" min="14" max="32" value="<?= $cardSize ?>" style="width:52px">
             </label>
-            <a href="<?= $e($currentPath) ?>?preview=guest" class="dock-pill-link">Xem bản khách thấy</a>
+            <a href="<?= $e($currentPath) ?>?xem=khach" class="dock-pill-link">Xem như khách</a>
             <a href="/admin" class="dock-pill-link">Quản trị</a>
             <button type="button" class="btn btn-primary btn-xs" id="editor-open-share">Gửi cho khách</button>
         </div>
@@ -870,14 +1006,14 @@ $guestPhotosList = $guestPhotos ?? [];
     <div class="editor-theme-strip" role="listbox" aria-label="Chọn giao diện trang cưới">
         <?php foreach ($themes as $tKey => $tInfo): ?>
             <button type="button"
-                    class="theme-chip <?= $theme === $tKey ? 'is-active' : '' ?>"
+                    class="theme-chip theme-chip--circle <?= $theme === $tKey ? 'is-active' : '' ?>"
                     data-theme-pick="<?= $e($tKey) ?>"
                     data-theme-name="<?= $e($tInfo['name']) ?>"
                     data-default-effect="<?= $e($tInfo['default_effect'] ?? 'none') ?>">
                 <?php if (!empty($tInfo['badge'])): ?>
                     <span class="theme-badge"><?= $e($tInfo['badge']) ?></span>
                 <?php endif; ?>
-                <span class="theme-swatch" style="background: <?= $e($tInfo['accent']) ?>"></span>
+                <span class="theme-swatch theme-swatch--lg" style="background: <?= $e($tInfo['accent']) ?>"></span>
                 <span><?= $e($tInfo['name']) ?></span>
             </button>
         <?php endforeach; ?>
@@ -902,15 +1038,6 @@ $guestPhotosList = $guestPhotos ?? [];
             <a href="/admin/guests" class="btn btn-ghost btn-sm">Tạo thiệp riêng theo tên khách</a>
         </div>
     </div>
-</div>
-<?php endif; ?>
-
-<?php if (!empty($settings['music_file'])): ?>
-<div class="music-fab <?= $editMode ? 'has-editor-dock' : '' ?>">
-    <audio id="wedding-audio" loop preload="none" src="/media/audio/<?= $e(rawurlencode((string) $settings['music_file'])) ?>"></audio>
-    <button type="button" id="music-toggle" class="music-btn" aria-pressed="false" title="<?= $e($settings['music_title'] ?? 'Nhạc nền') ?>">
-        <span data-music-label><?= $e($lang->t('Bật nhạc nền')) ?></span>
-    </button>
 </div>
 <?php endif; ?>
 

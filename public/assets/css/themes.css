@@ -288,24 +288,102 @@
     }
 }
 
-/* 16. Song hỷ */
+/* 16. Song hỷ — sơn mài đỏ thẫm, giấy ngà ấm và ánh kim vàng */
 [data-theme="song-hy"] {
-    --bg: #fcf5eb;
-    --surface: #ffffff;
-    --surface-soft: #f5e6d5;
-    --text: #331416;
-    --text-muted: #754e51;
-    --accent: #8f1d24;
-    --accent-dark: #6d1319;
-    --accent-contrast: #fff7e6;
-    --border: rgba(143, 29, 36, 0.26);
+    --bg: #fbf4e6;
+    --surface: #fffaf0;
+    --surface-soft: #f4e6cf;
+    --text: #3a1a12;
+    --text-muted: #6e4c3e;
+    --accent: #b3261e;
+    --accent-dark: #85170f;
+    --accent-contrast: #f7e3b5;
+    --border: rgba(179, 38, 30, 0.24);
+}
+
+[data-theme="song-hy"] .site-header--editorial {
+    background: #85170f;
+    border-bottom-color: rgba(226, 184, 101, 0.45);
+}
+
+[data-theme="song-hy"] .site-header--editorial .site-nav a,
+[data-theme="song-hy"] .site-header--editorial .nav-admin-link {
+    color: #f7e3b5;
+}
+
+[data-theme="song-hy"] .site-header--editorial .monogram-crest {
+    color: #f7e3b5;
+    border-color: #e2b865;
+    box-shadow: inset 0 0 0 3px #85170f, inset 0 0 0 4px rgba(226, 184, 101, 0.55);
+}
+
+[data-theme="song-hy"] .hero-section--framed {
+    background:
+        repeating-linear-gradient(45deg, rgba(226, 184, 101, 0.05) 0 14px, transparent 14px 28px),
+        linear-gradient(180deg, #8e1b13, #74120c);
+    color: #f7e3b5;
+}
+
+[data-theme="song-hy"] .hero-luxury-frame {
+    border-color: #e2b865;
+    box-shadow: inset 0 0 0 6px #7e150f, inset 0 0 0 7px rgba(226, 184, 101, 0.55);
+}
+
+[data-theme="song-hy"] .hero-section--framed .hero-eyebrow,
+[data-theme="song-hy"] .hero-section--framed .hero-names,
+[data-theme="song-hy"] .hero-section--framed .hero-date-main,
+[data-theme="song-hy"] .hero-section--framed .hero-date-lunar,
+[data-theme="song-hy"] .hero-section--framed .section-ornament {
+    color: #f7e3b5;
+}
+
+[data-theme="song-hy"] .hero-section--framed .name-amp {
+    color: #e2b865;
 }
 
 [data-theme="song-hy"] .person-card,
-[data-theme="song-hy"] .event-card,
 [data-theme="song-hy"] .gift-card {
-    border: 1px solid rgba(143, 29, 36, 0.32);
-    box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px rgba(201, 162, 75, 0.45), var(--shadow-sm);
+    border: 1px solid rgba(179, 38, 30, 0.28);
+    box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px rgba(226, 184, 101, 0.45), var(--shadow-sm);
+}
+
+[data-theme="song-hy"] .venue-card-top {
+    background: linear-gradient(180deg, #981d15, #7e150f);
+    color: #fff6e4;
+    border-color: #e2b865;
+}
+
+[data-theme="song-hy"] .venue-card-inner {
+    border-color: rgba(226, 184, 101, 0.5);
+}
+
+[data-theme="song-hy"] .venue-card-top .event-time,
+[data-theme="song-hy"] .venue-card-top .event-lunar,
+[data-theme="song-hy"] .venue-card-top .event-address,
+[data-theme="song-hy"] .venue-card-top .event-dress {
+    color: #f5dfb4;
+}
+
+[data-theme="song-hy"] .venue-card-top h3 {
+    color: #f7e3b5;
+}
+
+[data-theme="song-hy"] .site-footer--editorial {
+    background: #85170f;
+    color: #f7e3b5;
+    border-top-color: rgba(226, 184, 101, 0.45);
+}
+
+[data-theme="song-hy"] .site-footer--editorial .footer-crest {
+    color: #f7e3b5;
+    border-color: #e2b865;
+}
+
+[data-theme="song-hy"] .site-footer--editorial .footer-closing,
+[data-theme="song-hy"] .site-footer--editorial .footer-date,
+[data-theme="song-hy"] .site-footer--editorial .footer-music-credit,
+[data-theme="song-hy"] .site-footer--editorial .footer-links a {
+    color: #f2d9a8;
 }
 
 /* 17. Tạp chí */

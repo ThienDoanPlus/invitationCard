@@ -156,7 +156,7 @@ $defaultTemplate = 'Trân trọng kính mời {xung_ho} {ten} đến chung vui t
                 <?php foreach ($invites as $inv): ?>
                     <?php
                     $fullName = trim((string) $inv['salutation'] . ' ' . (string) $inv['name']);
-                    $link = !empty($inv['slug']) ? $baseUrl . '/moi/' . (string) $inv['slug'] : $baseUrl . '/';
+                    $link = !empty($inv['slug']) ? $baseUrl . '/' . (string) $inv['slug'] : $baseUrl . '/';
                     $tpl = !empty($inv['custom_message']) ? (string) $inv['custom_message'] : $defaultTemplate;
                     $inviteMsg = InviteModel::renderInviteTemplate($tpl, $inv, $couple, $weddingDate) . ' Thiệp mời riêng: ' . $link;
                     $maxG = max(1, (int) ($inv['max_guests'] ?? 4));
@@ -165,7 +165,7 @@ $defaultTemplate = 'Trân trọng kính mời {xung_ho} {ten} đến chung vui t
                         <td>
                             <strong><?= $e($fullName) ?></strong>
                             <?php if (!empty($inv['slug'])): ?>
-                                <div class="muted">/moi/<?= $e($inv['slug']) ?></div>
+                                <div class="muted">/<?= $e($inv['slug']) ?></div>
                             <?php endif; ?>
                             <?php if (!empty($inv['phone'])): ?>
                                 <div class="muted"><?= $e($inv['phone']) ?></div>
@@ -199,3 +199,30 @@ $defaultTemplate = 'Trân trọng kính mời {xung_ho} {ten} đến chung vui t
         </table>
     </div>
 </section>
+
+
+<?php if (!empty($cardStyles)): ?>
+<section class="panel" style="margin-top:20px">
+    <div class="panel-head">
+        <h2>Chọn nhanh 20 phong cách phong bì thiệp mở đầu</h2>
+        <a href="/?xem=khach" target="_blank" class="btn btn-outline btn-sm">Xem thử thiệp hiện tại</a>
+    </div>
+    <form method="post" action="/admin/content/appearance">
+        <?= $csrf() ?>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:16px">
+            <?php $curCard = (string) ($settings['card_style'] ?? 'wax-seal'); ?>
+            <?php foreach ($cardStyles as $cKey => $cLabel): ?>
+                <label style="display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid <?= $curCard === $cKey ? 'var(--accent)' : 'var(--border)' ?>;border-radius:10px;background:var(--surface-soft);cursor:pointer">
+                    <span style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:0.86rem">
+                        <input type="radio" name="card_style" value="<?= $e($cKey) ?>" <?= $curCard === $cKey ? 'checked' : '' ?>>
+                        <span><?= $e($cLabel) ?></span>
+                    </span>
+                    <a href="/?mau=<?= $e(rawurlencode($cKey)) ?>&amp;xem=khach" target="_blank" class="btn btn-ghost btn-xs" style="align-self:flex-start">Xem thử mẫu này</a>
+                </label>
+            <?php endforeach; ?>
+        </div>
+        <input type="hidden" name="is_published" value="1">
+        <button type="submit" class="btn btn-primary btn-sm">Áp dụng mẫu thiệp đã chọn</button>
+    </form>
+</section>
+<?php endif; ?>

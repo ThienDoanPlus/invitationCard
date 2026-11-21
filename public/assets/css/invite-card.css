@@ -1,13 +1,18 @@
-/* 20 phong cách thiệp mời mở đầu tương tác (FR-03) với tùy biến màu chữ và cỡ chữ */
+/* Hệ thống 20 phong cách thiệp mời 3D mở đầu đồng bộ tự động theo chủ đề trang cưới */
 .invite-overlay {
     position: fixed;
     inset: 0;
     z-index: 300;
-    background: color-mix(in srgb, var(--bg) 96%, #000000);
+    background:
+        radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 64%),
+        color-mix(in srgb, var(--bg) 90%, rgba(18, 12, 10, 0.72));
+    backdrop-filter: blur(14px) saturate(1.1);
+    -webkit-backdrop-filter: blur(14px) saturate(1.1);
     display: grid;
     place-items: center;
-    padding: 20px;
-    transition: opacity 0.55s ease, visibility 0.55s ease;
+    padding: 18px;
+    overflow-y: auto;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
 }
 
 .invite-overlay.is-dismissed {
@@ -17,45 +22,212 @@
 }
 
 .invite-stage {
-    width: min(460px, 100%);
-    text-align: center;
+    width: min(440px, 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin: auto;
 }
 
 .invite-envelope {
     position: relative;
-    background: var(--surface);
-    color: var(--card-text-color, var(--text));
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-    border-radius: var(--radius-lg);
-    padding: 44px 30px 36px;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18);
-    overflow: hidden;
-    transition: transform 0.65s ease;
+    width: min(350px, 100%);
+    min-height: 486px;
+    perspective: 1400px;
+    transition: width 0.55s ease, min-height 0.55s ease;
 }
 
-.invite-overlay.is-opening .invite-envelope {
-    transform: scale(1.03);
+.invite-overlay.is-opened .invite-envelope {
+    width: min(430px, 100%);
+    min-height: auto;
+}
+
+/* MẶT BÌA ĐÓNG (CỔNG HAI CÁNH + ĐAI GIẤY + SÁP NIÊM PHONG) */
+.env-cover {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 28px 64px rgba(18, 10, 8, 0.34);
+    transition: opacity 0.5s ease 0.35s, visibility 0.5s ease 0.35s;
+}
+
+.invite-overlay.is-opened .env-cover {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.env-door {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.14)),
+        var(--accent-dark, var(--accent));
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d;
+}
+
+.env-door-left {
+    left: 0;
+    transform-origin: left center;
+    border-right: 1px solid rgba(255, 240, 200, 0.24);
+}
+
+.env-door-right {
+    right: 0;
+    transform-origin: right center;
+    border-left: 1px solid rgba(255, 240, 200, 0.16);
+}
+
+.env-door-inner {
+    position: absolute;
+    inset: 10px;
+    border: 1px solid rgba(242, 210, 145, 0.36);
+}
+
+.invite-overlay.is-opened .env-door-left {
+    transform: rotateY(-118deg);
+}
+
+.invite-overlay.is-opened .env-door-right {
+    transform: rotateY(118deg);
 }
 
 .env-flap-top {
+    display: none;
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
-    height: 70px;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 18%, var(--surface-soft)), transparent);
-    border-bottom: 1px solid var(--border);
+    height: 145px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #000), var(--accent-dark, var(--accent)));
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
     transform-origin: top center;
-    transition: transform 0.6s ease;
+    transition: transform 0.7s ease;
+    z-index: 2;
 }
 
-.invite-overlay.is-opening .env-flap-top {
-    transform: rotateX(160deg);
+.env-cover-art {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    color: rgba(246, 223, 174, 0.55);
+    display: grid;
+    place-items: center;
+    transition: opacity 0.35s ease;
 }
 
-.env-door-left,
-.env-door-right {
-    display: none;
+.env-cover-art svg {
+    width: 100%;
+    height: 100%;
+}
+
+.invite-overlay.is-opened .env-cover-art {
+    opacity: 0;
+}
+
+/* Đai giấy ngà & Con dấu sáp vàng kim */
+.env-belly-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 58px;
+    z-index: 5;
+    padding: 34px 22px 22px;
+    text-align: center;
+    background: linear-gradient(180deg, #fffcf6, #f7efe0);
+    color: #362016;
+    border-top: 2px solid #d7b269;
+    border-bottom: 2px solid #d7b269;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    transition: opacity 0.35s ease, transform 0.45s ease;
+}
+
+.invite-overlay.is-opened .env-belly-band {
+    opacity: 0;
+    transform: scale(0.92);
+}
+
+.wax-seal-btn {
+    position: absolute;
+    top: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 2px solid #f7e4b2;
+    background: radial-gradient(circle at 32% 30%, #f3d78f, #c7963e 65%, #936a20);
+    color: #fffaf0;
+    font-family: 'Prata', var(--font-display);
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(45, 24, 6, 0.36), inset 0 0 0 4px rgba(255, 245, 215, 0.25);
+    transition: transform 0.25s ease;
+}
+
+.wax-seal-btn:hover {
+    transform: translateX(-50%) scale(1.06);
+}
+
+.band-kicker {
+    margin: 0 0 6px;
+    font-size: 0.68rem;
+    letter-spacing: 0.26em;
+    color: #8b6a4e;
+    font-weight: 600;
+}
+
+.band-guest {
+    margin: 0 0 6px;
+    font-family: 'Prata', var(--font-display);
+    font-size: 1.4rem;
+    color: var(--accent);
+    line-height: 1.25;
+}
+
+.band-date {
+    margin: 0;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    color: #7c5f48;
+}
+
+/* TỜ THIỆP VÒM NGÀ BÊN TRONG KHI ĐÃ MỞ */
+.invite-arch-sheet {
+    position: relative;
+    z-index: 3;
+    background: var(--surface, #fffaf0);
+    color: var(--card-text-color, var(--text));
+    border-radius: 210px 210px 14px 14px;
+    padding: 12px;
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, #d4af64);
+    box-shadow: 0 28px 70px rgba(15, 10, 8, 0.28);
+    opacity: 0;
+    transform: translateY(28px) scale(0.95);
+    pointer-events: none;
+    transition: opacity 0.55s ease 0.2s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+}
+
+.invite-overlay.is-opened .invite-arch-sheet {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+.arch-sheet-inner {
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, #d4af64);
+    border-radius: 200px 200px 10px 10px;
+    padding: 32px 24px 26px;
+    text-align: center;
 }
 
 .sheet-ornament {
@@ -64,250 +236,269 @@
     color: var(--accent);
 }
 
-/* 2. Thiệp gập cánh cửa */
-.style-gatefold .env-flap-top { display: none; }
-.style-gatefold .env-door-left,
-.style-gatefold .env-door-right {
-    display: block;
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 14%;
-    background: color-mix(in srgb, var(--accent) 12%, var(--surface-soft));
-    transition: transform 0.65s ease;
-}
-.style-gatefold .env-door-left { left: 0; border-right: 1px solid var(--border); }
-.style-gatefold .env-door-right { right: 0; border-left: 1px solid var(--border); }
-.style-gatefold.is-opening .env-door-left { transform: translateX(-100%); }
-.style-gatefold.is-opening .env-door-right { transform: translateX(100%); }
-
-/* 3. Cuộn thư truyền thống */
-.style-royal-scroll .invite-envelope {
-    border-radius: 6px;
-    border-top: 10px solid var(--accent);
-    border-bottom: 10px solid var(--accent);
-}
-
-/* 4. Tối giản hiện đại */
-.style-minimal-frame .env-flap-top,
-.style-minimal-frame .wax-seal-btn { display: none; }
-
-/* 5. Phong bao đỏ Song Hỷ */
-.style-red-envelope .invite-envelope {
-    background: linear-gradient(180deg, #981b1b, #7a1212);
-    color: #fff6e5;
-    border: 2px solid #d9a441;
-}
-.style-red-envelope .sheet-kicker,
-.style-red-envelope .sheet-monogram,
-.style-red-envelope .sheet-couple span { color: #f3d082; }
-.style-red-envelope .sheet-date,
-.style-red-envelope .sheet-greeting,
-.style-red-envelope .sheet-body { color: #fde8c7; }
-.style-red-envelope .wax-seal-btn { background: #d9a441; color: #5b0d0d; }
-
-/* 6. Thiệp 3D nổi cổ điển */
-.style-popup-3d .invite-envelope {
-    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.25), inset 0 0 0 8px color-mix(in srgb, var(--accent) 16%, transparent);
-    transform: perspective(900px) rotateX(2deg);
-}
-
-/* 7. Thiệp hoa màu nước */
-.style-watercolor-floral .invite-envelope {
-    background: radial-gradient(circle at 12% 10%, rgba(235, 179, 198, 0.35), transparent 44%),
-                radial-gradient(circle at 90% 88%, rgba(169, 211, 185, 0.32), transparent 46%),
-                var(--surface);
-}
-
-/* 8. Vòm hoa thực vật */
-.style-botanical-arch .invite-envelope {
-    border-radius: 220px 220px 18px 18px;
-    padding-top: 56px;
-    border: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
-}
-
-/* 9. Ép kim vàng sang trọng */
-.style-gold-foil .invite-envelope {
-    background: linear-gradient(145deg, #fffdf7, #f5e9ce);
-    border: 2px solid #c59b43;
-    box-shadow: 0 0 0 4px #fffdf7, 0 0 0 5px #c59b43, 0 24px 60px rgba(102, 74, 20, 0.2);
-}
-
-/* 10. Hộp sơn mài lụa đỏ */
-.style-lacquer-silk .invite-envelope {
-    background: linear-gradient(160deg, #4b0d17, #2c070d);
-    color: #f8e9d2;
-    border: 2px solid #d4af37;
-}
-.style-lacquer-silk .sheet-greeting,
-.style-lacquer-silk .sheet-body,
-.style-lacquer-silk .sheet-date { color: #e8d5b7; }
-
-/* 11. Hoa sen thanh tao */
-.style-lotus-bloom .invite-envelope {
-    background: linear-gradient(180deg, #fff5f8, #fce8ef);
-    border: 1px solid #d97a9b;
-}
-
-/* 12. Đèn lồng Phố Hội */
-.style-lantern-glow .invite-envelope {
-    background: linear-gradient(180deg, #fff9ec, #f7e3bc);
-    border-top: 8px solid #b55427;
-    border-bottom: 8px solid #b55427;
-}
-
-/* 13. Gốm men lam cổ điển */
-.style-ceramic-blue .invite-envelope {
-    background: #f5f9fc;
-    border: 3px double #25528a;
-}
-
-/* 14. Bưu thiếp tem cổ điển */
-.style-vintage-stamp .invite-envelope {
-    background: #f7f0e1;
-    border: 2px dashed #9e7442;
-    border-radius: 4px;
-}
-
-/* 15. Dạ tiệc Art Deco Gatsby */
-.style-art-deco-gala .invite-envelope {
-    background: #14171f;
-    color: #f5e6c4;
-    border: 2px solid #d8b774;
-    border-radius: 2px;
-}
-.style-art-deco-gala .sheet-greeting,
-.style-art-deco-gala .sheet-body,
-.style-art-deco-gala .sheet-date { color: #d8c9a8; }
-
-/* 16. Nhung xanh đêm sao */
-.style-starlight-velvet .invite-envelope {
-    background: radial-gradient(circle at top, #1e2a4a, #0e1426);
-    color: #f4f6fb;
-    border: 1px solid #d4b97f;
-}
-.style-starlight-velvet .sheet-greeting,
-.style-starlight-velvet .sheet-body,
-.style-starlight-velvet .sheet-date { color: #c7d1e6; }
-
-/* 17. Pha lê trong suốt */
-.style-glass-frost .invite-envelope {
-    background: rgba(255, 255, 255, 0.76);
-    backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.85);
-}
-
-/* 18. Giấy kraft mộc mạc */
-.style-linen-kraft .invite-envelope {
-    background: #efe6d5;
-    border: 1px solid #a88d68;
-    border-radius: 8px;
-}
-
-/* 19. Bìa tạp chí thời trang */
-.style-editorial-issue .invite-envelope {
-    border-radius: 0;
-    border: 2px solid #181818;
-    padding: 40px 26px;
-}
-.style-editorial-issue .env-flap-top,
-.style-editorial-issue .wax-seal-btn { display: none; }
-
-/* 20. Vòm cửa sổ Địa Trung Hải */
-.style-mediterranean-arch .invite-envelope {
-    border-radius: 200px 200px 12px 12px;
-    background: linear-gradient(180deg, #f3f9fd, #ffffff);
-    border: 2px solid #1f6fa8;
-}
-
-.invite-sheet {
-    position: relative;
-    z-index: 2;
+.sheet-crest {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--accent) 55%, #d4af64);
+    box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px color-mix(in srgb, var(--accent) 30%, #d4af64);
+    display: grid;
+    place-items: center;
+    font-family: 'Prata', var(--font-display);
+    font-size: 0.78rem;
+    color: var(--accent);
 }
 
 .sheet-kicker {
-    margin: 0 0 8px;
-    font-size: 0.74rem;
-    letter-spacing: 0.24em;
-    color: var(--accent);
-    font-weight: 600;
-    text-transform: uppercase;
-}
-
-.sheet-monogram {
-    font-family: var(--font-display);
-    font-size: 1.55rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    color: var(--accent);
-    margin-bottom: 8px;
-}
-
-.sheet-couple {
     margin: 0 0 6px;
-    font-family: 'Great Vibes', 'Dancing Script', var(--font-display);
-    font-size: clamp(2rem, 6vw, 2.75rem);
-    font-weight: 400;
-    line-height: 1.25;
+    font-size: 0.7rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 600;
 }
 
-.sheet-couple span {
-    font-style: italic;
+.sheet-greeting {
+    margin: 0 0 8px;
+    font-family: 'Prata', var(--font-display);
+    font-size: var(--card-font-size, 20px);
     color: var(--accent);
+    line-height: 1.3;
 }
 
-.sheet-date {
-    margin: 0 0 18px;
-    font-size: 0.9rem;
-    letter-spacing: 0.16em;
+.sheet-body {
+    margin: 0 auto 14px;
+    max-width: 320px;
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 0.88rem;
+    line-height: 1.55;
     color: var(--text-muted);
 }
 
 .sheet-divider {
-    width: 64px;
+    width: 68px;
     height: 1px;
-    background: var(--accent);
-    margin: 0 auto 18px;
-    opacity: 0.6;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    margin: 12px auto 14px;
 }
 
-.sheet-greeting {
-    margin: 0 0 10px;
-    font-weight: 600;
-    font-size: var(--card-font-size, 18px);
+.sheet-ceremony-label {
+    margin: 0 0 6px;
+    font-size: 0.68rem;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.sheet-couple {
+    margin: 0 0 8px;
+    font-family: 'Prata', var(--font-display);
+    font-size: clamp(1.38rem, 4.4vw, 1.85rem);
+    font-weight: 400;
+    line-height: 1.25;
     color: var(--card-text-color, var(--text));
 }
 
-.sheet-body {
-    margin: 0 0 24px;
-    font-size: 0.92rem;
+.sheet-couple span {
+    font-family: 'Great Vibes', var(--font-display);
+    color: var(--accent);
+    font-size: 1.15em;
+    margin: 0 4px;
+}
+
+.sheet-time-line {
+    margin: 0 0 8px;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
     color: var(--text-muted);
 }
 
-.wax-seal-btn {
-    position: absolute;
-    top: 38px;
-    right: 24px;
-    z-index: 3;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    border: 2px solid color-mix(in srgb, var(--accent-contrast) 40%, transparent);
+.sheet-date-pipes {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 6px;
+    font-family: 'Prata', var(--font-display);
+    font-size: 1.55rem;
+    color: var(--card-text-color, var(--text));
+}
+
+.sheet-date-pipes i {
+    display: block;
+    width: 1px;
+    height: 22px;
+    background: color-mix(in srgb, var(--accent) 55%, #d4af64);
+}
+
+.sheet-lunar {
+    margin: 0 0 12px;
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.sheet-dashed-rule {
+    border-top: 1px dashed var(--border);
+    margin: 14px 0;
+}
+
+.sheet-venue-block {
+    font-size: 0.84rem;
+    line-height: 1.45;
+}
+
+.sheet-venue-title {
+    margin: 0 0 4px;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.sheet-venue-name {
+    margin: 0 0 2px;
+    font-weight: 600;
+}
+
+.sheet-venue-addr {
+    margin: 0 0 6px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.sheet-map-link {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+/* RSVP nội tuyến ngay trong thiệp mở đầu */
+.sheet-inline-rsvp {
+    margin-bottom: 14px;
+}
+
+.card-rsvp-q {
+    margin: 0 0 10px;
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 0.86rem;
+    color: var(--text);
+}
+
+.card-rsvp-btns {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.card-rsvp-status {
+    margin: 0 0 4px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.card-rsvp-change {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.sheet-enter-btn {
+    margin-top: 4px;
+    width: 100%;
+    border-radius: 999px;
+}
+
+/* Nút mở thiệp và bỏ qua dưới bìa */
+.invite-stage-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.invite-open-pill {
+    padding: 11px 28px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+    background: #ffffff;
+    color: var(--accent);
+    font: 600 0.88rem/1 var(--font-sans);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.invite-open-pill:hover {
+    transform: translateY(-1px);
     background: var(--accent);
     color: var(--accent-contrast);
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 0.95rem;
-    cursor: pointer;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.invite-overlay.is-opened .invite-open-pill {
+    display: none;
 }
 
 .invite-skip-btn {
-    margin-top: 16px;
     background: none;
     border: 0;
     color: var(--text-muted);
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     cursor: pointer;
     text-decoration: underline;
 }
+
+/* Nút nổi mở lại thiệp ở góc dưới trái */
+.reopen-card-fab {
+    position: fixed;
+    left: 18px;
+    bottom: 20px;
+    z-index: 60;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    background: var(--surface);
+    color: var(--accent);
+    font: 600 0.82rem/1 var(--font-sans);
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+}
+
+.reopen-card-fab.has-editor-dock {
+    bottom: 136px;
+}
+
+/* BIẾN THỂ 20 PHONG CÁCH THIỆP MỞ ĐẦU */
+.style-wax-seal .env-flap-top { display: block; }
+.style-wax-seal.is-opened .env-flap-top { transform: rotateX(165deg); }
+.style-minimal-frame .invite-arch-sheet,
+.style-minimal-frame .arch-sheet-inner { border-radius: 10px; }
+.style-royal-scroll .env-door { border-top: 10px solid #d4af37; border-bottom: 10px solid #d4af37; }
+.style-red-envelope .env-door { background: linear-gradient(180deg, #9d1c16, #72100c); }
+.style-popup-3d .invite-arch-sheet { box-shadow: 0 34px 70px rgba(0, 0, 0, 0.34), inset 0 0 0 6px color-mix(in srgb, var(--accent) 14%, transparent); }
+.style-watercolor-floral .invite-arch-sheet {
+    background: radial-gradient(circle at 12% 14%, rgba(235, 179, 198, 0.32), transparent 44%),
+                radial-gradient(circle at 88% 86%, rgba(169, 211, 185, 0.28), transparent 44%),
+                var(--surface);
+}
+.style-gold-foil .env-door { background: linear-gradient(145deg, #c59b43, #8f6b24); }
+.style-lacquer-silk .env-door { background: linear-gradient(160deg, #560e1a, #2c070d); }
+.style-lotus-bloom .env-door { background: linear-gradient(180deg, #c05677, #8b3350); }
+.style-lantern-glow .env-door { background: linear-gradient(180deg, #c5621e, #8a3d0d); }
+.style-ceramic-blue .env-door { background: linear-gradient(180deg, #27517a, #173452); }
+.style-vintage-stamp .env-door { background: linear-gradient(180deg, #8b6a44, #62472a); }
+.style-art-deco-gala .env-door { background: linear-gradient(180deg, #1a1f2b, #0e1118); }
+.style-starlight-velvet .env-door { background: radial-gradient(circle at top, #20315c, #0e1529); }
+.style-glass-frost .env-door { background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(226, 236, 245, 0.85)); }
+.style-linen-kraft .env-door { background: linear-gradient(180deg, #b59a74, #8c724f); }
+.style-editorial-issue .invite-arch-sheet,
+.style-editorial-issue .arch-sheet-inner { border-radius: 2px; border-width: 2px; }
+.style-mediterranean-arch .env-door { background: linear-gradient(180deg, #1f6fa8, #134a73); }

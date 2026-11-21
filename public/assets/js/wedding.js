@@ -432,3 +432,61 @@
 
     initEffects();
 })();
+
+
+/* 9. Tải lười bản đồ Google Maps khi khách bấm Xem bản đồ, Popover chọn hiệu ứng rơi và phân trang lời chúc */
+(function () {
+    'use strict';
+
+    document.addEventListener('click', (event) => {
+        const mapBtn = event.target.closest('[data-load-map]');
+        if (mapBtn) {
+            const box = mapBtn.closest('[data-map-box]');
+            const query = box ? (box.getAttribute('data-map-query') || '') : '';
+            if (box && query) {
+                const iframe = document.createElement('iframe');
+                iframe.loading = 'lazy';
+                iframe.referrerPolicy = 'no-referrer-when-downgrade';
+                iframe.title = 'Bản đồ địa điểm tổ chức';
+                iframe.src = 'https://maps.google.com/maps?q=' + encodeURIComponent(query) + '&z=16&output=embed';
+                box.innerHTML = '';
+                box.classList.add('is-loaded');
+                box.appendChild(iframe);
+            }
+            return;
+        }
+
+        const fxToggle = event.target.closest('[data-fx-popover-toggle]');
+        const popover = document.querySelector('[data-fx-popover]');
+        if (fxToggle && popover) {
+            const nextHidden = !popover.hidden;
+            popover.hidden = nextHidden;
+            fxToggle.setAttribute('aria-expanded', nextHidden ? 'false' : 'true');
+            return;
+        }
+
+        const fxChip = event.target.closest('[data-fx-chip]');
+        if (fxChip) {
+            const eff = fxChip.getAttribute('data-fx-chip') || 'none';
+            if (window.ICFx) window.ICFx.setEffect(eff);
+            document.querySelectorAll('[data-fx-chip]').forEach((c) => c.classList.toggle('is-active', c === fxChip));
+            const editorSel = document.getElementById('editor-effect-select');
+            if (editorSel) editorSel.value = eff;
+            if (popover) popover.hidden = true;
+            return;
+        }
+
+        if (popover && !popover.hidden && !event.target.closest('.fx-popover-anchor')) {
+            popover.hidden = true;
+        }
+
+        const moreBtn = event.target.closest('[data-wishes-more]');
+        if (moreBtn) {
+            document.querySelectorAll('.is-wish-collapsed').forEach((card) => {
+                card.hidden = false;
+                card.classList.remove('is-wish-collapsed');
+            });
+            moreBtn.remove();
+        }
+    });
+})();

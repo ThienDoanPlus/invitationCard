@@ -34,6 +34,7 @@ final class GuestAdminController extends Controller
             'filters' => $filters,
             'stats' => $inviteModel->summary(),
             'roles' => $this->app->config('roles', []),
+            'cardStyles' => $this->app->config('card_styles', []),
             'tables' => $tableModel->listWithStats(),
         ], 'admin');
     }

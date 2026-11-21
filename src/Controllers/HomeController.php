@@ -330,7 +330,8 @@ final class HomeController extends Controller
     private function renderWeddingPage(?array $invite): void
     {
         $isAdmin = $this->currentAdmin() !== null;
-        $editMode = $isAdmin && $this->request->query('preview') !== 'guest';
+        $isGuestPreview = $this->request->query('preview') === 'guest' || $this->request->query('xem') === 'khach';
+        $editMode = $isAdmin && !$isGuestPreview;
         $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
 
         if (!$isAdmin && $this->settings->get('is_published', '1') !== '1') {
@@ -405,7 +406,7 @@ final class HomeController extends Controller
         }
 
         $theme = $this->activeTheme((string) ($siteContent['theme'] ?? 'hoang-kim'));
-        $cardStyle = $this->request->query('card');
+        $cardStyle = $this->request->query('mau') ?: $this->request->query('card');
         $cardStyles = $this->app->config('card_styles', []);
         if (!isset($cardStyles[$cardStyle])) {
             $cardStyle = (string) ($siteContent['card_style'] ?? 'wax-seal');
