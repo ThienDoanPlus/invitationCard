@@ -8,17 +8,20 @@ use InvitationCard\Core\Controller;
 use InvitationCard\Core\Response;
 use InvitationCard\Models\AlbumModel;
 use InvitationCard\Models\ChecklistModel;
+use InvitationCard\Models\GuestPhotoModel;
 use InvitationCard\Models\InviteModel;
 use InvitationCard\Models\PhotoModel;
 use InvitationCard\Models\WishModel;
 use InvitationCard\Services\IcsGenerator;
 use InvitationCard\Services\ImageService;
+use InvitationCard\Services\Localization;
 use InvitationCard\Services\LunarCalendar;
 use InvitationCard\Services\RateLimiter;
+use InvitationCard\Services\SiteConfigService;
 use InvitationCard\Services\VietQrService;
 
 /**
- * Điều khiển các trang công khai: trang cưới, thiệp cá nhân hóa, album ảnh, lịch sự kiện và media.
+ * Điều khiển các trang công khai: trang cưới (tách bản nháp/xuất bản), thiệp cá nhân hóa, album, lịch và media.
  */
 final class HomeController extends Controller
 {
@@ -32,7 +35,8 @@ final class HomeController extends Controller
     {
         $slug = trim((string) ($params['slug'] ?? ''));
         if ($slug === '') {
-            Response::notFound();
+            $this->renderWeddingPage(null);
+            return;
         }
 
         $inviteModel = new InviteModel($this->app->db());
@@ -42,7 +46,9 @@ final class HomeController extends Controller
             if ($redirected !== null && !empty($redirected['slug'])) {
                 Response::redirect('/moi/' . rawurlencode((string) $redirected['slug']), 301);
             }
-            Response::notFound();
+            // BR-03.2: Slug không tồn tại sẽ tự động fallback về lời chào chung thay vì báo lỗi 404.
+            $this->renderWeddingPage(null);
+            return;
         }
 
         if ($this->currentAdmin() === null) {
@@ -108,7 +114,7 @@ final class HomeController extends Controller
             'title' => (string) $album['title'],
             'album' => $album,
             'photos' => $photos,
-            'theme' => $this->activeTheme(),
+            'theme' => $this->activeTheme($this->settings->get('theme', 'hoang-kim')),
         ], 'public');
     }
 
@@ -199,7 +205,9 @@ final class HomeController extends Controller
     public function calendar(array $params): void
     {
         $eventId = (string) ($params['id'] ?? '');
-        $events = $this->settings->events();
+        $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
+        $published = $siteConfig->published();
+        $events = (array) ($published['events'] ?? $this->settings->events());
         $target = null;
         foreach ($events as $ev) {
             if (($ev['id'] ?? '') === $eventId) {
@@ -211,11 +219,11 @@ final class HomeController extends Controller
             Response::notFound();
         }
 
-        $couple = $this->settings->get('groom_name') . ' & ' . $this->settings->get('bride_name');
+        $couple = (string) ($published['groom_name'] ?? '') . ' & ' . (string) ($published['bride_name'] ?? '');
         $ics = IcsGenerator::buildEvent(
             $eventId,
             (string) ($target['title'] ?? 'Lễ cưới') . ' - ' . $couple,
-            (string) ($target['date'] ?? $this->settings->get('wedding_date')),
+            (string) ($target['date'] ?? ($published['wedding_date'] ?? '')),
             (string) ($target['time'] ?? '09:00'),
             (string) ($target['end_time'] ?? '13:00'),
             trim((string) ($target['venue'] ?? '') . ', ' . (string) ($target['address'] ?? ''), ', '),
@@ -254,11 +262,11 @@ final class HomeController extends Controller
         $sub = (string) ($params['sub'] ?? '');
         $file = (string) ($params['file'] ?? '');
 
-        if ($type === 'photos') {
+        if ($type === 'photos' || $type === 'guest_photos') {
             if (!preg_match('/^[0-9a-f]{2}$/', $sub) || !preg_match('/^[0-9a-f]{32}_[omt]\.(jpg|png|webp|gif)$/', $file)) {
                 Response::notFound();
             }
-            $path = $this->app->basePath('storage/uploads/photos/' . $sub . '/' . $file);
+            $path = $this->app->basePath('storage/uploads/' . $type . '/' . $sub . '/' . $file);
         } elseif ($type === 'audio') {
             if (!preg_match('/^[0-9a-f]{32}\.(mp3|m4a|ogg)$/', $file)) {
                 Response::notFound();
@@ -322,10 +330,14 @@ final class HomeController extends Controller
     private function renderWeddingPage(?array $invite): void
     {
         $isAdmin = $this->currentAdmin() !== null;
+        $editMode = $isAdmin && $this->request->query('preview') !== 'guest';
+        $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
+
         if (!$isAdmin && $this->settings->get('is_published', '1') !== '1') {
+            $pub = $siteConfig->published();
             $this->view('public/locked', [
                 'title' => 'Trang cưới đang được hoàn thiện',
-                'heading' => $this->settings->get('groom_name') . ' & ' . $this->settings->get('bride_name'),
+                'heading' => (string) ($pub['groom_name'] ?? '') . ' & ' . (string) ($pub['bride_name'] ?? ''),
                 'subtitle' => 'Trang thiệp cưới đang được cập nhật nội dung và sẽ sớm mở đón Quý khách.',
                 'actionUrl' => '',
                 'next' => '/',
@@ -334,11 +346,19 @@ final class HomeController extends Controller
 
         $this->guardSiteLock();
 
-        $events = $this->settings->events();
+        // Tách biệt Nháp - Xuất bản: Admin ở chế độ sửa đọc draft_content; khách mời luôn đọc published_content (AC-02.2 / NFR-03).
+        $siteContent = $editMode ? $siteConfig->draft() : $siteConfig->published();
+        $blocks = (array) ($siteContent['blocks'] ?? []);
+
+        $groomName = (string) ($siteContent['groom_name'] ?? $this->settings->get('groom_name', 'Nguyễn Thiện Đoan'));
+        $brideName = (string) ($siteContent['bride_name'] ?? $this->settings->get('bride_name', 'Nguyễn Thị Tuyết Anh'));
+        $weddingDate = (string) ($siteContent['wedding_date'] ?? $this->settings->get('wedding_date', '2026-12-20'));
+
+        $events = (array) ($siteContent['events'] ?? []);
         foreach ($events as &$ev) {
             $ev['lunar'] = LunarCalendar::fromSolarString((string) ($ev['date'] ?? ''));
             $ev['google_cal'] = IcsGenerator::googleCalendarUrl(
-                (string) ($ev['title'] ?? 'Lễ cưới') . ' - ' . $this->settings->get('groom_name') . ' & ' . $this->settings->get('bride_name'),
+                (string) ($ev['title'] ?? 'Lễ cưới') . ' - ' . $groomName . ' & ' . $brideName,
                 (string) ($ev['date'] ?? ''),
                 (string) ($ev['time'] ?? '09:00'),
                 (string) ($ev['end_time'] ?? '13:00'),
@@ -350,6 +370,7 @@ final class HomeController extends Controller
 
         $albumModel = new AlbumModel($this->app->db());
         $photoModel = new PhotoModel($this->app->db());
+        $guestPhotoModel = new GuestPhotoModel($this->app->db());
         $wishModel = new WishModel($this->app->db());
 
         $groomBin = $this->settings->get('gift_groom_bank_bin');
@@ -383,17 +404,19 @@ final class HomeController extends Controller
             ];
         }
 
-        $theme = $this->activeTheme();
+        $theme = $this->activeTheme((string) ($siteContent['theme'] ?? 'hoang-kim'));
         $cardStyle = $this->request->query('card');
         $cardStyles = $this->app->config('card_styles', []);
         if (!isset($cardStyles[$cardStyle])) {
-            $cardStyle = $this->settings->get('card_style', 'wax-seal');
+            $cardStyle = (string) ($siteContent['card_style'] ?? 'wax-seal');
+            if (!isset($cardStyles[$cardStyle])) {
+                $cardStyle = 'wax-seal';
+            }
         }
 
-        $slotImagesRaw = json_decode($this->settings->get('slot_images_json', '{}'), true);
-        $slotImages = is_array($slotImagesRaw) ? $slotImagesRaw : [];
+        $slotImages = (array) ($siteContent['slot_images'] ?? []);
         foreach ($slotImages as $slotKey => $slotMeta) {
-            if (!empty($slotMeta['file_key'])) {
+            if (is_array($slotMeta) && !empty($slotMeta['file_key'])) {
                 $slotImages[$slotKey]['url'] = ImageService::url(
                     (string) $slotMeta['file_key'],
                     'm',
@@ -402,7 +425,7 @@ final class HomeController extends Controller
             }
         }
 
-        $stories = $this->settings->stories();
+        $stories = (array) ($siteContent['stories'] ?? []);
         foreach ($stories as &$st) {
             if (!empty($st['file_key'])) {
                 $st['url'] = ImageService::url((string) $st['file_key'], 'm', (string) ($st['ext'] ?? 'jpg'));
@@ -410,28 +433,45 @@ final class HomeController extends Controller
         }
         unset($st);
 
+        $voice = InviteModel::buildVoice($invite);
+        $displayGreeting = $this->lang->formatInternationalGreeting(
+            (string) ($invite['name'] ?? ''),
+            $voice['greeting']
+        );
+
         $checklistSummary = $isAdmin ? (new ChecklistModel($this->app->db()))->summary() : null;
+        $onboardingChecklist = $editMode ? $siteConfig->onboardingChecklist() : null;
+        $hasUnpublishedChanges = $editMode ? $siteConfig->hasUnpublishedChanges() : false;
 
         $this->view('public/wedding', [
-            'title' => $this->settings->get('groom_name') . ' & ' . $this->settings->get('bride_name'),
+            'title' => $groomName . ' & ' . $brideName,
+            'siteContent' => $siteContent,
+            'blocks' => $blocks,
+            'blockLabels' => SiteConfigService::STANDARD_BLOCKS,
             'theme' => $theme,
             'themes' => $this->app->config('themes', []),
             'cardStyle' => $cardStyle,
             'cardStyles' => $cardStyles,
-            'effect' => $this->settings->get('effect', 'petals'),
-            'storyEnabled' => $this->settings->get('story_enabled', '1') === '1',
+            'effect' => (string) ($siteContent['effect'] ?? 'gold'),
+            'storyEnabled' => (bool) ($blocks['story'] ?? true),
             'slotImages' => $slotImages,
             'checklistSummary' => $checklistSummary,
+            'onboardingChecklist' => $onboardingChecklist,
+            'hasUnpublishedChanges' => $hasUnpublishedChanges,
             'invite' => $invite,
-            'voice' => InviteModel::buildVoice($invite),
-            'weddingLunar' => LunarCalendar::fromSolarString($this->settings->get('wedding_date')),
+            'voice' => $voice,
+            'displayGreeting' => $displayGreeting,
+            'weddingLunar' => LunarCalendar::fromSolarString($weddingDate),
+            'culturalDate' => $this->lang->formatCulturalDate($weddingDate),
+            'supportedLangs' => Localization::SUPPORTED,
             'events' => $events,
             'stories' => $stories,
             'albums' => $albumModel->listAll(true),
             'photos' => $photoModel->recentApproved(24),
+            'guestPhotos' => $guestPhotoModel->approved(24),
             'wishes' => $wishModel->approved(50),
             'giftAccounts' => $giftAccounts,
-            'editMode' => $isAdmin && $this->request->query('preview') !== 'guest',
+            'editMode' => $editMode,
         ], 'public');
     }
 
@@ -466,16 +506,15 @@ final class HomeController extends Controller
         return false;
     }
 
-    private function activeTheme(): string
+    private function activeTheme(string $savedTheme): string
     {
         $themes = $this->app->config('themes', []);
         $requested = $this->request->query('theme');
         if ($requested !== '' && isset($themes[$requested])) {
             return $requested;
         }
-        $saved = $this->settings->get('theme', 'hoang-kim');
 
-        return isset($themes[$saved]) ? $saved : 'hoang-kim';
+        return isset($themes[$savedTheme]) ? $savedTheme : 'hoang-kim';
     }
 
     private function streamWithRange(string $path, int $size, string $mime): never

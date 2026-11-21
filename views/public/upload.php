@@ -18,7 +18,7 @@ use InvitationCard\Services\ImageService;
         <div class="section-head">
             <p class="section-kicker">Chia sẻ khoảnh khắc</p>
             <h1>Gửi ảnh kỷ niệm ngày cưới</h1>
-            <p class="section-desc">Những bức ảnh bạn ghi lại trong buổi tiệc sẽ được lưu vào album chung và hiển thị trên màn hình trình chiếu của gia đình.</p>
+            <p class="section-desc">Không cần đăng nhập. Chọn tối đa 5 ảnh mỗi lần (tối đa 10 MB/ảnh, định dạng JPG, PNG, WEBP). Hệ thống tự động loại bỏ thông tin vị trí EXIF để bảo vệ quyền riêng tư của bạn.</p>
         </div>
 
         <?php if ($enabled): ?>
@@ -33,8 +33,8 @@ use InvitationCard\Services\ImageService;
                     <input type="text" name="caption" maxlength="200" placeholder="Ví dụ: Khoảnh khắc bàn tiệc số 3">
                 </label>
                 <label class="field">
-                    <span>Chọn ảnh từ thiết bị (JPG, PNG, WEBP)</span>
-                    <input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/gif" required>
+                    <span>Chọn từ 1 đến 5 ảnh (JPG, PNG, WEBP — tối đa 10 MB/ảnh)</span>
+                    <input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple required>
                 </label>
                 <button type="submit" class="btn btn-primary btn-block">Tải ảnh lên ngay</button>
             </form>
@@ -51,8 +51,8 @@ use InvitationCard\Services\ImageService;
             <div class="photo-grid" data-lightbox-gallery>
                 <?php foreach ($recentPhotos as $photo): ?>
                     <figure class="photo-item">
-                        <a href="<?= $e(ImageService::url((string) $photo['file_key'], 'm', (string) $photo['ext'])) ?>" data-lightbox-item data-caption="<?= $e($photo['guest_name']) ?>">
-                            <img src="<?= $e(ImageService::url((string) $photo['file_key'], 't', (string) $photo['ext'])) ?>" alt="Ảnh khách mời" loading="lazy">
+                        <a href="<?= $e(ImageService::url((string) $photo['file_key'], 'm', (string) $photo['ext'], 'guest_photos')) ?>" data-lightbox-item data-caption="<?= $e($photo['guest_name'] . (!empty($photo['caption']) ? ' - ' . $photo['caption'] : '')) ?>">
+                            <img src="<?= $e(ImageService::url((string) $photo['file_key'], 't', (string) $photo['ext'], 'guest_photos')) ?>" alt="Ảnh khách mời" loading="lazy">
                         </a>
                     </figure>
                 <?php endforeach; ?>

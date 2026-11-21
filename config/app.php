@@ -240,14 +240,30 @@ return [
         'gatefold' => 'Thiệp gập cánh cửa',
         'royal-scroll' => 'Cuộn thư truyền thống',
         'minimal-frame' => 'Thiệp tối giản hiện đại',
+        'red-envelope' => 'Bao lì xì hỷ sự',
+        'popup-3d' => 'Thiệp nổi Pop-up 3D',
+        'watercolor-floral' => 'Khung hoa màu nước',
+        'botanical-arch' => 'Vòm lá thảo mộc',
+        'gold-foil' => 'Ép kim ánh vàng',
+        'lacquer-silk' => 'Lụa son truyền thống',
+        'lotus-bloom' => 'Cánh sen nở',
+        'lantern-glow' => 'Đèn lồng Phố Hội',
+        'ceramic-blue' => 'Khung gốm men lam',
+        'vintage-stamp' => 'Tem thư hoài cổ',
+        'art-deco-gala' => 'Dạ tiệc Art Deco',
+        'starlight-velvet' => 'Nhung đêm sao',
+        'glass-frost' => 'Kính mờ Glassmorphism',
+        'linen-kraft' => 'Giấy mộc thủ công',
+        'editorial-issue' => 'Bìa ấn phẩm tạp chí',
+        'mediterranean-arch' => 'Cửa vòm Địa Trung Hải',
     ],
     'roles' => [
-        'co_chu' => [
-            'label' => 'Cô chú',
+        'ong_ba' => [
+            'label' => 'Ông bà',
             'self' => 'cháu',
             'we' => 'hai cháu',
             'greeting' => 'Kính mời {salutation} {name}',
-            'body' => 'Trong niềm hạnh phúc của ngày trọng đại, gia đình và {we} trân trọng kính mời {salutation} {name} đến dự buổi tiệc chung vui cùng gia đình.',
+            'body' => 'Với lòng kính trọng sâu sắc, {we} kính mời {salutation} {name} đến chứng kiến và chúc phúc cho ngày cưới của {we}.',
         ],
         'bac' => [
             'label' => 'Bác',
@@ -256,12 +272,12 @@ return [
             'greeting' => 'Kính mời {salutation} {name}',
             'body' => 'Gia đình và {we} trân trọng kính mời {salutation} {name} bớt chút thời gian quý báu tới dự lễ thành hôn và chia vui cùng gia đình.',
         ],
-        'ong_ba' => [
-            'label' => 'Ông bà',
+        'co_chu' => [
+            'label' => 'Cô chú',
             'self' => 'cháu',
             'we' => 'hai cháu',
             'greeting' => 'Kính mời {salutation} {name}',
-            'body' => 'Với lòng kính trọng sâu sắc, {we} kính mời {salutation} {name} đến chứng kiến và chúc phúc cho ngày cưới của {we}.',
+            'body' => 'Trong niềm hạnh phúc của ngày trọng đại, gia đình và {we} trân trọng kính mời {salutation} {name} đến dự buổi tiệc chung vui cùng gia đình.',
         ],
         'cau_mo' => [
             'label' => 'Cậu mợ',
@@ -283,6 +299,13 @@ return [
             'we' => 'chúng em',
             'greeting' => 'Kính mời {salutation} {name}',
             'body' => 'Với tấm lòng biết ơn, {we} trân trọng kính mời {salutation} {name} đến dự lễ thành hôn và gửi lời chúc phúc tới {we}.',
+        ],
+        'sep' => [
+            'label' => 'Sếp',
+            'self' => 'em',
+            'we' => 'chúng em',
+            'greeting' => 'Trân trọng kính mời {salutation} {name}',
+            'body' => 'Cảm ơn sự dìu dắt của {salutation} trong thời gian qua. {we} trân trọng kính mời {salutation} {name} đến chung vui trong lễ thành hôn của {we}.',
         ],
         'anh_chi' => [
             'label' => 'Anh chị',
@@ -312,6 +335,13 @@ return [
             'greeting' => 'Thân mời {salutation} {name}',
             'body' => 'Ngày vui không thể thiếu bạn. Thân mời {name} sắp xếp thời gian đến chung vui và chúc mừng hạnh phúc của {we}.',
         ],
+        'ban_than' => [
+            'label' => 'Bạn thân',
+            'self' => 'mình',
+            'we' => 'hai đứa mình',
+            'greeting' => 'Thân mời {name}',
+            'body' => 'Chặng đường thanh xuân luôn có dấu ấn của bạn. Nhất định phải đến chung vui và chứng kiến ngày trọng đại của {we} nhé.',
+        ],
         'vo_chong_ban' => [
             'label' => 'Vợ chồng bạn',
             'self' => 'mình',
@@ -334,17 +364,17 @@ return [
             'body' => 'Trân trọng kính mời {salutation} {name} đến dự bữa cơm thân mật mừng lễ thành hôn của hai con chúng tôi.',
         ],
         'dong_nghiep' => [
-            'label' => 'Anh/Chị/Bạn đồng nghiệp',
+            'label' => 'Đồng nghiệp',
             'self' => 'mình',
             'we' => 'chúng mình',
             'greeting' => 'Trân trọng kính mời {name}',
             'body' => 'Cảm ơn sự đồng hành trong công việc thời gian qua. Rất mong được đón tiếp {name} đến chung vui trong ngày trọng đại của {we}.',
         ],
         'doi_tac' => [
-            'label' => 'Quý khách / Đối tác',
+            'label' => 'Đối tác',
             'self' => 'chúng tôi',
             'we' => 'chúng tôi',
-            'greeting' => 'Trân trọng kính mời {name}',
+            'greeting' => 'Trân trọng kính mời Quý khách {name}',
             'body' => 'Trân trọng kính mời Quý khách {name} tới dự tiệc mừng lễ thành hôn của chúng tôi. Sự hiện diện của Quý khách là niềm vinh hạnh lớn.',
         ],
         'khach_quy' => [
@@ -391,6 +421,6 @@ return [
         'album_unlock' => [15, 900],
         'rsvp' => [15, 3600],
         'wish' => [10, 3600],
-        'guest_upload' => [60, 3600],
+        'guest_upload' => [20, 600],
     ],
 ];

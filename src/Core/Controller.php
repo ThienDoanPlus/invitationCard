@@ -25,11 +25,17 @@ abstract class Controller
         $this->settings = new SettingModel($this->app->db());
 
         $langCode = $this->request->query('lang');
-        if (in_array($langCode, ['vi', 'en'], true)) {
+        if ($langCode !== '' && isset(Localization::SUPPORTED[$langCode])) {
             $this->app->session()->set('lang', $langCode);
         }
-        $activeLang = (string) ($this->app->session()->get('lang') ?: $this->settings->get('default_lang', 'vi'));
-        $this->lang = new Localization($activeLang);
+        $storedLang = (string) $this->app->session()->get('lang', '');
+        if ($storedLang === '') {
+            $storedLang = Localization::detectFromHeader(
+                (string) ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''),
+                $this->settings->get('default_lang', 'vi')
+            );
+        }
+        $this->lang = new Localization($storedLang);
     }
 
     protected function requireCsrf(): void

@@ -9,9 +9,11 @@ use InvitationCard\Core\Response;
 use InvitationCard\Models\AlbumModel;
 use InvitationCard\Models\PhotoModel;
 use InvitationCard\Services\ImageService;
+use InvitationCard\Services\SanitizerService;
+use InvitationCard\Services\SiteConfigService;
 
 /**
- * Xử lý chỉnh sửa trực quan trên trang cưới: nội dung, ảnh trang trí, căn chỉnh ảnh, câu chuyện, địa điểm và album.
+ * Quản lý chỉnh sửa bản nháp (draft_content) và xuất bản (published_content) theo đúng nguyên tắc tách biệt dữ liệu.
  */
 final class ContentController extends Controller
 {
@@ -35,10 +37,16 @@ final class ContentController extends Controller
             Response::json(['ok' => false, 'error' => 'Trường nội dung không hợp lệ.'], 422);
         }
 
-        $value = mb_substr($this->request->input('value'), 0, 600);
-        $this->settings->set($field, $value);
+        $cleanValue = SanitizerService::cleanText($this->request->rawInput('value'), 600);
+        $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
+        $siteConfig->patchDraft([$field => $cleanValue]);
 
-        Response::json(['ok' => true, 'field' => $field, 'value' => $value]);
+        Response::json([
+            'ok' => true,
+            'field' => $field,
+            'value' => $cleanValue,
+            'unpublished' => $siteConfig->hasUnpublishedChanges(),
+        ]);
     }
 
     public function updateAppearance(): void
@@ -46,45 +54,99 @@ final class ContentController extends Controller
         $this->requireAdmin();
         $this->requireCsrf();
 
-        $updates = [];
+        $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
+        $draft = $siteConfig->draft();
         $themes = $this->app->config('themes', []);
         $cardStyles = $this->app->config('card_styles', []);
 
         $theme = $this->request->input('theme');
         if ($theme !== '' && isset($themes[$theme])) {
-            $updates['theme'] = $theme;
+            $draft['theme'] = $theme;
         }
 
         $cardStyle = $this->request->input('card_style');
         if ($cardStyle !== '' && isset($cardStyles[$cardStyle])) {
-            $updates['card_style'] = $cardStyle;
+            $draft['card_style'] = $cardStyle;
+        }
+
+        $cardColor = $this->request->input('card_text_color');
+        if ($cardColor !== '') {
+            $draft['card_text_color'] = SanitizerService::cleanColor($cardColor);
+        }
+
+        $cardSize = $this->request->input('card_font_size');
+        if ($cardSize !== '' && is_numeric($cardSize)) {
+            $draft['card_font_size'] = max(14, min(32, (int) $cardSize));
         }
 
         $effect = $this->request->input('effect');
         if ($effect !== '' && in_array($effect, self::ALLOWED_EFFECTS, true)) {
-            $updates['effect'] = $effect;
+            $draft['effect'] = $effect;
         }
 
         $storyEnabled = $this->request->input('story_enabled');
         if (in_array($storyEnabled, ['0', '1'], true)) {
-            $updates['story_enabled'] = $storyEnabled;
+            $draft['blocks']['story'] = $storyEnabled === '1';
         }
+
+        $siteConfig->saveDraft($draft);
 
         $published = $this->request->input('is_published');
-        if (in_array($published, ['0', '1'], true)) {
-            $updates['is_published'] = $published;
-        }
-
-        if ($updates !== []) {
-            $this->settings->setMany($updates);
+        if ($published === '1') {
+            $siteConfig->publish();
+        } elseif ($published === '0') {
+            $this->settings->set('is_published', '0');
         }
 
         if ($this->request->isAjax()) {
-            Response::json(['ok' => true, 'updated' => $updates]);
+            Response::json([
+                'ok' => true,
+                'unpublished' => $siteConfig->hasUnpublishedChanges(),
+            ]);
         }
 
-        $this->app->session()->flash('success', 'Đã cập nhật giao diện và trạng thái hiển thị.');
+        $this->app->session()->flash('success', 'Đã lưu cấu hình giao diện vào bản nháp.');
         Response::redirect('/admin');
+    }
+
+    public function updateBlock(): void
+    {
+        $this->requireAdmin();
+        $this->requireCsrf();
+
+        $block = $this->request->input('block');
+        if (!array_key_exists($block, SiteConfigService::STANDARD_BLOCKS)) {
+            Response::json(['ok' => false, 'error' => 'Khối nội dung không hợp lệ.'], 422);
+        }
+
+        $visible = $this->request->input('visible') === '1';
+        $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
+        $draft = $siteConfig->draft();
+        $draft['blocks'][$block] = $visible;
+        $siteConfig->saveDraft($draft);
+
+        Response::json([
+            'ok' => true,
+            'block' => $block,
+            'visible' => $visible,
+            'unpublished' => $siteConfig->hasUnpublishedChanges(),
+        ]);
+    }
+
+    public function publish(): void
+    {
+        $this->requireAdmin();
+        $this->requireCsrf();
+
+        $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
+        $siteConfig->publish();
+
+        if ($this->request->isAjax()) {
+            Response::json(['ok' => true, 'message' => 'Đã xuất bản toàn bộ nội dung mới cho khách mời.']);
+        }
+
+        $this->app->session()->flash('success', 'Đã xuất bản trang cưới cho khách mời.');
+        Response::redirect('/');
     }
 
     public function uploadSlotImage(): void
@@ -100,45 +162,43 @@ final class ContentController extends Controller
 
         $file = $this->request->file('photo');
         if ($file === null || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-            Response::json(['ok' => false, 'error' => 'Vui lòng chọn tệp ảnh hợp lệ.'], 422);
+            Response::json(['ok' => false, 'error' => 'Vui lòng chọn tệp ảnh hợp lệ.'], 400);
         }
 
         $maxMb = (int) $this->app->config('app.upload_max_mb', 25);
-        $processed = ImageService::processUpload((string) $file['tmp_name'], $maxMb);
+        $processed = ImageService::processUpload((string) $file['tmp_name'], $maxMb, 'photos', false);
         if (!$processed['ok']) {
-            Response::json(['ok' => false, 'error' => $processed['error']], 422);
+            Response::json(['ok' => false, 'error' => $processed['error']], $processed['code']);
         }
 
         $url = ImageService::url($processed['file_key'], 'm', $processed['ext']);
+        $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
+        $draft = $siteConfig->draft();
 
         if ($isStorySlot) {
             $idx = (int) $storyMatch[1];
-            $stories = $this->settings->stories();
-            if (!isset($stories[$idx])) {
+            if (!isset($draft['stories'][$idx])) {
                 ImageService::removePhoto($processed['file_key'], $processed['ext']);
                 Response::json(['ok' => false, 'error' => 'Cột mốc câu chuyện không tồn tại.'], 404);
             }
-            if (!empty($stories[$idx]['file_key'])) {
-                ImageService::removePhoto((string) $stories[$idx]['file_key'], (string) ($stories[$idx]['ext'] ?? 'jpg'));
-            }
-            $stories[$idx]['file_key'] = $processed['file_key'];
-            $stories[$idx]['ext'] = $processed['ext'];
-            $stories[$idx]['pos_x'] = 50;
-            $stories[$idx]['pos_y'] = 50;
-            $this->settings->set('stories_json', json_encode($stories, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '[]');
+            $draft['stories'][$idx]['file_key'] = $processed['file_key'];
+            $draft['stories'][$idx]['ext'] = $processed['ext'];
+            $draft['stories'][$idx]['x'] = 50;
+            $draft['stories'][$idx]['y'] = 50;
+            $draft['stories'][$idx]['zoom'] = 1.0;
         } else {
-            $slots = $this->slotImages();
-            if (!empty($slots[$slot]['file_key'])) {
-                ImageService::removePhoto((string) $slots[$slot]['file_key'], (string) ($slots[$slot]['ext'] ?? 'jpg'));
-            }
-            $slots[$slot] = [
+            $draft['slot_images'][$slot] = [
                 'file_key' => $processed['file_key'],
                 'ext' => $processed['ext'],
+                'x' => 50,
+                'y' => 50,
                 'pos_x' => 50,
                 'pos_y' => 50,
+                'zoom' => 1.0,
             ];
-            $this->settings->set('slot_images_json', json_encode($slots, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '{}');
         }
+
+        $siteConfig->saveDraft($draft);
 
         Response::json([
             'ok' => true,
@@ -146,6 +206,7 @@ final class ContentController extends Controller
             'url' => $url,
             'file_key' => $processed['file_key'],
             'ext' => $processed['ext'],
+            'unpublished' => $siteConfig->hasUnpublishedChanges(),
         ]);
     }
 
@@ -157,32 +218,43 @@ final class ContentController extends Controller
         $slot = $this->request->input('slot');
         $posX = max(0, min(100, (int) round((float) $this->request->input('pos_x', '50'))));
         $posY = max(0, min(100, (int) round((float) $this->request->input('pos_y', '50'))));
+        $zoom = max(1.0, min(3.0, round((float) $this->request->input('zoom', '1.0'), 2)));
+
+        $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
+        $draft = $siteConfig->draft();
 
         if (preg_match('/^story:(\d+)$/', $slot, $m) === 1) {
             $idx = (int) $m[1];
-            $stories = $this->settings->stories();
-            if (!isset($stories[$idx])) {
+            if (!isset($draft['stories'][$idx])) {
                 Response::json(['ok' => false, 'error' => 'Cột mốc không tồn tại.'], 404);
             }
-            $stories[$idx]['pos_x'] = $posX;
-            $stories[$idx]['pos_y'] = $posY;
-            $this->settings->set('stories_json', json_encode($stories, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '[]');
-            Response::json(['ok' => true, 'pos_x' => $posX, 'pos_y' => $posY]);
+            $draft['stories'][$idx]['x'] = $posX;
+            $draft['stories'][$idx]['y'] = $posY;
+            $draft['stories'][$idx]['pos_x'] = $posX;
+            $draft['stories'][$idx]['pos_y'] = $posY;
+            $draft['stories'][$idx]['zoom'] = $zoom;
+            $siteConfig->saveDraft($draft);
+            Response::json(['ok' => true, 'pos_x' => $posX, 'pos_y' => $posY, 'zoom' => $zoom]);
         }
 
-        if (!in_array($slot, self::ALLOWED_SLOTS, true)) {
-            Response::json(['ok' => false, 'error' => 'Vị trí ảnh không hợp lệ.'], 422);
+        if (!in_array($slot, self::ALLOWED_SLOTS, true) || !isset($draft['slot_images'][$slot])) {
+            Response::json(['ok' => false, 'error' => 'Vị trí ảnh chưa có dữ liệu.'], 404);
         }
 
-        $slots = $this->slotImages();
-        if (!isset($slots[$slot])) {
-            Response::json(['ok' => false, 'error' => 'Chưa có ảnh tại vị trí này.'], 404);
-        }
-        $slots[$slot]['pos_x'] = $posX;
-        $slots[$slot]['pos_y'] = $posY;
-        $this->settings->set('slot_images_json', json_encode($slots, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '{}');
+        $draft['slot_images'][$slot]['x'] = $posX;
+        $draft['slot_images'][$slot]['y'] = $posY;
+        $draft['slot_images'][$slot]['pos_x'] = $posX;
+        $draft['slot_images'][$slot]['pos_y'] = $posY;
+        $draft['slot_images'][$slot]['zoom'] = $zoom;
+        $siteConfig->saveDraft($draft);
 
-        Response::json(['ok' => true, 'pos_x' => $posX, 'pos_y' => $posY]);
+        Response::json([
+            'ok' => true,
+            'pos_x' => $posX,
+            'pos_y' => $posY,
+            'zoom' => $zoom,
+            'unpublished' => $siteConfig->hasUnpublishedChanges(),
+        ]);
     }
 
     public function saveStoriesAjax(): void
@@ -190,35 +262,39 @@ final class ContentController extends Controller
         $this->requireAdmin();
         $this->requireCsrf();
 
-        $raw = $this->request->rawInput('stories_json');
-        $decoded = json_decode($raw, true);
+        $decoded = json_decode($this->request->rawInput('stories_json'), true);
         if (!is_array($decoded)) {
             Response::json(['ok' => false, 'error' => 'Dữ liệu câu chuyện không hợp lệ.'], 422);
         }
 
         $clean = [];
-        foreach (array_slice($decoded, 0, 12) as $item) {
+        foreach (array_slice($decoded, 0, 6) as $item) {
             if (!is_array($item)) {
                 continue;
             }
             $entry = [
-                'year' => mb_substr(trim((string) ($item['year'] ?? '')), 0, 20),
-                'title' => mb_substr(trim((string) ($item['title'] ?? '')), 0, 100),
-                'content' => mb_substr(trim((string) ($item['content'] ?? '')), 0, 500),
+                'year' => SanitizerService::cleanText((string) ($item['year'] ?? ''), 20),
+                'title' => SanitizerService::cleanText((string) ($item['title'] ?? ''), 100),
+                'content' => SanitizerService::cleanText((string) ($item['content'] ?? ''), 500),
             ];
             if (!empty($item['file_key']) && preg_match('/^[0-9a-f]{32}$/', (string) $item['file_key'])) {
                 $entry['file_key'] = (string) $item['file_key'];
                 $entry['ext'] = in_array((string) ($item['ext'] ?? 'jpg'), ['jpg', 'png', 'webp', 'gif'], true)
                     ? (string) $item['ext']
                     : 'jpg';
-                $entry['pos_x'] = max(0, min(100, (int) ($item['pos_x'] ?? 50)));
-                $entry['pos_y'] = max(0, min(100, (int) ($item['pos_y'] ?? 50)));
+                $entry['x'] = max(0, min(100, (int) ($item['pos_x'] ?? $item['x'] ?? 50)));
+                $entry['y'] = max(0, min(100, (int) ($item['pos_y'] ?? $item['y'] ?? 50)));
+                $entry['pos_x'] = $entry['x'];
+                $entry['pos_y'] = $entry['y'];
+                $entry['zoom'] = max(1.0, min(3.0, round((float) ($item['zoom'] ?? 1.0), 2)));
             }
             $clean[] = $entry;
         }
 
-        $this->settings->set('stories_json', json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '[]');
-        Response::json(['ok' => true, 'count' => count($clean)]);
+        $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
+        $siteConfig->patchDraft(['stories' => $clean]);
+
+        Response::json(['ok' => true, 'count' => count($clean), 'unpublished' => $siteConfig->hasUnpublishedChanges()]);
     }
 
     public function saveEventsAjax(): void
@@ -226,8 +302,7 @@ final class ContentController extends Controller
         $this->requireAdmin();
         $this->requireCsrf();
 
-        $raw = $this->request->rawInput('events_json');
-        $decoded = json_decode($raw, true);
+        $decoded = json_decode($this->request->rawInput('events_json'), true);
         if (!is_array($decoded)) {
             Response::json(['ok' => false, 'error' => 'Dữ liệu địa điểm không hợp lệ.'], 422);
         }
@@ -237,29 +312,29 @@ final class ContentController extends Controller
             if (!is_array($ev)) {
                 continue;
             }
-            $title = mb_substr(trim((string) ($ev['title'] ?? '')), 0, 100);
+            $title = SanitizerService::cleanText((string) ($ev['title'] ?? ''), 100);
             if ($title === '') {
                 continue;
             }
-            $mapUrl = trim((string) ($ev['map_url'] ?? ''));
-            if ($mapUrl !== '' && !preg_match('#^https?://#i', $mapUrl)) {
-                $mapUrl = 'https://' . $mapUrl;
-            }
+            $mapUrl = SanitizerService::cleanUrl((string) ($ev['map_url'] ?? ''));
             $clean[] = [
                 'id' => 'su-kien-' . ($idx + 1),
                 'title' => $title,
-                'date' => trim((string) ($ev['date'] ?? '')),
-                'time' => trim((string) ($ev['time'] ?? '')),
-                'end_time' => trim((string) ($ev['end_time'] ?? '')),
-                'venue' => mb_substr(trim((string) ($ev['venue'] ?? '')), 0, 120),
-                'address' => mb_substr(trim((string) ($ev['address'] ?? '')), 0, 220),
+                'date' => SanitizerService::cleanText((string) ($ev['date'] ?? ''), 20),
+                'time' => SanitizerService::cleanText((string) ($ev['time'] ?? ''), 10),
+                'end_time' => SanitizerService::cleanText((string) ($ev['end_time'] ?? ''), 10),
+                'venue' => SanitizerService::cleanText((string) ($ev['venue'] ?? ''), 120),
+                'address' => SanitizerService::cleanText((string) ($ev['address'] ?? ''), 220),
                 'map_url' => $mapUrl,
-                'dress_code' => mb_substr(trim((string) ($ev['dress_code'] ?? '')), 0, 120),
+                'coords' => SanitizerService::extractMapCoords($mapUrl),
+                'dress_code' => SanitizerService::cleanText((string) ($ev['dress_code'] ?? ''), 120),
             ];
         }
 
-        $this->settings->set('events_json', json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '[]');
-        Response::json(['ok' => true, 'count' => count($clean)]);
+        $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
+        $siteConfig->patchDraft(['events' => $clean]);
+
+        Response::json(['ok' => true, 'count' => count($clean), 'unpublished' => $siteConfig->hasUnpublishedChanges()]);
     }
 
     public function uploadAlbumPhotosAjax(): void
@@ -269,15 +344,11 @@ final class ContentController extends Controller
 
         $albumModel = new AlbumModel($this->app->db());
         $albums = $albumModel->listAll();
-        if ($albums === []) {
-            $albumId = $albumModel->create('Album Ảnh Cưới', '', 'public', '', false);
-        } else {
-            $albumId = (int) $albums[0]['id'];
-        }
+        $albumId = $albums === [] ? $albumModel->create('Album Ảnh Cưới', '', 'public', '', false) : (int) $albums[0]['id'];
 
         $files = $this->request->file('photos');
         if ($files === null || !isset($files['tmp_name'])) {
-            Response::json(['ok' => false, 'error' => 'Vui lòng chọn ít nhất một tệp ảnh.'], 422);
+            Response::json(['ok' => false, 'error' => 'Vui lòng chọn ít nhất một tệp ảnh.'], 400);
         }
 
         $tmpList = is_array($files['tmp_name']) ? $files['tmp_name'] : [$files['tmp_name']];
@@ -317,7 +388,7 @@ final class ContentController extends Controller
         }
 
         if ($added === []) {
-            Response::json(['ok' => false, 'error' => 'Không có tệp ảnh hợp lệ nào được tải lên.'], 422);
+            Response::json(['ok' => false, 'error' => 'Không có tệp ảnh hợp lệ nào được tải lên.'], 400);
         }
 
         Response::json(['ok' => true, 'photos' => $added]);
@@ -358,29 +429,30 @@ final class ContentController extends Controller
 
         $events = [];
         foreach ($titles as $idx => $title) {
-            $cleanTitle = mb_substr(trim((string) $title), 0, 100);
+            $cleanTitle = SanitizerService::cleanText((string) $title, 100);
             if ($cleanTitle === '') {
                 continue;
             }
-            $mapUrl = trim((string) ($maps[$idx] ?? ''));
-            if ($mapUrl !== '' && !preg_match('#^https?://#i', $mapUrl)) {
-                $mapUrl = 'https://' . $mapUrl;
-            }
+            $mapUrl = SanitizerService::cleanUrl((string) ($maps[$idx] ?? ''));
             $events[] = [
                 'id' => 'su-kien-' . ($idx + 1),
                 'title' => $cleanTitle,
-                'date' => trim((string) ($dates[$idx] ?? '')),
-                'time' => trim((string) ($times[$idx] ?? '')),
-                'end_time' => trim((string) ($endTimes[$idx] ?? '')),
-                'venue' => mb_substr(trim((string) ($venues[$idx] ?? '')), 0, 120),
-                'address' => mb_substr(trim((string) ($addresses[$idx] ?? '')), 0, 220),
+                'date' => SanitizerService::cleanText((string) ($dates[$idx] ?? ''), 20),
+                'time' => SanitizerService::cleanText((string) ($times[$idx] ?? ''), 10),
+                'end_time' => SanitizerService::cleanText((string) ($endTimes[$idx] ?? ''), 10),
+                'venue' => SanitizerService::cleanText((string) ($venues[$idx] ?? ''), 120),
+                'address' => SanitizerService::cleanText((string) ($addresses[$idx] ?? ''), 220),
                 'map_url' => $mapUrl,
-                'dress_code' => mb_substr(trim((string) ($dresses[$idx] ?? '')), 0, 120),
+                'coords' => SanitizerService::extractMapCoords($mapUrl),
+                'dress_code' => SanitizerService::cleanText((string) ($dresses[$idx] ?? ''), 120),
             ];
         }
 
-        $this->settings->set('events_json', json_encode($events, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '[]');
-        $this->app->session()->flash('success', 'Đã lưu lịch trình sự kiện cưới.');
+        $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
+        $siteConfig->patchDraft(['events' => $events]);
+        $siteConfig->publish();
+
+        $this->app->session()->flash('success', 'Đã lưu và xuất bản lịch trình sự kiện cưới.');
         Response::redirect('/admin/settings#su-kien');
     }
 
@@ -389,43 +461,39 @@ final class ContentController extends Controller
         $this->requireAdmin();
         $this->requireCsrf();
 
-        $existing = $this->settings->stories();
+        $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
+        $existing = (array) ($siteConfig->draft()['stories'] ?? []);
         $post = $this->request->allPost();
         $years = (array) ($post['st_year'] ?? []);
         $titles = (array) ($post['st_title'] ?? []);
         $contents = (array) ($post['st_content'] ?? []);
 
         $stories = [];
-        foreach ($titles as $idx => $title) {
-            $cleanTitle = mb_substr(trim((string) $title), 0, 100);
-            $cleanContent = mb_substr(trim((string) ($contents[$idx] ?? '')), 0, 400);
+        foreach (array_slice($titles, 0, 6) as $idx => $title) {
+            $cleanTitle = SanitizerService::cleanText((string) $title, 100);
+            $cleanContent = SanitizerService::cleanText((string) ($contents[$idx] ?? ''), 400);
             if ($cleanTitle === '' && $cleanContent === '') {
                 continue;
             }
             $entry = [
-                'year' => mb_substr(trim((string) ($years[$idx] ?? '')), 0, 20),
+                'year' => SanitizerService::cleanText((string) ($years[$idx] ?? ''), 20),
                 'title' => $cleanTitle,
                 'content' => $cleanContent,
             ];
             if (!empty($existing[$idx]['file_key'])) {
                 $entry['file_key'] = (string) $existing[$idx]['file_key'];
                 $entry['ext'] = (string) ($existing[$idx]['ext'] ?? 'jpg');
-                $entry['pos_x'] = (int) ($existing[$idx]['pos_x'] ?? 50);
-                $entry['pos_y'] = (int) ($existing[$idx]['pos_y'] ?? 50);
+                $entry['x'] = (int) ($existing[$idx]['x'] ?? 50);
+                $entry['y'] = (int) ($existing[$idx]['y'] ?? 50);
+                $entry['zoom'] = (float) ($existing[$idx]['zoom'] ?? 1.0);
             }
             $stories[] = $entry;
         }
 
-        $this->settings->set('stories_json', json_encode($stories, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '[]');
-        $this->app->session()->flash('success', 'Đã cập nhật câu chuyện tình yêu.');
+        $siteConfig->patchDraft(['stories' => $stories]);
+        $siteConfig->publish();
+
+        $this->app->session()->flash('success', 'Đã cập nhật và xuất bản câu chuyện tình yêu.');
         Response::redirect('/admin/settings#cau-chuyen');
-    }
-
-    /** @return array<string, array<string, mixed>> */
-    private function slotImages(): array
-    {
-        $decoded = json_decode($this->settings->get('slot_images_json', '{}'), true);
-
-        return is_array($decoded) ? $decoded : [];
     }
 }

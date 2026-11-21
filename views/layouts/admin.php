@@ -9,6 +9,7 @@
 /** @var callable $csrfToken */
 $navItems = [
     'dashboard' => ['label' => 'Tổng quan', 'url' => '/admin'],
+    'onboarding' => ['label' => 'Khởi tạo nhanh', 'url' => '/admin/onboarding'],
     'guests' => ['label' => 'Khách mời & RSVP', 'url' => '/admin/guests'],
     'tables' => ['label' => 'Sơ đồ bàn tiệc', 'url' => '/admin/tables'],
     'albums' => ['label' => 'Album ảnh', 'url' => '/admin/albums'],
@@ -36,7 +37,7 @@ $navItems = [
     <aside class="admin-sidebar no-print">
         <div class="admin-brand">
             <a href="/admin" class="brand-mark">invitationCard</a>
-            <p class="brand-sub">Đoan & Tuyết Anh</p>
+            <p class="brand-sub">Đoan &amp; Tuyết Anh</p>
         </div>
         <nav class="admin-nav" aria-label="Điều hướng quản trị">
             <?php foreach ($navItems as $key => $item): ?>
@@ -46,7 +47,7 @@ $navItems = [
             <?php endforeach; ?>
         </nav>
         <div class="admin-sidebar-footer">
-            <a href="/" target="_blank" class="btn btn-outline btn-sm btn-block">Xem trang cưới</a>
+            <a href="/" target="_blank" class="btn btn-outline btn-sm btn-block">Mở trang sửa trực tiếp</a>
             <a href="/trinh-chieu" target="_blank" class="btn btn-outline btn-sm btn-block">Mở màn trình chiếu</a>
             <form method="post" action="/admin/logout">
                 <?= $csrf() ?>

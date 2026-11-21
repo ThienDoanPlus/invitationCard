@@ -1,33 +1,46 @@
 <?php
 /** @var array<int, array<string, mixed>> $wishes */
 /** @var array<int, array<string, mixed>> $pendingPhotos */
+/** @var array<int, array<string, mixed>> $guestPhotos */
 /** @var callable $e */
 /** @var callable $csrf */
 
 use InvitationCard\Services\ImageService;
+$guestPhotosList = $guestPhotos ?? [];
 ?>
 
 <section class="panel">
     <div class="panel-head">
-        <h2>Ảnh khách mời chờ duyệt (<?= count($pendingPhotos) ?>)</h2>
+        <h2>Ảnh kỷ niệm khách mời tải lên (<?= count($guestPhotosList) ?>)</h2>
     </div>
-    <?php if ($pendingPhotos !== []): ?>
+    <?php if ($guestPhotosList !== []): ?>
         <div class="admin-photo-grid">
-            <?php foreach ($pendingPhotos as $p): ?>
+            <?php foreach ($guestPhotosList as $gp): ?>
                 <figure class="admin-photo-card">
-                    <img src="<?= $e(ImageService::url((string) $p['file_key'], 't', (string) $p['ext'])) ?>" alt="Ảnh chờ duyệt">
+                    <img src="<?= $e(ImageService::url((string) $gp['file_key'], 't', (string) $gp['ext'], 'guest_photos')) ?>" alt="Ảnh khách mời">
                     <figcaption>
                         <div>
-                            <strong><?= $e($p['guest_name'] ?: 'Khách mời') ?></strong>
-                            <div class="muted"><?= $e($p['caption']) ?></div>
+                            <strong><?= $e($gp['guest_name'] ?: 'Khách mời') ?></strong>
+                            <div class="muted">
+                                <?= $gp['status'] === 'approved' ? 'Đang hiển thị' : ($gp['status'] === 'pending' ? 'Chờ duyệt' : 'Đã ẩn') ?>
+                                <?= !empty($gp['caption']) ? ' - ' . $e($gp['caption']) : '' ?>
+                            </div>
                         </div>
                         <div class="row-actions">
-                            <form method="post" action="/admin/moderation/photos/<?= (int) $p['id'] ?>/status">
-                                <?= $csrf() ?>
-                                <input type="hidden" name="status" value="approved">
-                                <button type="submit" class="btn btn-primary btn-xs">Duyệt</button>
-                            </form>
-                            <form method="post" action="/admin/moderation/photos/<?= (int) $p['id'] ?>/status">
+                            <?php if ($gp['status'] !== 'approved'): ?>
+                                <form method="post" action="/admin/moderation/guest-photos/<?= (int) $gp['id'] ?>/status">
+                                    <?= $csrf() ?>
+                                    <input type="hidden" name="status" value="approved">
+                                    <button type="submit" class="btn btn-primary btn-xs">Duyệt</button>
+                                </form>
+                            <?php else: ?>
+                                <form method="post" action="/admin/moderation/guest-photos/<?= (int) $gp['id'] ?>/status">
+                                    <?= $csrf() ?>
+                                    <input type="hidden" name="status" value="rejected">
+                                    <button type="submit" class="btn btn-outline btn-xs">Ẩn</button>
+                                </form>
+                            <?php endif; ?>
+                            <form method="post" action="/admin/moderation/guest-photos/<?= (int) $gp['id'] ?>/status">
                                 <?= $csrf() ?>
                                 <input type="hidden" name="status" value="delete">
                                 <button type="submit" class="btn btn-danger btn-xs">Xóa</button>
@@ -38,9 +51,42 @@ use InvitationCard\Services\ImageService;
             <?php endforeach; ?>
         </div>
     <?php else: ?>
-        <p class="muted">Hiện không có ảnh nào đang chờ duyệt.</p>
+        <p class="muted">Chưa có ảnh kỷ niệm nào do khách mời tải lên.</p>
     <?php endif; ?>
 </section>
+
+<?php if ($pendingPhotos !== []): ?>
+<section class="panel">
+    <div class="panel-head">
+        <h2>Ảnh album chờ duyệt (<?= count($pendingPhotos) ?>)</h2>
+    </div>
+    <div class="admin-photo-grid">
+        <?php foreach ($pendingPhotos as $p): ?>
+            <figure class="admin-photo-card">
+                <img src="<?= $e(ImageService::url((string) $p['file_key'], 't', (string) $p['ext'])) ?>" alt="Ảnh chờ duyệt">
+                <figcaption>
+                    <div>
+                        <strong><?= $e($p['guest_name'] ?: 'Khách mời') ?></strong>
+                        <div class="muted"><?= $e($p['caption']) ?></div>
+                    </div>
+                    <div class="row-actions">
+                        <form method="post" action="/admin/moderation/photos/<?= (int) $p['id'] ?>/status">
+                            <?= $csrf() ?>
+                            <input type="hidden" name="status" value="approved">
+                            <button type="submit" class="btn btn-primary btn-xs">Duyệt</button>
+                        </form>
+                        <form method="post" action="/admin/moderation/photos/<?= (int) $p['id'] ?>/status">
+                            <?= $csrf() ?>
+                            <input type="hidden" name="status" value="delete">
+                            <button type="submit" class="btn btn-danger btn-xs">Xóa</button>
+                        </form>
+                    </div>
+                </figcaption>
+            </figure>
+        <?php endforeach; ?>
+    </div>
+</section>
+<?php endif; ?>
 
 <section class="panel">
     <div class="panel-head">

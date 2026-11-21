@@ -6,18 +6,21 @@ namespace InvitationCard\Controllers;
 
 use InvitationCard\Core\Controller;
 use InvitationCard\Core\Response;
-use InvitationCard\Models\AlbumModel;
+use InvitationCard\Models\GuestPhotoModel;
 use InvitationCard\Models\InviteModel;
-use InvitationCard\Models\PhotoModel;
 use InvitationCard\Models\WishModel;
 use InvitationCard\Services\ImageService;
 use InvitationCard\Services\RateLimiter;
+use InvitationCard\Services\SanitizerService;
 
 /**
- * Xử lý các tương tác công khai của khách mời: xác nhận tham dự, gửi lời chúc và tải ảnh kỷ niệm.
+ * Xử lý tương tác công khai của khách mời: RSVP, sổ lời chúc và tải tối đa 5 ảnh/lần vào GuestPhoto.
  */
 final class GuestController extends Controller
 {
+    private const MAX_BATCH_FILES = 5;
+    private const GUEST_MAX_MB = 10;
+
     public function rsvp(): void
     {
         $this->requireCsrf();
@@ -36,7 +39,7 @@ final class GuestController extends Controller
         }
 
         $inviteId = (int) $this->request->input('invite_id', '0');
-        $name = $this->request->input('name');
+        $name = SanitizerService::cleanText($this->request->rawInput('name'), 80);
         $status = $this->request->input('status');
         if (!in_array($status, ['yes', 'no'], true)) {
             $this->fail('Vui lòng chọn trạng thái tham dự.', 422);
@@ -48,25 +51,25 @@ final class GuestController extends Controller
             $this->fail('Vui lòng nhập họ tên của bạn.', 422);
         }
 
+        $cleanMessage = SanitizerService::cleanText($this->request->rawInput('message'), 400);
         $savedId = $inviteModel->recordRsvp([
             'invite_id' => $existing ? (int) $existing['id'] : 0,
             'name' => $existing ? (string) $existing['name'] : $name,
-            'phone' => $this->request->input('phone'),
+            'phone' => SanitizerService::cleanText($this->request->rawInput('phone'), 24),
             'side' => $this->request->input('side', 'groom'),
             'status' => $status,
             'guests' => (int) $this->request->input('guests', '1'),
             'event_choice' => $this->request->input('event_choice', 'both'),
             'dietary' => $this->request->input('dietary', 'normal'),
-            'dietary_note' => $this->request->input('dietary_note'),
-            'message' => $this->request->input('message'),
+            'dietary_note' => SanitizerService::cleanText($this->request->rawInput('dietary_note'), 160),
+            'message' => $cleanMessage,
         ]);
 
-        $message = $this->request->input('message');
-        if ($message !== '' && $this->settings->get('wishes_enabled', '1') === '1') {
+        if ($cleanMessage !== '' && $this->settings->get('wishes_enabled', '1') === '1') {
             $wishModel = new WishModel($this->app->db());
             $wishStatus = $this->settings->get('wishes_approval', '0') === '1' ? 'pending' : 'approved';
             $senderName = $existing ? trim((string) $existing['salutation'] . ' ' . (string) $existing['name']) : $name;
-            $wishModel->create($senderName, 'Khách mời RSVP', $message, $wishStatus, $ip, $savedId);
+            $wishModel->create($senderName, 'Khách mời RSVP', $cleanMessage, $wishStatus, $ip, $savedId);
         }
 
         $limiter->hit('rsvp', $ip);
@@ -93,9 +96,9 @@ final class GuestController extends Controller
             $this->fail('Bạn đã gửi quá nhiều lời chúc trong thời gian ngắn. Vui lòng thử lại sau.', 429);
         }
 
-        $name = $this->request->input('name');
-        $relation = $this->request->input('relation');
-        $message = $this->request->input('message');
+        $name = SanitizerService::cleanText($this->request->rawInput('name'), 80);
+        $relation = SanitizerService::cleanText($this->request->rawInput('relation'), 60);
+        $message = SanitizerService::cleanText($this->request->rawInput('message'), 600);
         if ($name === '' || $message === '') {
             $this->fail('Vui lòng nhập tên và nội dung lời chúc.', 422);
         }
@@ -137,15 +140,12 @@ final class GuestController extends Controller
     public function uploadPage(): void
     {
         $enabled = $this->settings->get('guest_upload_enabled', '1') === '1';
-        $albumModel = new AlbumModel($this->app->db());
-        $album = $albumModel->guestUploadAlbum();
-        $photoModel = new PhotoModel($this->app->db());
+        $guestPhotoModel = new GuestPhotoModel($this->app->db());
 
         $this->view('public/upload', [
             'title' => 'Gửi ảnh kỷ niệm ngày cưới',
-            'enabled' => $enabled && $album !== null,
-            'album' => $album,
-            'recentPhotos' => $album ? array_slice($photoModel->byAlbum((int) $album['id'], true), 0, 12) : [],
+            'enabled' => $enabled,
+            'recentPhotos' => $guestPhotoModel->approved(24),
             'theme' => $this->settings->get('theme', 'hoang-kim'),
         ], 'public');
     }
@@ -160,54 +160,72 @@ final class GuestController extends Controller
         $limiter = new RateLimiter($this->app->db());
         $ip = $this->request->ip();
         if (!$limiter->allowed('guest_upload', $ip)) {
-            $this->fail('Bạn đã tải quá số lượng ảnh cho phép trong một giờ.', 429);
+            $this->fail('Bạn đã gửi vượt quá 20 ảnh trong 10 phút. Vui lòng thử lại sau.', 429);
         }
 
-        $albumModel = new AlbumModel($this->app->db());
-        $album = $albumModel->guestUploadAlbum();
-        if ($album === null) {
-            $this->fail('Chưa có album tiếp nhận ảnh từ khách mời.', 404);
+        $files = $this->request->file('photos') ?? $this->request->file('photo');
+        if ($files === null || !isset($files['tmp_name'])) {
+            $this->fail('Vui lòng chọn từ 1 đến 5 tệp hình ảnh hợp lệ.', 400);
         }
 
-        $file = $this->request->file('photo');
-        if ($file === null || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-            $this->fail('Vui lòng chọn một tệp hình ảnh hợp lệ.', 422);
+        $tmpList = is_array($files['tmp_name']) ? $files['tmp_name'] : [$files['tmp_name']];
+        $nameList = is_array($files['name']) ? $files['name'] : [$files['name']];
+        $errList = is_array($files['error']) ? $files['error'] : [$files['error']];
+
+        if (count($tmpList) > self::MAX_BATCH_FILES) {
+            $this->fail('Mỗi lần chỉ được tải tối đa ' . self::MAX_BATCH_FILES . ' ảnh.', 400);
         }
 
-        $maxMb = (int) $this->app->config('app.upload_max_mb', 25);
-        $processed = ImageService::processUpload((string) $file['tmp_name'], $maxMb);
-        if (!$processed['ok']) {
-            $this->fail($processed['error'], 422);
-        }
-
+        $guestName = SanitizerService::cleanText($this->request->rawInput('guest_name', 'Khách mời'), 80) ?: 'Khách mời';
+        $caption = SanitizerService::cleanText($this->request->rawInput('caption'), 200);
         $needsApproval = $this->settings->get('guest_upload_approval', '0') === '1';
-        $photoModel = new PhotoModel($this->app->db());
-        $photoModel->create([
-            'album_id' => (int) $album['id'],
-            'file_key' => $processed['file_key'],
-            'ext' => $processed['ext'],
-            'orig_name' => (string) ($file['name'] ?? ''),
-            'width' => $processed['width'],
-            'height' => $processed['height'],
-            'size_bytes' => $processed['size_bytes'],
-            'caption' => $this->request->input('caption'),
-            'status' => $needsApproval ? 'pending' : 'approved',
-            'source' => 'guest',
-            'guest_name' => $this->request->input('guest_name', 'Khách mời'),
-            'uploader_ip' => $ip,
-        ]);
 
-        $limiter->hit('guest_upload', $ip);
+        $guestPhotoModel = new GuestPhotoModel($this->app->db());
+        $uploaded = [];
+        $lastError = 'Tệp tải lên không phải hình ảnh hợp lệ.';
+        $lastCode = 400;
+
+        foreach ($tmpList as $idx => $tmpPath) {
+            if (!$limiter->allowed('guest_upload', $ip)) {
+                $lastError = 'Đã đạt giới hạn 20 ảnh mỗi 10 phút.';
+                $lastCode = 429;
+                break;
+            }
+            if (($errList[$idx] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                continue;
+            }
+            $processed = ImageService::processUpload((string) $tmpPath, self::GUEST_MAX_MB, 'guest_photos', true);
+            if (!$processed['ok']) {
+                $lastError = $processed['error'];
+                $lastCode = $processed['code'];
+                continue;
+            }
+            $guestPhotoModel->create([
+                'file_key' => $processed['file_key'],
+                'ext' => $processed['ext'],
+                'orig_name' => SanitizerService::cleanText((string) ($nameList[$idx] ?? ''), 140),
+                'width' => $processed['width'],
+                'height' => $processed['height'],
+                'size_bytes' => $processed['size_bytes'],
+                'guest_name' => $guestName,
+                'caption' => $caption,
+                'status' => $needsApproval ? 'pending' : 'approved',
+                'uploader_ip' => $ip,
+            ]);
+            $limiter->hit('guest_upload', $ip);
+            $uploaded[] = ImageService::url($processed['file_key'], 't', $processed['ext'], 'guest_photos');
+        }
+
+        if ($uploaded === []) {
+            $this->fail($lastError, $lastCode);
+        }
+
         $msg = $needsApproval
-            ? 'Ảnh đã được gửi thành công và đang chờ duyệt hiển thị.'
-            : 'Cảm ơn bạn đã chia sẻ khoảnh khắc đẹp cùng gia đình.';
+            ? 'Đã gửi ' . count($uploaded) . ' ảnh và đang chờ gia chủ duyệt hiển thị.'
+            : 'Cảm ơn bạn đã chia sẻ ' . count($uploaded) . ' khoảnh khắc đẹp cùng gia đình.';
 
         if ($this->request->isAjax()) {
-            Response::json([
-                'ok' => true,
-                'message' => $msg,
-                'thumb_url' => ImageService::url($processed['file_key'], 't', $processed['ext']),
-            ]);
+            Response::json(['ok' => true, 'message' => $msg, 'thumbs' => $uploaded]);
         }
 
         $this->app->session()->flash('success', $msg);
@@ -229,6 +247,6 @@ final class GuestController extends Controller
             Response::json(['ok' => false, 'error' => $error], $status);
         }
         $this->app->session()->flash('error', $error);
-        Response::redirect('/');
+        Response::redirect($this->request->path());
     }
 }

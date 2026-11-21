@@ -61,8 +61,15 @@
         <label class="field">
             <span>Ngôn ngữ mặc định</span>
             <select name="default_lang">
-                <option value="vi" <?= ($settings['default_lang'] ?? 'vi') === 'vi' ? 'selected' : '' ?>>Tiếng Việt</option>
-                <option value="en" <?= ($settings['default_lang'] ?? 'vi') === 'en' ? 'selected' : '' ?>>English</option>
+                <?php
+                $langs = $supportedLangs ?? [
+                    'vi' => 'Tiếng Việt', 'en' => 'English', 'zh' => '中文',
+                    'th' => 'ไทย', 'lo' => 'ລາວ', 'fr' => 'Français',
+                ];
+                foreach ($langs as $lCode => $lName):
+                ?>
+                    <option value="<?= $e($lCode) ?>" <?= ($settings['default_lang'] ?? 'vi') === $lCode ? 'selected' : '' ?>><?= $e($lName) ?></option>
+                <?php endforeach; ?>
             </select>
         </label>
     </div>

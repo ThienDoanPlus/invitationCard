@@ -7,7 +7,7 @@ namespace InvitationCard\Services;
 use InvitationCard\Core\App;
 
 /**
- * Xử lý hình ảnh tải lên an toàn: kiểm tra MIME, chống decompression bomb, xoay EXIF và sinh ảnh thu nhỏ.
+ * Xử lý hình ảnh tải lên an toàn: kiểm tra Magic Bytes, MIME, chống decompression bomb, loại bỏ EXIF và nén tối ưu.
  */
 final class ImageService
 {
@@ -20,53 +20,96 @@ final class ImageService
 
     private const MAX_PIXELS = 48_000_000;
     private const THUMB_PX = 640;
-    private const MEDIUM_PX = 1600;
+    private const MEDIUM_PX = 1920;
 
     /**
-     * @return array{ok: true, file_key: string, ext: string, width: int, height: int, size_bytes: int}|array{ok: false, error: string}
+     * Kiểm tra chữ ký byte đầu tệp (Magic Bytes) chống giả mạo đuôi .php/.exe thành .jpg (BR-05.1).
      */
-    public static function processUpload(string $tmpPath, int $maxMb = 25): array
+    public static function detectMagicMime(string $path): ?string
+    {
+        $fh = @fopen($path, 'rb');
+        if ($fh === false) {
+            return null;
+        }
+        $head = (string) fread($fh, 16);
+        fclose($fh);
+
+        if (strlen($head) < 4) {
+            return null;
+        }
+
+        if (str_starts_with($head, "\xFF\xD8\xFF")) {
+            return 'image/jpeg';
+        }
+        if (str_starts_with($head, "\x89PNG\r\n\x1A\n")) {
+            return 'image/png';
+        }
+        if (str_starts_with($head, 'GIF87a') || str_starts_with($head, 'GIF89a')) {
+            return 'image/gif';
+        }
+        if (str_starts_with($head, 'RIFF') && substr($head, 8, 4) === 'WEBP') {
+            return 'image/webp';
+        }
+        if (substr($head, 4, 4) === 'ftyp' && preg_match('/^(heic|heix|mif1|msf1)/', substr($head, 8, 4)) === 1) {
+            return 'image/heic';
+        }
+
+        return null;
+    }
+
+    /**
+     * @return array{ok: true, file_key: string, ext: string, width: int, height: int, size_bytes: int}|array{ok: false, error: string, code: int}
+     */
+    public static function processUpload(string $tmpPath, int $maxMb = 10, string $bucket = 'photos', bool $stripExifOriginal = false): array
     {
         if (!is_file($tmpPath) || filesize($tmpPath) === 0) {
-            return ['ok' => false, 'error' => 'Tệp hình ảnh rỗng hoặc không đọc được.'];
+            return ['ok' => false, 'error' => 'Tệp hình ảnh rỗng hoặc không đọc được.', 'code' => 400];
         }
 
         $sizeBytes = (int) filesize($tmpPath);
         if ($sizeBytes > $maxMb * 1024 * 1024) {
-            return ['ok' => false, 'error' => 'Kích thước ảnh vượt quá giới hạn ' . $maxMb . ' MB.'];
+            return ['ok' => false, 'error' => 'Kích thước ảnh vượt quá giới hạn ' . $maxMb . ' MB.', 'code' => 413];
+        }
+
+        $magicMime = self::detectMagicMime($tmpPath);
+        if ($magicMime === 'image/heic') {
+            return [
+                'ok' => false,
+                'error' => 'Ảnh định dạng HEIC từ iPhone chưa được GD hỗ trợ trực tiếp. Vui lòng chọn ảnh JPEG/PNG hoặc bật định dạng Tương thích nhất trên iPhone.',
+                'code' => 400,
+            ];
+        }
+        if ($magicMime === null || !isset(self::ALLOWED_MIME[$magicMime])) {
+            return ['ok' => false, 'error' => 'Tệp không có chữ ký hình ảnh hợp lệ (từ chối tệp giả mạo định dạng).', 'code' => 400];
         }
 
         $info = @getimagesize($tmpPath);
-        if (!is_array($info) || empty($info['mime'])) {
-            return ['ok' => false, 'error' => 'Tệp không phải hình ảnh hợp lệ (chỉ hỗ trợ JPG, PNG, WEBP, GIF).'];
-        }
-
-        $mime = (string) $info['mime'];
-        if (!isset(self::ALLOWED_MIME[$mime])) {
-            return ['ok' => false, 'error' => 'Định dạng ' . $mime . ' không được hỗ trợ.'];
+        if (!is_array($info) || empty($info['mime']) || $info['mime'] !== $magicMime) {
+            return ['ok' => false, 'error' => 'Nội dung tệp không phải hình ảnh hợp lệ (chỉ hỗ trợ JPG, PNG, WEBP, GIF).', 'code' => 400];
         }
 
         $width = (int) $info[0];
         $height = (int) $info[1];
         if ($width < 1 || $height < 1 || ((float) $width * (float) $height) > self::MAX_PIXELS) {
-            return ['ok' => false, 'error' => 'Độ phân giải ảnh không hợp lệ hoặc vượt quá giới hạn hệ thống.'];
+            return ['ok' => false, 'error' => 'Độ phân giải ảnh không hợp lệ hoặc vượt quá giới hạn hệ thống.', 'code' => 400];
         }
 
+        $safeBucket = $bucket === 'guest_photos' ? 'guest_photos' : 'photos';
         $fileKey = bin2hex(random_bytes(16));
         $subDir = substr($fileKey, 0, 2);
-        $destDir = App::get()->basePath('storage/uploads/photos/' . $subDir);
+        $destDir = App::get()->basePath('storage/uploads/' . $safeBucket . '/' . $subDir);
         if (!is_dir($destDir) && !mkdir($destDir, 0755, true)) {
-            return ['ok' => false, 'error' => 'Không thể khởi tạo thư mục lưu trữ ảnh.'];
+            return ['ok' => false, 'error' => 'Không thể khởi tạo thư mục lưu trữ ảnh.', 'code' => 500];
         }
 
-        $ext = self::ALLOWED_MIME[$mime];
+        $ext = self::ALLOWED_MIME[$magicMime];
         $origPath = $destDir . '/' . $fileKey . '_o.' . $ext;
         $medPath = $destDir . '/' . $fileKey . '_m.jpg';
         $thumbPath = $destDir . '/' . $fileKey . '_t.jpg';
 
         if (!function_exists('imagecreatetruecolor')) {
             if (!copy($tmpPath, $origPath)) {
-                return ['ok' => false, 'error' => 'Không thể lưu tệp ảnh.'];
+                return ['ok' => false, 'error' => 'Không thể lưu tệp ảnh.', 'code' => 500];
             }
             copy($origPath, $medPath);
             copy($origPath, $thumbPath);
@@ -81,18 +124,22 @@ final class ImageService
             ];
         }
 
-        $img = self::loadGd($tmpPath, $mime);
+        $img = self::loadGd($tmpPath, $magicMime);
         if ($img === null) {
-            return ['ok' => false, 'error' => 'Không thể đọc dữ liệu ảnh, vui lòng chọn tệp khác.'];
+            return ['ok' => false, 'error' => 'Không thể giải mã dữ liệu ảnh, vui lòng chọn tệp khác.', 'code' => 400];
         }
 
-        $img = self::fixOrientation($img, $tmpPath, $mime);
+        $img = self::fixOrientation($img, $tmpPath, $magicMime);
         $finalW = imagesx($img);
         $finalH = imagesy($img);
 
-        if (!copy($tmpPath, $origPath)) {
+        if ($stripExifOriginal) {
+            $ext = 'jpg';
+            $origPath = $destDir . '/' . $fileKey . '_o.jpg';
+            self::saveResized($img, $origPath, self::MEDIUM_PX, 90);
+        } elseif (!copy($tmpPath, $origPath)) {
             imagedestroy($img);
-            return ['ok' => false, 'error' => 'Không thể lưu bản ảnh gốc.'];
+            return ['ok' => false, 'error' => 'Không thể lưu bản ảnh gốc.', 'code' => 500];
         }
 
         self::saveResized($img, $medPath, self::MEDIUM_PX, 86);
@@ -105,14 +152,15 @@ final class ImageService
             'ext' => $ext,
             'width' => $finalW,
             'height' => $finalH,
-            'size_bytes' => (int) filesize($origPath),
+            'size_bytes' => (int) @filesize($origPath),
         ];
     }
 
-    public static function removePhoto(string $fileKey, string $ext): void
+    public static function removePhoto(string $fileKey, string $ext, string $bucket = 'photos'): void
     {
+        $safeBucket = $bucket === 'guest_photos' ? 'guest_photos' : 'photos';
         $subDir = substr($fileKey, 0, 2);
-        $dir = App::get()->basePath('storage/uploads/photos/' . $subDir);
+        $dir = App::get()->basePath('storage/uploads/' . $safeBucket . '/' . $subDir);
         foreach ([$fileKey . '_o.' . $ext, $fileKey . '_m.jpg', $fileKey . '_t.jpg'] as $name) {
             $path = $dir . '/' . $name;
             if (is_file($path)) {
@@ -121,12 +169,13 @@ final class ImageService
         }
     }
 
-    public static function url(string $fileKey, string $size = 'm', string $ext = 'jpg'): string
+    public static function url(string $fileKey, string $size = 'm', string $ext = 'jpg', string $bucket = 'photos'): string
     {
+        $safeBucket = $bucket === 'guest_photos' ? 'guest_photos' : 'photos';
         $sub = substr($fileKey, 0, 2);
         $suffix = $size === 'o' ? '_o.' . $ext : '_' . $size . '.jpg';
 
-        return '/media/photos/' . $sub . '/' . $fileKey . $suffix;
+        return '/media/' . $safeBucket . '/' . $sub . '/' . $fileKey . $suffix;
     }
 
     private static function loadGd(string $path, string $mime): ?\GdImage

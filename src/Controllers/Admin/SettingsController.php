@@ -7,6 +7,9 @@ namespace InvitationCard\Controllers\Admin;
 use InvitationCard\Core\Controller;
 use InvitationCard\Core\Response;
 use InvitationCard\Models\UserModel;
+use InvitationCard\Services\Localization;
+use InvitationCard\Services\SanitizerService;
+use InvitationCard\Services\SiteConfigService;
 
 /**
  * Cài đặt thông tin lễ cưới, tài khoản VietQR, nhạc nền, bảo mật mật khẩu và sao lưu dữ liệu.
@@ -16,6 +19,8 @@ final class SettingsController extends Controller
     public function index(): void
     {
         $this->requireAdmin();
+        $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
+        $draft = $siteConfig->draft();
 
         $this->view('admin/settings', [
             'title' => 'Cài đặt hệ thống',
@@ -23,8 +28,9 @@ final class SettingsController extends Controller
             'themes' => $this->app->config('themes', []),
             'cardStyles' => $this->app->config('card_styles', []),
             'banks' => $this->app->config('banks', []),
-            'events' => $this->settings->events(),
-            'stories' => $this->settings->stories(),
+            'events' => (array) ($draft['events'] ?? []),
+            'stories' => (array) ($draft['stories'] ?? []),
+            'supportedLangs' => Localization::SUPPORTED,
         ], 'admin');
     }
 
@@ -36,23 +42,31 @@ final class SettingsController extends Controller
         $banks = $this->app->config('banks', []);
         $groomBin = $this->request->input('gift_groom_bank_bin');
         $brideBin = $this->request->input('gift_bride_bank_bin');
+        $defaultLang = $this->request->input('default_lang', 'vi');
+        if (!isset(Localization::SUPPORTED[$defaultLang])) {
+            $defaultLang = 'vi';
+        }
+
+        $groomName = SanitizerService::cleanText($this->request->rawInput('groom_name', 'Nguyễn Thiện Đoan'), 80) ?: 'Nguyễn Thiện Đoan';
+        $brideName = SanitizerService::cleanText($this->request->rawInput('bride_name', 'Nguyễn Thị Tuyết Anh'), 80) ?: 'Nguyễn Thị Tuyết Anh';
+        $isPublished = $this->request->input('is_published') === '1' ? '1' : '0';
 
         $pairs = [
-            'groom_name' => mb_substr($this->request->input('groom_name', 'Nguyễn Thiện Đoan'), 0, 80),
-            'bride_name' => mb_substr($this->request->input('bride_name', 'Nguyễn Thị Tuyết Anh'), 0, 80),
-            'groom_parents' => mb_substr($this->request->input('groom_parents'), 0, 140),
-            'bride_parents' => mb_substr($this->request->input('bride_parents'), 0, 140),
-            'groom_bio' => mb_substr($this->request->input('groom_bio'), 0, 300),
-            'bride_bio' => mb_substr($this->request->input('bride_bio'), 0, 300),
-            'wedding_date' => $this->request->input('wedding_date'),
-            'wedding_time' => $this->request->input('wedding_time'),
-            'hero_subtitle' => mb_substr($this->request->input('hero_subtitle'), 0, 240),
-            'opening_quote' => mb_substr($this->request->input('opening_quote'), 0, 300),
-            'closing_note' => mb_substr($this->request->input('closing_note'), 0, 300),
+            'groom_name' => $groomName,
+            'bride_name' => $brideName,
+            'groom_parents' => SanitizerService::cleanText($this->request->rawInput('groom_parents'), 140),
+            'bride_parents' => SanitizerService::cleanText($this->request->rawInput('bride_parents'), 140),
+            'groom_bio' => SanitizerService::cleanText($this->request->rawInput('groom_bio'), 300),
+            'bride_bio' => SanitizerService::cleanText($this->request->rawInput('bride_bio'), 300),
+            'wedding_date' => SanitizerService::cleanText($this->request->rawInput('wedding_date'), 20),
+            'wedding_time' => SanitizerService::cleanText($this->request->rawInput('wedding_time'), 10),
+            'hero_subtitle' => SanitizerService::cleanText($this->request->rawInput('hero_subtitle'), 240),
+            'opening_quote' => SanitizerService::cleanText($this->request->rawInput('opening_quote'), 300),
+            'closing_note' => SanitizerService::cleanText($this->request->rawInput('closing_note'), 300),
             'theme' => $this->request->input('theme', 'hoang-kim'),
             'card_style' => $this->request->input('card_style', 'wax-seal'),
-            'default_lang' => in_array($this->request->input('default_lang', 'vi'), ['vi', 'en'], true) ? $this->request->input('default_lang', 'vi') : 'vi',
-            'is_published' => $this->request->input('is_published') === '1' ? '1' : '0',
+            'default_lang' => $defaultLang,
+            'is_published' => $isPublished,
             'invite_card_enabled' => $this->request->input('invite_card_enabled') === '1' ? '1' : '0',
             'rsvp_enabled' => $this->request->input('rsvp_enabled') === '1' ? '1' : '0',
             'wishes_enabled' => $this->request->input('wishes_enabled') === '1' ? '1' : '0',
@@ -62,18 +76,18 @@ final class SettingsController extends Controller
             'album_download_enabled' => $this->request->input('album_download_enabled') === '1' ? '1' : '0',
             'slideshow_enabled' => $this->request->input('slideshow_enabled') === '1' ? '1' : '0',
             'gift_enabled' => $this->request->input('gift_enabled') === '1' ? '1' : '0',
-            'gift_title' => mb_substr($this->request->input('gift_title', 'Hộp Mừng Cưới'), 0, 80),
-            'gift_note' => mb_substr($this->request->input('gift_note'), 0, 400),
+            'gift_title' => SanitizerService::cleanText($this->request->rawInput('gift_title', 'Hộp Mừng Cưới'), 80),
+            'gift_note' => SanitizerService::cleanText($this->request->rawInput('gift_note'), 400),
             'gift_groom_bank_bin' => isset($banks[$groomBin]) ? $groomBin : '',
             'gift_groom_bank_name' => (string) ($banks[$groomBin] ?? ''),
             'gift_groom_account' => preg_replace('/[^0-9A-Za-z]/', '', $this->request->input('gift_groom_account')) ?? '',
-            'gift_groom_holder' => strtoupper(mb_substr($this->request->input('gift_groom_holder'), 0, 80)),
-            'gift_groom_branch' => mb_substr($this->request->input('gift_groom_branch'), 0, 80),
+            'gift_groom_holder' => strtoupper(SanitizerService::cleanText($this->request->rawInput('gift_groom_holder'), 80)),
+            'gift_groom_branch' => SanitizerService::cleanText($this->request->rawInput('gift_groom_branch'), 80),
             'gift_bride_bank_bin' => isset($banks[$brideBin]) ? $brideBin : '',
             'gift_bride_bank_name' => (string) ($banks[$brideBin] ?? ''),
             'gift_bride_account' => preg_replace('/[^0-9A-Za-z]/', '', $this->request->input('gift_bride_account')) ?? '',
-            'gift_bride_holder' => strtoupper(mb_substr($this->request->input('gift_bride_holder'), 0, 80)),
-            'gift_bride_branch' => mb_substr($this->request->input('gift_bride_branch'), 0, 80),
+            'gift_bride_holder' => strtoupper(SanitizerService::cleanText($this->request->rawInput('gift_bride_holder'), 80)),
+            'gift_bride_branch' => SanitizerService::cleanText($this->request->rawInput('gift_bride_branch'), 80),
         ];
 
         $sitePassMode = $this->request->input('site_password_mode', 'keep');
@@ -87,6 +101,20 @@ final class SettingsController extends Controller
         }
 
         $this->settings->setMany($pairs);
+
+        $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
+        $draft = $siteConfig->draft();
+        foreach (['groom_name', 'bride_name', 'groom_parents', 'bride_parents', 'groom_bio', 'bride_bio', 'wedding_date', 'wedding_time', 'hero_subtitle', 'opening_quote', 'closing_note', 'theme', 'card_style', 'gift_title', 'gift_note'] as $syncKey) {
+            $draft[$syncKey] = $pairs[$syncKey];
+        }
+        $draft['blocks']['rsvp_wishes'] = $pairs['rsvp_enabled'] === '1' || $pairs['wishes_enabled'] === '1';
+        $draft['blocks']['guest_photos'] = $pairs['guest_upload_enabled'] === '1';
+        $draft['blocks']['gift'] = $pairs['gift_enabled'] === '1';
+        $siteConfig->saveDraft($draft);
+        if ($isPublished === '1') {
+            $siteConfig->publish();
+        }
+
         $this->app->session()->flash('success', 'Đã lưu toàn bộ cài đặt trang cưới.');
         Response::redirect('/admin/settings');
     }
@@ -138,10 +166,11 @@ final class SettingsController extends Controller
             @unlink($dir . '/' . basename($old));
         }
 
-        $title = $this->request->input('music_title') ?: pathinfo((string) $file['name'], PATHINFO_FILENAME);
+        $title = SanitizerService::cleanText($this->request->rawInput('music_title'), 80)
+            ?: SanitizerService::cleanText(pathinfo((string) $file['name'], PATHINFO_FILENAME), 80);
         $this->settings->setMany([
             'music_file' => $fileName,
-            'music_title' => mb_substr($title, 0, 80),
+            'music_title' => $title,
         ]);
 
         $this->app->session()->flash('success', 'Đã tải lên và kích hoạt nhạc nền mới.');

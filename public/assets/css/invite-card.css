@@ -1,4 +1,4 @@
-/* 4 phong cách thiệp mời mở đầu tương tác */
+/* 20 phong cách thiệp mời mở đầu tương tác (FR-03) với tùy biến màu chữ và cỡ chữ */
 .invite-overlay {
     position: fixed;
     inset: 0;
@@ -24,10 +24,11 @@
 .invite-envelope {
     position: relative;
     background: var(--surface);
+    color: var(--card-text-color, var(--text));
     border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
     border-radius: var(--radius-lg);
     padding: 44px 30px 36px;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.16);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18);
     overflow: hidden;
     transition: transform 0.65s ease;
 }
@@ -42,7 +43,7 @@
     left: 0;
     right: 0;
     height: 70px;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, var(--surface-soft)), transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 18%, var(--surface-soft)), transparent);
     border-bottom: 1px solid var(--border);
     transform-origin: top center;
     transition: transform 0.6s ease;
@@ -57,11 +58,14 @@
     display: none;
 }
 
-/* Phong cách 2: Thiệp gập cánh cửa */
-.style-gatefold .env-flap-top {
-    display: none;
+.sheet-ornament {
+    display: block;
+    margin: 0 auto 10px;
+    color: var(--accent);
 }
 
+/* 2. Thiệp gập cánh cửa */
+.style-gatefold .env-flap-top { display: none; }
 .style-gatefold .env-door-left,
 .style-gatefold .env-door-right {
     display: block;
@@ -69,39 +73,151 @@
     top: 0;
     bottom: 0;
     width: 14%;
-    background: color-mix(in srgb, var(--accent) 10%, var(--surface-soft));
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface-soft));
     transition: transform 0.65s ease;
 }
+.style-gatefold .env-door-left { left: 0; border-right: 1px solid var(--border); }
+.style-gatefold .env-door-right { right: 0; border-left: 1px solid var(--border); }
+.style-gatefold.is-opening .env-door-left { transform: translateX(-100%); }
+.style-gatefold.is-opening .env-door-right { transform: translateX(100%); }
 
-.style-gatefold .env-door-left {
-    left: 0;
-    border-right: 1px solid var(--border);
-}
-
-.style-gatefold .env-door-right {
-    right: 0;
-    border-left: 1px solid var(--border);
-}
-
-.style-gatefold.is-opening .env-door-left {
-    transform: translateX(-100%);
-}
-
-.style-gatefold.is-opening .env-door-right {
-    transform: translateX(100%);
-}
-
-/* Phong cách 3: Cuộn thư truyền thống */
+/* 3. Cuộn thư truyền thống */
 .style-royal-scroll .invite-envelope {
     border-radius: 6px;
     border-top: 10px solid var(--accent);
     border-bottom: 10px solid var(--accent);
 }
 
-/* Phong cách 4: Tối giản hiện đại */
+/* 4. Tối giản hiện đại */
 .style-minimal-frame .env-flap-top,
-.style-minimal-frame .wax-seal-btn {
-    display: none;
+.style-minimal-frame .wax-seal-btn { display: none; }
+
+/* 5. Phong bao đỏ Song Hỷ */
+.style-red-envelope .invite-envelope {
+    background: linear-gradient(180deg, #981b1b, #7a1212);
+    color: #fff6e5;
+    border: 2px solid #d9a441;
+}
+.style-red-envelope .sheet-kicker,
+.style-red-envelope .sheet-monogram,
+.style-red-envelope .sheet-couple span { color: #f3d082; }
+.style-red-envelope .sheet-date,
+.style-red-envelope .sheet-greeting,
+.style-red-envelope .sheet-body { color: #fde8c7; }
+.style-red-envelope .wax-seal-btn { background: #d9a441; color: #5b0d0d; }
+
+/* 6. Thiệp 3D nổi cổ điển */
+.style-popup-3d .invite-envelope {
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.25), inset 0 0 0 8px color-mix(in srgb, var(--accent) 16%, transparent);
+    transform: perspective(900px) rotateX(2deg);
+}
+
+/* 7. Thiệp hoa màu nước */
+.style-watercolor-floral .invite-envelope {
+    background: radial-gradient(circle at 12% 10%, rgba(235, 179, 198, 0.35), transparent 44%),
+                radial-gradient(circle at 90% 88%, rgba(169, 211, 185, 0.32), transparent 46%),
+                var(--surface);
+}
+
+/* 8. Vòm hoa thực vật */
+.style-botanical-arch .invite-envelope {
+    border-radius: 220px 220px 18px 18px;
+    padding-top: 56px;
+    border: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* 9. Ép kim vàng sang trọng */
+.style-gold-foil .invite-envelope {
+    background: linear-gradient(145deg, #fffdf7, #f5e9ce);
+    border: 2px solid #c59b43;
+    box-shadow: 0 0 0 4px #fffdf7, 0 0 0 5px #c59b43, 0 24px 60px rgba(102, 74, 20, 0.2);
+}
+
+/* 10. Hộp sơn mài lụa đỏ */
+.style-lacquer-silk .invite-envelope {
+    background: linear-gradient(160deg, #4b0d17, #2c070d);
+    color: #f8e9d2;
+    border: 2px solid #d4af37;
+}
+.style-lacquer-silk .sheet-greeting,
+.style-lacquer-silk .sheet-body,
+.style-lacquer-silk .sheet-date { color: #e8d5b7; }
+
+/* 11. Hoa sen thanh tao */
+.style-lotus-bloom .invite-envelope {
+    background: linear-gradient(180deg, #fff5f8, #fce8ef);
+    border: 1px solid #d97a9b;
+}
+
+/* 12. Đèn lồng Phố Hội */
+.style-lantern-glow .invite-envelope {
+    background: linear-gradient(180deg, #fff9ec, #f7e3bc);
+    border-top: 8px solid #b55427;
+    border-bottom: 8px solid #b55427;
+}
+
+/* 13. Gốm men lam cổ điển */
+.style-ceramic-blue .invite-envelope {
+    background: #f5f9fc;
+    border: 3px double #25528a;
+}
+
+/* 14. Bưu thiếp tem cổ điển */
+.style-vintage-stamp .invite-envelope {
+    background: #f7f0e1;
+    border: 2px dashed #9e7442;
+    border-radius: 4px;
+}
+
+/* 15. Dạ tiệc Art Deco Gatsby */
+.style-art-deco-gala .invite-envelope {
+    background: #14171f;
+    color: #f5e6c4;
+    border: 2px solid #d8b774;
+    border-radius: 2px;
+}
+.style-art-deco-gala .sheet-greeting,
+.style-art-deco-gala .sheet-body,
+.style-art-deco-gala .sheet-date { color: #d8c9a8; }
+
+/* 16. Nhung xanh đêm sao */
+.style-starlight-velvet .invite-envelope {
+    background: radial-gradient(circle at top, #1e2a4a, #0e1426);
+    color: #f4f6fb;
+    border: 1px solid #d4b97f;
+}
+.style-starlight-velvet .sheet-greeting,
+.style-starlight-velvet .sheet-body,
+.style-starlight-velvet .sheet-date { color: #c7d1e6; }
+
+/* 17. Pha lê trong suốt */
+.style-glass-frost .invite-envelope {
+    background: rgba(255, 255, 255, 0.76);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+/* 18. Giấy kraft mộc mạc */
+.style-linen-kraft .invite-envelope {
+    background: #efe6d5;
+    border: 1px solid #a88d68;
+    border-radius: 8px;
+}
+
+/* 19. Bìa tạp chí thời trang */
+.style-editorial-issue .invite-envelope {
+    border-radius: 0;
+    border: 2px solid #181818;
+    padding: 40px 26px;
+}
+.style-editorial-issue .env-flap-top,
+.style-editorial-issue .wax-seal-btn { display: none; }
+
+/* 20. Vòm cửa sổ Địa Trung Hải */
+.style-mediterranean-arch .invite-envelope {
+    border-radius: 200px 200px 12px 12px;
+    background: linear-gradient(180deg, #f3f9fd, #ffffff);
+    border: 2px solid #1f6fa8;
 }
 
 .invite-sheet {
@@ -110,11 +226,12 @@
 }
 
 .sheet-kicker {
-    margin: 0 0 12px;
+    margin: 0 0 8px;
     font-size: 0.74rem;
     letter-spacing: 0.24em;
     color: var(--accent);
     font-weight: 600;
+    text-transform: uppercase;
 }
 
 .sheet-monogram {
@@ -128,9 +245,10 @@
 
 .sheet-couple {
     margin: 0 0 6px;
-    font-family: var(--font-display);
-    font-size: clamp(1.6rem, 4.5vw, 2.2rem);
-    line-height: 1.2;
+    font-family: 'Great Vibes', 'Dancing Script', var(--font-display);
+    font-size: clamp(2rem, 6vw, 2.75rem);
+    font-weight: 400;
+    line-height: 1.25;
 }
 
 .sheet-couple span {
@@ -156,8 +274,8 @@
 .sheet-greeting {
     margin: 0 0 10px;
     font-weight: 600;
-    font-size: 1.05rem;
-    color: var(--text);
+    font-size: var(--card-font-size, 18px);
+    color: var(--card-text-color, var(--text));
 }
 
 .sheet-body {

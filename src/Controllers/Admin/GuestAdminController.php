@@ -8,6 +8,7 @@ use InvitationCard\Core\Controller;
 use InvitationCard\Core\Response;
 use InvitationCard\Models\InviteModel;
 use InvitationCard\Models\TableModel;
+use InvitationCard\Services\XlsxExporter;
 
 /**
  * Quản lý danh sách khách mời, nhập hàng loạt và xuất báo cáo CSV tương thích Excel.
@@ -57,6 +58,7 @@ final class GuestAdminController extends Controller
             'phone' => $this->request->input('phone'),
             'side' => $this->request->input('side', 'groom'),
             'guests' => (int) $this->request->input('guests', '1'),
+            'max_guests' => (int) $this->request->input('max_guests', '6'),
             'table_id' => (int) $this->request->input('table_id', '0'),
             'custom_message' => $this->request->input('custom_message'),
             'note' => $this->request->input('note'),
@@ -193,5 +195,56 @@ final class GuestAdminController extends Controller
         fclose($fp);
 
         Response::downloadContent($csv, 'danh-sach-khach-moi-' . date('Ymd') . '.csv', 'text/csv; charset=utf-8');
+    }
+
+    public function exportXlsx(): void
+    {
+        $this->requireAdmin();
+        $inviteModel = new InviteModel($this->app->db());
+        $rows = $inviteModel->listAll();
+
+        $headers = [
+            'Xưng hô', 'Họ tên', 'Số điện thoại', 'Phía gia đình', 'Trạng thái',
+            'Số người', 'Giới hạn đi cùng', 'Buổi lễ', 'Thực đơn', 'Bàn tiệc', 'Đường dẫn thiệp', 'Lời chúc / Ghi chú',
+        ];
+        $baseUrl = $this->request->baseUrl();
+        $dataRows = [];
+
+        foreach ($rows as $row) {
+            $sideText = $row['side'] === 'bride' ? 'Nhà gái' : 'Nhà trai';
+            $statusText = match ($row['status']) {
+                'yes' => 'Tham dự',
+                'no' => 'Từ chối',
+                default => 'Chưa phản hồi',
+            };
+            $dietText = match ($row['dietary']) {
+                'vegetarian' => 'Ăn chay',
+                'allergy' => 'Dị ứng: ' . (string) $row['dietary_note'],
+                default => 'Tiêu chuẩn',
+            };
+            $link = !empty($row['slug']) ? $baseUrl . '/moi/' . (string) $row['slug'] : '';
+
+            $dataRows[] = [
+                (string) $row['salutation'],
+                (string) $row['name'],
+                (string) $row['phone'],
+                $sideText,
+                $statusText,
+                (int) $row['guests'],
+                (int) $row['max_guests'],
+                (string) $row['event_choice'],
+                $dietText,
+                (string) ($row['table_name'] ?? ''),
+                $link,
+                trim((string) $row['note'] . ' ' . (string) $row['rsvp_message']),
+            ];
+        }
+
+        $xlsx = XlsxExporter::build($headers, $dataRows, 'KhachMoi');
+        Response::downloadContent(
+            $xlsx,
+            'danh-sach-khach-moi-' . date('Ymd') . '.xlsx',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        );
     }
 }

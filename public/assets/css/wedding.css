@@ -1289,3 +1289,136 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Nâng cấp SRS v1.0: đa ngôn ngữ, họa tiết SVG thực vật, zoom ảnh, khối ảnh khách mời và widget 7 bước */
+.lang-select {
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font: 500 0.78rem/1.2 var(--font-sans);
+    cursor: pointer;
+}
+
+.section-ornament {
+    display: block;
+    margin: 14px auto 0;
+    color: var(--accent);
+}
+
+.slot-zoom-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(20, 20, 24, 0.84);
+    color: #ffffff;
+    font-size: 0.72rem;
+}
+
+.slot-zoom-wrap input[type="range"] {
+    width: 78px;
+    accent-color: var(--accent);
+}
+
+.guest-upload-cta-box {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 24px;
+    align-items: center;
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.guest-upload-qr {
+    width: 150px;
+    height: 150px;
+    padding: 8px;
+    border-radius: var(--radius-sm);
+    background: #ffffff;
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+}
+
+.guest-upload-copy h3 {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+}
+
+.guest-upload-copy p {
+    margin: 0 0 16px;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+}
+
+.dock-pub-btn.has-draft {
+    background: #b45309;
+    color: #ffffff;
+    border-color: #b45309;
+}
+
+.onboarding-float {
+    position: fixed;
+    left: 16px;
+    bottom: 132px;
+    z-index: 80;
+    width: min(300px, calc(100vw - 32px));
+}
+
+.onboarding-float-toggle {
+    width: 100%;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+    background: var(--surface);
+    color: var(--text);
+    font: 600 0.8rem/1.2 var(--font-sans);
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+    text-align: left;
+}
+
+.onboarding-float-body {
+    margin-top: 8px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+    font-size: 0.82rem;
+}
+
+.onboarding-float-body ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 10px;
+    display: grid;
+    gap: 6px;
+}
+
+.onboarding-float-body li {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.onboarding-float-body li.is-done {
+    color: var(--text-muted);
+}
+
+@media (max-width: 640px) {
+    .guest-upload-cta-box {
+        grid-template-columns: 1fr;
+        text-align: center;
+        justify-items: center;
+    }
+
+    .onboarding-float {
+        bottom: 156px;
+    }
+}

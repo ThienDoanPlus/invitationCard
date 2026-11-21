@@ -6,6 +6,8 @@
 /** @var int $pendingPhotos */
 /** @var int $pendingWishes */
 /** @var array{total: int, done: int, planned: int, actual: int} $checklistSummary */
+/** @var array{completed: int, total: int, steps: array<int, array<string, mixed>>} $onboardingChecklist */
+/** @var bool $hasUnpublishedChanges */
 /** @var int $albumsCount */
 /** @var array<int, array<string, mixed>> $recentInvites */
 /** @var array<string, array<string, string>> $themes */
@@ -21,6 +23,22 @@ $noPct = round(((int) $stats['rsvp_no'] / $rsvpTotal) * 100);
 $pendPct = max(0, 100 - $yesPct - $noPct);
 ?>
 
+<?php if (!empty($hasUnpublishedChanges)): ?>
+<section class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-color:var(--accent)">
+    <div>
+        <strong>Bản nháp có thay đổi chưa xuất bản</strong>
+        <div class="muted">Khách mời hiện vẫn thấy phiên bản đã xuất bản gần nhất cho tới khi bạn bấm Xuất bản.</div>
+    </div>
+    <div class="row-actions">
+        <a href="/" target="_blank" class="btn btn-outline btn-sm">Kiểm tra bản nháp</a>
+        <form method="post" action="/admin/content/publish">
+            <?= $csrf() ?>
+            <button type="submit" class="btn btn-primary btn-sm">Xuất bản ngay</button>
+        </form>
+    </div>
+</section>
+<?php endif; ?>
+
 <section class="kpi-grid">
     <article class="kpi-card">
         <p class="kpi-label">Khách dự kiến tham dự</p>
@@ -35,15 +53,15 @@ $pendPct = max(0, 100 - $yesPct - $noPct);
     </article>
 
     <article class="kpi-card">
-        <p class="kpi-label">Phân bổ bàn tiệc</p>
-        <p class="kpi-value"><?= $seatedGuests ?> / <?= $totalSeats ?></p>
-        <p class="kpi-sub">Tổng cộng <?= $tablesCount ?> bàn tiệc đang hoạt động</p>
+        <p class="kpi-label">Hoàn thiện trang cưới</p>
+        <p class="kpi-value"><?= (int) $onboardingChecklist['completed'] ?> / <?= (int) $onboardingChecklist['total'] ?></p>
+        <p class="kpi-sub"><a href="/admin/onboarding">Mở trình hướng dẫn khởi tạo nhanh</a></p>
     </article>
 
     <article class="kpi-card">
-        <p class="kpi-label">Tiến độ chuẩn bị</p>
+        <p class="kpi-label">Tiến độ &amp; Kiểm duyệt</p>
         <p class="kpi-value"><?= $checklistSummary['done'] ?> / <?= $checklistSummary['total'] ?></p>
-        <p class="kpi-sub">Chờ duyệt: <?= $pendingWishes ?> lời chúc, <?= $pendingPhotos ?> ảnh</p>
+        <p class="kpi-sub">Chờ duyệt: <?= $pendingWishes ?> lời chúc, <?= $pendingPhotos ?> ảnh | Bàn: <?= $seatedGuests ?>/<?= $totalSeats ?></p>
     </article>
 </section>
 
@@ -82,7 +100,7 @@ $pendPct = max(0, 100 - $yesPct - $noPct);
         <form method="post" action="/admin/content/appearance" class="stack-form">
             <?= $csrf() ?>
             <label class="field">
-                <span>Chủ đề giao diện (23 phong cách)</span>
+                <span>Chủ đề giao diện (<?= count($themes) ?> phong cách)</span>
                 <select name="theme">
                     <?php foreach ($themes as $key => $info): ?>
                         <option value="<?= $e($key) ?>" <?= ($settings['theme'] ?? 'hoang-kim') === $key ? 'selected' : '' ?>>
@@ -92,7 +110,7 @@ $pendPct = max(0, 100 - $yesPct - $noPct);
                 </select>
             </label>
             <label class="field">
-                <span>Kiểu thiệp mở đầu</span>
+                <span>Kiểu thiệp mở đầu (<?= count($cardStyles) ?> mẫu)</span>
                 <select name="card_style">
                     <?php foreach ($cardStyles as $key => $label): ?>
                         <option value="<?= $e($key) ?>" <?= ($settings['card_style'] ?? 'wax-seal') === $key ? 'selected' : '' ?>>
@@ -102,13 +120,13 @@ $pendPct = max(0, 100 - $yesPct - $noPct);
                 </select>
             </label>
             <label class="field">
-                <span>Trạng thái trang cưới</span>
+                <span>Trạng thái xuất bản</span>
                 <select name="is_published">
-                    <option value="1" <?= ($settings['is_published'] ?? '1') === '1' ? 'selected' : '' ?>>Đang mở công khai cho khách xem</option>
-                    <option value="0" <?= ($settings['is_published'] ?? '1') === '0' ? 'selected' : '' ?>>Tạm đóng (chế độ bảo trì/nháp)</option>
+                    <option value="1" <?= ($settings['is_published'] ?? '1') === '1' ? 'selected' : '' ?>>Xuất bản ngay cho khách xem</option>
+                    <option value="0" <?= ($settings['is_published'] ?? '1') === '0' ? 'selected' : '' ?>>Tạm đóng (chế độ bản nháp)</option>
                 </select>
             </label>
-            <button type="submit" class="btn btn-primary">Lưu thay đổi giao diện</button>
+            <button type="submit" class="btn btn-primary">Lưu &amp; Áp dụng</button>
         </form>
     </section>
 </div>
@@ -116,7 +134,10 @@ $pendPct = max(0, 100 - $yesPct - $noPct);
 <section class="panel">
     <div class="panel-head">
         <h2>Khách mời cập nhật gần đây</h2>
-        <a href="/admin/guests/export" class="btn btn-outline btn-sm">Xuất báo cáo Excel (CSV)</a>
+        <div class="row-actions">
+            <a href="/admin/guests/export-xlsx" class="btn btn-primary btn-sm">Xuất Excel (.xlsx)</a>
+            <a href="/admin/guests/export" class="btn btn-outline btn-sm">Xuất CSV</a>
+        </div>
     </div>
     <div class="table-wrap">
         <table class="data-table">

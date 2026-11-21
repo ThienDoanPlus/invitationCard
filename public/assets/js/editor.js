@@ -1,58 +1,113 @@
-/* Trình chỉnh sửa trực quan toàn diện trên trang cưới: chữ, ảnh, căn chỉnh vùng lấy nét, câu chuyện, địa điểm, album và giao diện */
+/* Trình chỉnh sửa trực quan toàn diện trên trang cưới: tự động lưu nháp 800ms, tách biệt xuất bản, 8 khối bật/tắt, kéo thả + phóng to ảnh (1.0x-3.0x) */
 (function () {
     'use strict';
+
+    const publishBtn = document.getElementById('editor-publish-now');
+    const draftStatus = document.getElementById('editor-draft-status');
+
+    function markUnpublished(isUnpublished) {
+        if (!publishBtn) return;
+        publishBtn.classList.toggle('is-live', !isUnpublished);
+        publishBtn.classList.toggle('has-draft', isUnpublished);
+        publishBtn.textContent = isUnpublished ? 'Xuất bản bản nháp ngay' : 'Đã xuất bản mới nhất';
+        if (draftStatus) {
+            draftStatus.textContent = isUnpublished
+                ? 'Đang có thay đổi trong bản nháp — bấm Xuất bản để khách mời thấy'
+                : 'Khách mời đang xem phiên bản mới nhất (tự động lưu nháp sau 800ms)';
+        }
+    }
 
     async function saveAppearance(patch) {
         const fd = new FormData();
         Object.entries(patch).forEach(([k, v]) => fd.append(k, String(v)));
         const res = await window.IC.postForm('/admin/content/appearance', fd);
         if (res.ok) {
-            window.IC.showToast('Đã lưu thay đổi.');
+            markUnpublished(Boolean(res.unpublished));
+            window.IC.showToast('Đã lưu vào bản nháp.');
         } else {
             window.IC.showToast(res.error || 'Không thể lưu thay đổi.');
         }
         return res.ok;
     }
 
-    // 1. Lưu trực tiếp các trường văn bản đơn lẻ
+    // 1. Tự động lưu bản nháp với debounce 800ms cho các trường văn bản inline (FR-02)
     document.querySelectorAll('[data-inline-field]').forEach((el) => {
-        let initial = el.textContent.trim();
-        el.addEventListener('focus', () => {
-            initial = el.textContent.trim();
-        });
-        el.addEventListener('blur', async () => {
+        let lastSaved = el.textContent.trim();
+        let timer = 0;
+
+        const commit = async () => {
+            clearTimeout(timer);
             const updated = el.textContent.trim();
-            if (updated === initial) return;
+            if (updated === lastSaved) return;
             const fd = new FormData();
             fd.append('field', el.getAttribute('data-inline-field') || '');
             fd.append('value', updated);
             const res = await window.IC.postForm('/admin/content/inline', fd);
             if (res.ok) {
-                initial = updated;
-                window.IC.showToast('Đã lưu nội dung.');
+                lastSaved = res.value !== undefined ? String(res.value) : updated;
+                markUnpublished(Boolean(res.unpublished));
+                window.IC.showToast('Đã tự động lưu vào bản nháp.');
             } else {
-                el.textContent = initial;
+                el.textContent = lastSaved;
                 window.IC.showToast(res.error || 'Không thể lưu nội dung.');
             }
+        };
+
+        el.addEventListener('input', () => {
+            clearTimeout(timer);
+            timer = setTimeout(commit, 800);
         });
+        el.addEventListener('blur', commit);
     });
 
-    // 2. Chọn giao diện trực tiếp bằng dải thẻ (Theme Chips) kèm tự động đồng bộ hiệu ứng đặc trưng
+    // 2. Nút Xuất bản rõ ràng (Draft -> Published theo AC-02.2)
+    if (publishBtn) {
+        publishBtn.addEventListener('click', async () => {
+            publishBtn.disabled = true;
+            try {
+                const res = await window.IC.postForm('/admin/content/publish', new FormData());
+                if (res.ok) {
+                    markUnpublished(false);
+                    window.IC.showToast(res.message || 'Đã xuất bản trang cưới cho khách mời.');
+                } else {
+                    window.IC.showToast(res.error || 'Không thể xuất bản trang cưới.');
+                }
+            } finally {
+                publishBtn.disabled = false;
+            }
+        });
+    }
+
+    // 3. Chọn giao diện trực tiếp — hỏi xác nhận trước khi đổi hiệu ứng rơi đi kèm (BR-02.2)
     const effectSelect = document.getElementById('editor-effect-select');
     document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
         btn.addEventListener('click', async () => {
             const theme = btn.getAttribute('data-theme-pick') || '';
+            const themeName = btn.getAttribute('data-theme-name') || theme;
             const defaultEffect = btn.getAttribute('data-default-effect') || 'none';
             if (!theme) return;
+
             document.documentElement.setAttribute('data-theme', theme);
             document.querySelectorAll('[data-theme-pick]').forEach((b) => b.classList.toggle('is-active', b === btn));
-            if (window.ICFx) window.ICFx.setEffect(defaultEffect);
-            if (effectSelect) effectSelect.value = defaultEffect;
-            await saveAppearance({ theme, effect: defaultEffect });
+
+            const patch = { theme };
+            const currentEffect = effectSelect ? effectSelect.value : 'none';
+            if (defaultEffect !== currentEffect) {
+                const applyFx = window.confirm(
+                    `Chủ đề "${themeName}" gợi ý hiệu ứng nền phù hợp. Bạn có muốn đổi sang hiệu ứng gợi ý không? (Bấm Hủy để giữ hiệu ứng hiện tại)`
+                );
+                if (applyFx) {
+                    patch.effect = defaultEffect;
+                    if (window.ICFx) window.ICFx.setEffect(defaultEffect);
+                    if (effectSelect) effectSelect.value = defaultEffect;
+                }
+            }
+
+            await saveAppearance(patch);
         });
     });
 
-    // 3. Chọn hiệu ứng rơi, kiểu thiệp mở đầu và trạng thái xuất bản
+    // 4. Hiệu ứng rơi, kiểu thiệp mở đầu, màu chữ & cỡ chữ thiệp bìa
     if (effectSelect) {
         effectSelect.addEventListener('change', async () => {
             if (window.ICFx) window.ICFx.setEffect(effectSelect.value);
@@ -63,25 +118,61 @@
     const cardSelect = document.getElementById('editor-card-select');
     if (cardSelect) {
         cardSelect.addEventListener('change', async () => {
+            const overlay = document.querySelector('[data-invite-overlay]');
+            if (overlay) {
+                overlay.className = 'invite-overlay style-' + cardSelect.value + (overlay.classList.contains('is-dismissed') ? ' is-dismissed' : '');
+            }
             await saveAppearance({ card_style: cardSelect.value });
         });
     }
 
-    const pubBtn = document.getElementById('editor-publish-toggle');
-    if (pubBtn) {
-        pubBtn.addEventListener('click', async () => {
-            const current = pubBtn.getAttribute('data-published') === '1';
-            const next = current ? '0' : '1';
-            const ok = await saveAppearance({ is_published: next });
-            if (ok) {
-                pubBtn.setAttribute('data-published', next);
-                pubBtn.classList.toggle('is-live', next === '1');
-                pubBtn.textContent = next === '1' ? 'Khách đang xem bản này' : 'Cho khách xem';
-            }
+    const cardColorInput = document.getElementById('editor-card-color');
+    if (cardColorInput) {
+        cardColorInput.addEventListener('change', async () => {
+            const env = document.querySelector('[data-invite-envelope]');
+            if (env) env.style.setProperty('--card-text-color', cardColorInput.value);
+            await saveAppearance({ card_text_color: cardColorInput.value });
         });
     }
 
-    // 4. Đổi ảnh và căn chỉnh vùng lấy nét cho từng khung ảnh (hero, groom, bride, event, quote, story:N)
+    const cardSizeInput = document.getElementById('editor-card-size');
+    if (cardSizeInput) {
+        cardSizeInput.addEventListener('change', async () => {
+            const val = Math.max(14, Math.min(32, parseInt(cardSizeInput.value, 10) || 18));
+            cardSizeInput.value = String(val);
+            const env = document.querySelector('[data-invite-envelope]');
+            if (env) env.style.setProperty('--card-font-size', val + 'px');
+            await saveAppearance({ card_font_size: val });
+        });
+    }
+
+    // 5. Bật/Tắt 8 khối nội dung chuẩn (FR-02)
+    document.querySelectorAll('[data-block-toggle]').forEach((checkbox) => {
+        checkbox.addEventListener('change', async () => {
+            const block = checkbox.getAttribute('data-block-toggle') || '';
+            const visible = checkbox.checked;
+            const section = document.querySelector(`[data-block-section="${block}"]`);
+            const hint = document.querySelector(`[data-block-hint="${block}"]`);
+            if (section) section.classList.toggle('is-section-hidden-guest', !visible);
+            if (hint) {
+                hint.textContent = visible
+                    ? 'Khối đang bật trong bản nháp.'
+                    : 'Khối đang tắt — khách mời sẽ không thấy sau khi xuất bản.';
+            }
+            const fd = new FormData();
+            fd.append('block', block);
+            fd.append('visible', visible ? '1' : '0');
+            const res = await window.IC.postForm('/admin/content/blocks', fd);
+            if (res.ok) {
+                markUnpublished(Boolean(res.unpublished));
+                window.IC.showToast('Đã cập nhật trạng thái hiển thị khối.');
+            } else {
+                window.IC.showToast(res.error || 'Không thể cập nhật khối nội dung.');
+            }
+        });
+    });
+
+    // 6. Đổi ảnh và căn chỉnh tọa độ x, y + phóng to zoom (1.0x - 3.0x) theo AC-02.3
     const slotInput = document.getElementById('editor-slot-input');
     let pendingSlot = '';
 
@@ -116,6 +207,7 @@
             const box = document.querySelector(`[data-slot-box="${pendingSlot}"]`);
             if (box) {
                 box.classList.add('has-image');
+                box.setAttribute('data-zoom', '1.00');
                 const ph = box.querySelector('[data-slot-placeholder]');
                 if (ph) ph.remove();
                 let img = box.querySelector('img');
@@ -127,6 +219,8 @@
                 }
                 img.src = res.url;
                 img.style.objectPosition = '50% 50%';
+                img.style.transform = 'scale(1.00)';
+                img.style.transformOrigin = '50% 50%';
                 const repBtn = box.querySelector('[data-slot-reposition]');
                 if (repBtn) repBtn.hidden = false;
 
@@ -137,46 +231,69 @@
                         storyCard.setAttribute('data-ext', res.ext || 'jpg');
                         storyCard.setAttribute('data-pos-x', '50');
                         storyCard.setAttribute('data-pos-y', '50');
+                        storyCard.setAttribute('data-zoom', '1.00');
                     }
                 }
             }
-            window.IC.showToast('Đã cập nhật ảnh mới.');
+            markUnpublished(Boolean(res.unpublished));
+            window.IC.showToast('Đã cập nhật ảnh mới vào bản nháp.');
         });
+    }
+
+    function applyCropTransform(img, x, y, zoom) {
+        img.style.objectPosition = `${x.toFixed(1)}% ${y.toFixed(1)}%`;
+        img.style.transformOrigin = `${x.toFixed(1)}% ${y.toFixed(1)}%`;
+        img.style.transform = `scale(${zoom.toFixed(2)})`;
     }
 
     function toggleReposition(slot, btn) {
         const box = document.querySelector(`[data-slot-box="${slot}"]`);
         const img = box ? box.querySelector('img') : null;
+        const zoomWrap = box ? box.querySelector(`[data-slot-zoom-wrap="${slot}"]`) : null;
+        const zoomSlider = box ? box.querySelector(`[data-slot-zoom="${slot}"]`) : null;
         if (!box || !img) return;
 
         if (box.classList.contains('is-repositioning')) {
             box.classList.remove('is-repositioning');
             btn.textContent = 'Căn chỉnh';
+            if (zoomWrap) zoomWrap.hidden = true;
             if (box._cleanupDrag) {
                 box._cleanupDrag();
                 box._cleanupDrag = null;
             }
             const posX = box._posX ?? 50;
             const posY = box._posY ?? 50;
+            const zoom = box._zoom ?? 1.0;
+            box.setAttribute('data-zoom', zoom.toFixed(2));
             const fd = new FormData();
             fd.append('slot', slot);
             fd.append('pos_x', String(Math.round(posX)));
             fd.append('pos_y', String(Math.round(posY)));
+            fd.append('zoom', zoom.toFixed(2));
             window.IC.postForm('/admin/content/slot-position', fd).then((r) => {
-                window.IC.showToast(r.ok ? 'Đã lưu vị trí căn chỉnh ảnh.' : (r.error || 'Không lưu được vị trí.'));
+                if (r.ok) {
+                    markUnpublished(Boolean(r.unpublished));
+                    window.IC.showToast('Đã lưu vị trí và tỷ lệ phóng to ảnh.');
+                } else {
+                    window.IC.showToast(r.error || 'Không lưu được vị trí.');
+                }
             });
             return;
         }
 
         box.classList.add('is-repositioning');
         btn.textContent = 'Lưu vị trí';
-        window.IC.showToast('Kéo trực tiếp trên ảnh để căn chỉnh khung hình, sau đó bấm Lưu vị trí.');
+        if (zoomWrap) zoomWrap.hidden = false;
+        window.IC.showToast('Kéo trên ảnh để đổi vùng lấy nét và kéo thanh phóng to (1.0x - 3.0x), sau đó bấm Lưu vị trí.');
 
         const curPos = (img.style.objectPosition || '50% 50%').split(/\s+/);
         let posX = parseFloat(curPos[0]) || 50;
         let posY = parseFloat(curPos[1]) || 50;
+        let zoom = parseFloat(box.getAttribute('data-zoom') || '1') || 1.0;
         box._posX = posX;
         box._posY = posY;
+        box._zoom = zoom;
+        if (zoomSlider) zoomSlider.value = zoom.toFixed(2);
 
         let dragging = false;
         let startX = 0;
@@ -199,35 +316,30 @@
             posY = Math.max(0, Math.min(100, posY - (dy / Math.max(1, box.clientHeight)) * 100));
             box._posX = posX;
             box._posY = posY;
-            img.style.objectPosition = `${posX.toFixed(1)}% ${posY.toFixed(1)}%`;
+            applyCropTransform(img, posX, posY, zoom);
         };
         const onUp = () => {
             dragging = false;
+        };
+        const onZoom = () => {
+            zoom = Math.max(1.0, Math.min(3.0, parseFloat(zoomSlider.value) || 1.0));
+            box._zoom = zoom;
+            applyCropTransform(img, posX, posY, zoom);
         };
 
         box.addEventListener('pointerdown', onDown);
         box.addEventListener('pointermove', onMove);
         box.addEventListener('pointerup', onUp);
+        if (zoomSlider) zoomSlider.addEventListener('input', onZoom);
         box._cleanupDrag = () => {
             box.removeEventListener('pointerdown', onDown);
             box.removeEventListener('pointermove', onMove);
             box.removeEventListener('pointerup', onUp);
+            if (zoomSlider) zoomSlider.removeEventListener('input', onZoom);
         };
     }
 
-    // 5. Quản lý Chuyện tình yêu trực tiếp (bật/tắt, sửa, sắp xếp, thêm/xóa cột mốc)
-    const storyToggle = document.getElementById('editor-story-toggle');
-    const storySection = document.getElementById('cau-chuyen');
-    const storyHint = document.getElementById('editor-story-hint');
-    if (storyToggle) {
-        storyToggle.addEventListener('change', async () => {
-            const on = storyToggle.checked;
-            if (storySection) storySection.classList.toggle('is-section-hidden-guest', !on);
-            if (storyHint) storyHint.textContent = on ? 'Mục đang hiển thị công khai.' : 'Mục đang ẩn — khách sẽ không thấy.';
-            await saveAppearance({ story_enabled: on ? '1' : '0' });
-        });
-    }
-
+    // 7. Quản lý Chuyện tình yêu trực tiếp (tối đa 6 cột mốc theo FR-02)
     const timeline = document.getElementById('story-timeline');
     function reindexStorySlots() {
         if (!timeline) return;
@@ -239,13 +351,17 @@
             if (up) up.setAttribute('data-slot-upload', key);
             const rep = item.querySelector('[data-slot-reposition]');
             if (rep) rep.setAttribute('data-slot-reposition', key);
+            const zw = item.querySelector('[data-slot-zoom-wrap]');
+            if (zw) zw.setAttribute('data-slot-zoom-wrap', key);
+            const zs = item.querySelector('[data-slot-zoom]');
+            if (zs) zs.setAttribute('data-slot-zoom', key);
         });
     }
 
     async function persistStories() {
         if (!timeline) return;
         reindexStorySlots();
-        const list = Array.from(timeline.querySelectorAll('[data-story-item]')).map((el) => ({
+        const list = Array.from(timeline.querySelectorAll('[data-story-item]')).slice(0, 6).map((el) => ({
             year: (el.querySelector('[data-story-field="year"]')?.textContent || '').trim(),
             title: (el.querySelector('[data-story-field="title"]')?.textContent || '').trim(),
             content: (el.querySelector('[data-story-field="content"]')?.textContent || '').trim(),
@@ -253,16 +369,32 @@
             ext: el.getAttribute('data-ext') || 'jpg',
             pos_x: Number(el.getAttribute('data-pos-x') || 50),
             pos_y: Number(el.getAttribute('data-pos-y') || 50),
+            zoom: Number(el.getAttribute('data-zoom') || 1.0),
         }));
         const fd = new FormData();
         fd.append('stories_json', JSON.stringify(list));
         const res = await window.IC.postForm('/admin/content/stories-ajax', fd);
-        window.IC.showToast(res.ok ? 'Đã lưu Chuyện tình yêu.' : (res.error || 'Không lưu được Chuyện tình yêu.'));
+        if (res.ok) {
+            markUnpublished(Boolean(res.unpublished));
+            window.IC.showToast('Đã lưu Chuyện tình yêu vào bản nháp.');
+        } else {
+            window.IC.showToast(res.error || 'Không lưu được Chuyện tình yêu.');
+        }
     }
 
     if (timeline) {
+        let stTimer = 0;
+        timeline.addEventListener('input', (event) => {
+            if (event.target.matches('[data-story-field]')) {
+                clearTimeout(stTimer);
+                stTimer = setTimeout(persistStories, 800);
+            }
+        }, true);
         timeline.addEventListener('blur', (event) => {
-            if (event.target.matches('[data-story-field]')) persistStories();
+            if (event.target.matches('[data-story-field]')) {
+                clearTimeout(stTimer);
+                persistStories();
+            }
         }, true);
 
         timeline.addEventListener('click', (event) => {
@@ -293,17 +425,23 @@
     if (addStoryBtn && timeline) {
         addStoryBtn.addEventListener('click', () => {
             const idx = timeline.querySelectorAll('[data-story-item]').length;
+            if (idx >= 6) {
+                window.IC.showToast('Chuyện tình yêu hỗ trợ tối đa 6 cột mốc.');
+                return;
+            }
             const article = document.createElement('article');
             article.className = 'timeline-item';
             article.setAttribute('data-story-item', '');
+            article.setAttribute('data-zoom', '1.00');
             article.innerHTML = `
                 <div class="timeline-left">
                     <div class="timeline-year" contenteditable="true" data-story-field="year">2026</div>
-                    <div class="story-photo-slot media-slot" data-slot-box="story:${idx}">
+                    <div class="story-photo-slot media-slot" data-slot-box="story:${idx}" data-zoom="1.00">
                         <div class="story-photo-empty" data-slot-placeholder="story:${idx}">Chưa có ảnh</div>
                         <div class="slot-controls">
                             <button type="button" class="slot-ctrl-btn" data-slot-upload="story:${idx}">Đổi ảnh</button>
                             <button type="button" class="slot-ctrl-btn" data-slot-reposition="story:${idx}" hidden>Căn chỉnh</button>
+                            <label class="slot-zoom-wrap" data-slot-zoom-wrap="story:${idx}" hidden><span>Phóng</span><input type="range" min="1" max="3" step="0.05" value="1.00" data-slot-zoom="story:${idx}"></label>
                         </div>
                     </div>
                 </div>
@@ -322,7 +460,7 @@
         });
     }
 
-    // 6. Quản lý Địa điểm tổ chức trực tiếp trên trang
+    // 8. Quản lý Địa điểm tổ chức trực tiếp trên trang
     const eventsGrid = document.getElementById('events-grid');
     async function persistEvents() {
         if (!eventsGrid) return;
@@ -339,12 +477,27 @@
         const fd = new FormData();
         fd.append('events_json', JSON.stringify(list));
         const res = await window.IC.postForm('/admin/content/events-ajax', fd);
-        window.IC.showToast(res.ok ? 'Đã lưu danh sách địa điểm.' : (res.error || 'Không lưu được địa điểm.'));
+        if (res.ok) {
+            markUnpublished(Boolean(res.unpublished));
+            window.IC.showToast('Đã lưu danh sách địa điểm vào bản nháp.');
+        } else {
+            window.IC.showToast(res.error || 'Không lưu được địa điểm.');
+        }
     }
 
     if (eventsGrid) {
+        let evTimer = 0;
+        eventsGrid.addEventListener('input', (event) => {
+            if (event.target.matches('[data-ev-field]')) {
+                clearTimeout(evTimer);
+                evTimer = setTimeout(persistEvents, 800);
+            }
+        }, true);
         eventsGrid.addEventListener('blur', (event) => {
-            if (event.target.matches('[data-ev-field]')) persistEvents();
+            if (event.target.matches('[data-ev-field]')) {
+                clearTimeout(evTimer);
+                persistEvents();
+            }
         }, true);
 
         eventsGrid.addEventListener('click', (event) => {
@@ -398,7 +551,7 @@
         });
     }
 
-    // 7. Thêm và xóa ảnh album trực tiếp trên trang cưới
+    // 9. Thêm và xóa ảnh album trực tiếp trên trang cưới
     const albumAddBtn = document.getElementById('editor-album-add');
     const albumInput = document.getElementById('editor-album-input');
     const photoGrid = document.getElementById('wedding-photo-grid');
@@ -450,7 +603,7 @@
         });
     }
 
-    // 8. Hộp thoại Gửi cho khách
+    // 10. Hộp thoại Gửi cho khách & Widget tiến độ 7 bước (FR-01)
     const shareOpenBtn = document.getElementById('editor-open-share');
     const shareModal = document.getElementById('ic-share-modal');
     if (shareOpenBtn && shareModal) {
@@ -462,6 +615,14 @@
             if (event.target === shareModal || event.target.closest('[data-share-close]')) {
                 shareModal.hidden = true;
             }
+        });
+    }
+
+    const onboardToggle = document.getElementById('onboarding-float-toggle');
+    const onboardBody = document.getElementById('onboarding-float-body');
+    if (onboardToggle && onboardBody) {
+        onboardToggle.addEventListener('click', () => {
+            onboardBody.hidden = !onboardBody.hidden;
         });
     }
 })();

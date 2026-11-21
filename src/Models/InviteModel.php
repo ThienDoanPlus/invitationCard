@@ -6,6 +6,7 @@ namespace InvitationCard\Models;
 
 use InvitationCard\Core\App;
 use InvitationCard\Core\Database;
+use InvitationCard\Services\SanitizerService;
 use InvitationCard\Services\SlugService;
 
 /**
@@ -100,13 +101,15 @@ final class InviteModel
             $salutation = (string) ($roles[$roleKey]['label'] ?? 'Bạn');
         }
 
-        $name = mb_substr(trim((string) ($data['name'] ?? '')), 0, 80);
+        $name = SanitizerService::cleanText((string) ($data['name'] ?? ''), 80);
         $rawSlug = trim((string) ($data['slug'] ?? ''));
-        $slug = $this->uniqueSlug($rawSlug !== '' ? $rawSlug : $salutation . ' ' . $name);
+        $slug = $this->uniqueSlug($rawSlug !== '' ? $rawSlug : $name);
         $code = 'inv_' . bin2hex(random_bytes(6));
 
-        $side = in_array((string) ($data['side'] ?? 'groom'), ['groom', 'bride'], true) ? (string) $data['side'] : 'groom';
+        $sideInput = (string) ($data['side'] ?? 'groom');
+        $side = in_array($sideInput, ['groom', 'bride'], true) ? $sideInput : 'groom';
         $tableId = !empty($data['table_id']) ? (int) $data['table_id'] : null;
+        $maxComp = max(1, min(20, (int) ($data['max_guests'] ?? $data['max_companions'] ?? 6)));
 
         $this->db->execute(
             'INSERT INTO invites (code, slug, role_key, salutation, name, phone, side, custom_message, note, source, status, guests, max_guests, event_choice, dietary, table_id, created_at, updated_at)
@@ -115,16 +118,16 @@ final class InviteModel
                 $code,
                 $slug,
                 $roleKey,
-                mb_substr($salutation, 0, 40),
+                SanitizerService::cleanText($salutation, 40),
                 $name,
-                mb_substr(trim((string) ($data['phone'] ?? '')), 0, 24),
+                SanitizerService::cleanText((string) ($data['phone'] ?? ''), 24),
                 $side,
-                mb_substr(trim((string) ($data['custom_message'] ?? '')), 0, 500),
-                mb_substr(trim((string) ($data['note'] ?? '')), 0, 250),
+                SanitizerService::cleanText((string) ($data['custom_message'] ?? ''), 500),
+                SanitizerService::cleanText((string) ($data['note'] ?? ''), 250),
                 'invite',
                 'pending',
-                max(1, min(20, (int) ($data['guests'] ?? 1))),
-                max(1, min(20, (int) ($data['max_guests'] ?? 6))),
+                max(1, min($maxComp, (int) ($data['guests'] ?? 1))),
+                $maxComp,
                 'both',
                 'normal',
                 $tableId,
@@ -149,7 +152,8 @@ final class InviteModel
         $roleKey = isset($roles[(string) ($data['role_key'] ?? '')]) ? (string) $data['role_key'] : (string) $existing['role_key'];
         $salutation = trim((string) ($data['salutation'] ?? $existing['salutation']));
         $name = mb_substr(trim((string) ($data['name'] ?? $existing['name'])), 0, 80);
-        $side = in_array((string) ($data['side'] ?? $existing['side']), ['groom', 'bride'], true) ? (string) $data['side'] : 'groom';
+        $sideInput = (string) ($data['side'] ?? $existing['side']);
+        $side = in_array($sideInput, ['groom', 'bride'], true) ? $sideInput : 'groom';
         $status = in_array((string) ($data['status'] ?? $existing['status']), ['pending', 'yes', 'no'], true)
             ? (string) $data['status']
             : (string) $existing['status'];
@@ -208,18 +212,18 @@ final class InviteModel
     {
         $now = date('Y-m-d H:i:s');
         $status = $payload['status'] === 'no' ? 'no' : 'yes';
-        $guests = $status === 'yes' ? max(1, min(20, (int) ($payload['guests'] ?? 1))) : 0;
-        $eventChoice = in_array((string) ($payload['event_choice'] ?? 'both'), ['groom', 'bride', 'both'], true)
-            ? (string) $payload['event_choice']
-            : 'both';
-        $dietary = in_array((string) ($payload['dietary'] ?? 'normal'), ['normal', 'vegetarian', 'allergy'], true)
-            ? (string) $payload['dietary']
-            : 'normal';
-        $dietaryNote = mb_substr(trim((string) ($payload['dietary_note'] ?? '')), 0, 160);
-        $message = mb_substr(trim((string) ($payload['message'] ?? '')), 0, 400);
+        $eventInput = (string) ($payload['event_choice'] ?? 'both');
+        $eventChoice = in_array($eventInput, ['groom', 'bride', 'both'], true) ? $eventInput : 'both';
+        $dietaryInput = (string) ($payload['dietary'] ?? 'normal');
+        $dietary = in_array($dietaryInput, ['normal', 'vegetarian', 'allergy'], true) ? $dietaryInput : 'normal';
+        $dietaryNote = SanitizerService::cleanText((string) ($payload['dietary_note'] ?? ''), 160);
+        $message = SanitizerService::cleanText((string) ($payload['message'] ?? ''), 400);
 
         $inviteId = (int) ($payload['invite_id'] ?? 0);
-        if ($inviteId > 0 && $this->find($inviteId) !== null) {
+        $existing = $inviteId > 0 ? $this->find($inviteId) : null;
+        if ($existing !== null) {
+            $maxAllowed = max(1, (int) ($existing['max_guests'] ?? 6));
+            $guests = $status === 'yes' ? max(1, min($maxAllowed, (int) ($payload['guests'] ?? 1))) : 0;
             $this->db->execute(
                 'UPDATE invites
                  SET status = ?, guests = ?, event_choice = ?, dietary = ?, dietary_note = ?,
@@ -230,9 +234,11 @@ final class InviteModel
             return $inviteId;
         }
 
-        $name = mb_substr(trim((string) ($payload['name'] ?? '')), 0, 80);
-        $phone = mb_substr(trim((string) ($payload['phone'] ?? '')), 0, 24);
-        $side = in_array((string) ($payload['side'] ?? 'groom'), ['groom', 'bride'], true) ? (string) $payload['side'] : 'groom';
+        $guests = $status === 'yes' ? max(1, min(20, (int) ($payload['guests'] ?? 1))) : 0;
+        $name = SanitizerService::cleanText((string) ($payload['name'] ?? ''), 80);
+        $phone = SanitizerService::cleanText((string) ($payload['phone'] ?? ''), 24);
+        $sideInput = (string) ($payload['side'] ?? 'groom');
+        $side = in_array($sideInput, ['groom', 'bride'], true) ? $sideInput : 'groom';
         $code = 'web_' . bin2hex(random_bytes(6));
 
         $this->db->execute(
@@ -242,6 +248,21 @@ final class InviteModel
         );
 
         return $this->db->lastInsertId();
+    }
+
+    /**
+     * Ghép các biến động {xung_ho}, {ten}, {cap_doi}, {ngay} vào mẫu tin nhắn mời (FR-03).
+     *
+     * @param array<string, mixed> $invite
+     */
+    public static function renderInviteTemplate(string $template, array $invite, string $couple, string $weddingDate): string
+    {
+        return strtr($template, [
+            '{xung_ho}' => (string) ($invite['salutation'] ?? 'Quý khách'),
+            '{ten}' => (string) ($invite['name'] ?? ''),
+            '{cap_doi}' => $couple,
+            '{ngay}' => $weddingDate,
+        ]);
     }
 
     /** @return array<string, int|float> */

@@ -8,6 +8,7 @@ use InvitationCard\Controllers\Admin\ContentController;
 use InvitationCard\Controllers\Admin\DashboardController;
 use InvitationCard\Controllers\Admin\GuestAdminController;
 use InvitationCard\Controllers\Admin\ModerationController;
+use InvitationCard\Controllers\Admin\OnboardingController;
 use InvitationCard\Controllers\Admin\PrintController;
 use InvitationCard\Controllers\Admin\SettingsController;
 use InvitationCard\Controllers\Admin\TableAdminController;
@@ -70,6 +71,8 @@ $router->post('/xac-nhan', [GuestController::class, 'rsvp']);
 $router->post('/loi-chuc', [GuestController::class, 'wish']);
 $router->get('/gui-anh', [GuestController::class, 'uploadPage']);
 $router->post('/gui-anh', [GuestController::class, 'upload']);
+$router->get('/upload-photo', [GuestController::class, 'uploadPage']);
+$router->post('/upload-photo', [GuestController::class, 'upload']);
 
 $router->get('/trinh-chieu', [SlideshowController::class, 'index']);
 $router->get('/api/slideshow', [SlideshowController::class, 'feed']);
@@ -79,8 +82,11 @@ $router->any('/admin/login', [AuthController::class, 'login']);
 $router->post('/admin/logout', [AuthController::class, 'logout']);
 
 $router->get('/admin', [DashboardController::class, 'index']);
+$router->any('/admin/onboarding', [OnboardingController::class, 'index']);
 $router->post('/admin/content/inline', [ContentController::class, 'inlineSave']);
 $router->post('/admin/content/appearance', [ContentController::class, 'updateAppearance']);
+$router->post('/admin/content/blocks', [ContentController::class, 'updateBlock']);
+$router->post('/admin/content/publish', [ContentController::class, 'publish']);
 $router->post('/admin/content/events', [ContentController::class, 'saveEvents']);
 $router->post('/admin/content/events-ajax', [ContentController::class, 'saveEventsAjax']);
 $router->post('/admin/content/stories', [ContentController::class, 'saveStories']);
@@ -96,6 +102,7 @@ $router->post('/admin/guests/{id}/update', [GuestAdminController::class, 'update
 $router->post('/admin/guests/{id}/delete', [GuestAdminController::class, 'delete']);
 $router->post('/admin/guests/import', [GuestAdminController::class, 'bulkImport']);
 $router->get('/admin/guests/export', [GuestAdminController::class, 'exportCsv']);
+$router->get('/admin/guests/export-xlsx', [GuestAdminController::class, 'exportXlsx']);
 
 $router->get('/admin/tables', [TableAdminController::class, 'index']);
 $router->post('/admin/tables/store', [TableAdminController::class, 'store']);
@@ -112,6 +119,7 @@ $router->get('/admin/moderation', [ModerationController::class, 'index']);
 $router->post('/admin/moderation/wishes/{id}/status', [ModerationController::class, 'wishStatus']);
 $router->post('/admin/moderation/wishes/{id}/delete', [ModerationController::class, 'deleteWish']);
 $router->post('/admin/moderation/photos/{id}/status', [ModerationController::class, 'photoStatus']);
+$router->post('/admin/moderation/guest-photos/{id}/status', [ModerationController::class, 'guestPhotoStatus']);
 
 $router->get('/admin/checklist', [ChecklistController::class, 'index']);
 $router->post('/admin/checklist/store', [ChecklistController::class, 'store']);
