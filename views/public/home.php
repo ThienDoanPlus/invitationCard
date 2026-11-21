@@ -23,10 +23,20 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
             <a href="#hoi-dap">Hỏi đáp</a>
         </nav>
         <div class="lp-header-actions">
-            <a href="/thiep-cuoi" class="btn btn-outline btn-sm">Xem trang cưới</a>
+            <a href="/thiep-cuoi" class="btn btn-outline btn-sm lp-hide-xs">Xem trang cưới</a>
             <a href="/admin" class="btn btn-primary btn-sm">Quản trị</a>
+            <button type="button" class="lp-menu-toggle" data-lp-menu-toggle aria-expanded="false" aria-controls="lp-mobile-nav">Menu</button>
         </div>
     </div>
+    <nav class="lp-mobile-nav" id="lp-mobile-nav" hidden aria-label="Điều hướng di động">
+        <a href="#mau-thiep">40 Mẫu thiệp</a>
+        <a href="#tinh-nang">Tính năng</a>
+        <a href="#cach-dung">Cách dùng</a>
+        <a href="#tai-ve">Triển khai</a>
+        <a href="#cam-nang">Cẩm nang</a>
+        <a href="#hoi-dap">Hỏi đáp</a>
+        <a href="/thiep-cuoi">Xem trang cưới</a>
+    </nav>
 </header>
 
 <main class="lp-main">

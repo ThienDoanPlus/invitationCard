@@ -663,3 +663,150 @@
         order: 0;
     }
 }
+
+
+/* Thích ứng Web / Tablet / Mobile cho Trang chủ giới thiệu 40 mẫu */
+.lp-menu-toggle {
+    display: none;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(140, 110, 74, 0.35);
+    background: #ffffff;
+    color: #251e16;
+    font: 600 0.8rem/1 var(--font-sans);
+    min-height: 36px;
+    cursor: pointer;
+}
+
+.lp-mobile-nav {
+    border-top: 1px solid rgba(140, 110, 74, 0.18);
+    background: #fbf8f2;
+    padding: 12px 16px 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.lp-mobile-nav[hidden] {
+    display: none;
+}
+
+.lp-mobile-nav a {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid rgba(140, 110, 74, 0.2);
+    color: #251e16;
+    font-size: 0.86rem;
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+}
+
+@media (max-width: 1060px) {
+    .lp-nav {
+        display: none;
+    }
+    .lp-menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .lp-steps-3,
+    .lp-deploy-grid,
+    .lp-guide-grid,
+    .lp-support-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .lp-hero {
+        padding: 34px 0 44px;
+    }
+    .lp-hero-sub {
+        font-size: 0.92rem;
+        margin-bottom: 20px;
+    }
+    .lp-filter-bar {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding-bottom: 6px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    .lp-filter-bar::-webkit-scrollbar,
+    .lp-showcase-grid::-webkit-scrollbar {
+        display: none;
+    }
+    .lp-filter-btn {
+        flex: 0 0 auto;
+    }
+    /* Trên di động chuyển 40 mẫu thành dải vuốt ngang 2 hàng gọn gàng để khung demo luôn nằm ngay trong tầm mắt */
+    .lp-showcase-grid {
+        display: grid;
+        grid-auto-flow: column;
+        grid-template-rows: repeat(2, auto);
+        justify-content: start;
+        overflow-x: auto;
+        padding: 2px 2px 10px;
+        margin-bottom: 18px;
+        scroll-snap-type: x proximity;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    .lp-sample-pill {
+        scroll-snap-align: start;
+        white-space: nowrap;
+    }
+    .lp-preview-bar {
+        padding: 10px 12px;
+    }
+    .lp-browser-dots,
+    .lp-viewport-toggle {
+        display: none;
+    }
+    .lp-browser-url {
+        order: 2;
+        flex-basis: 100%;
+        font-size: 0.74rem;
+    }
+    .lp-preview-tools {
+        width: 100%;
+    }
+    .lp-preview-tools .btn {
+        width: 100%;
+    }
+    .lp-preview-stage iframe {
+        height: 540px;
+    }
+    .lp-preview-foot {
+        padding: 14px;
+    }
+    .lp-card {
+        padding: 20px 18px;
+    }
+    .lp-feature-row {
+        gap: 22px;
+        margin-bottom: 36px;
+    }
+    .lp-steps-3,
+    .lp-deploy-grid,
+    .lp-guide-grid,
+    .lp-support-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .lp-hide-xs {
+        display: none;
+    }
+    .lp-brand-text {
+        font-size: 1.04rem;
+    }
+    .lp-mock-steps {
+        grid-template-columns: 1fr;
+    }
+}

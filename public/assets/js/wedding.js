@@ -490,3 +490,35 @@
         }
     });
 })();
+
+
+/* 10. Menu mục lục di động trên trang cưới và nút thu gọn thanh sửa trực tiếp */
+(function () {
+    'use strict';
+
+    const wdToggle = document.querySelector('[data-wd-menu-toggle]');
+    const wdMenu = document.getElementById('wd-mobile-nav');
+    if (wdToggle && wdMenu) {
+        wdToggle.addEventListener('click', () => {
+            const nextHidden = !wdMenu.hidden;
+            wdMenu.hidden = nextHidden;
+            wdToggle.setAttribute('aria-expanded', nextHidden ? 'false' : 'true');
+        });
+        wdMenu.querySelectorAll('a').forEach((a) => {
+            a.addEventListener('click', () => {
+                wdMenu.hidden = true;
+                wdToggle.setAttribute('aria-expanded', 'false');
+            });
+        });
+    }
+
+    const dockCollapse = document.querySelector('[data-dock-collapse]');
+    const dock = document.getElementById('ic-editor-dock');
+    if (dockCollapse && dock) {
+        dockCollapse.addEventListener('click', () => {
+            const collapsed = dock.classList.toggle('is-collapsed');
+            dockCollapse.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            dockCollapse.textContent = collapsed ? 'Mở thanh sửa' : 'Thu gọn';
+        });
+    }
+})();

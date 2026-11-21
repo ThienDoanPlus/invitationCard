@@ -263,3 +263,35 @@ a:hover {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Chuẩn hóa hiển thị thích ứng đa thiết bị (Web, Tablet, Mobile 360px-430px & iOS Safe Area) */
+html,
+body {
+    overflow-x: clip;
+}
+
+body {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (max-width: 640px) {
+    .container,
+    .container-narrow {
+        width: calc(100% - 24px);
+    }
+
+    /* Chống trình duyệt iOS Safari tự phóng to khi chạm vào ô nhập liệu */
+    .field input,
+    .field select,
+    .field textarea {
+        font-size: 16px;
+        min-height: 44px;
+    }
+
+    .ic-toast {
+        max-width: calc(100vw - 24px);
+        text-align: center;
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    }
+}

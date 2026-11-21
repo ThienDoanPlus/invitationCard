@@ -23,7 +23,7 @@ $navItems = [
 <html lang="vi">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="<?= $e($csrfToken()) ?>">
     <title><?= $e($title) ?> - invitationCard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,10 +34,14 @@ $navItems = [
     <link rel="stylesheet" href="<?= $e($asset('assets/css/print.css')) ?>" media="print">
 </head>
 <body class="admin-body">
-    <aside class="admin-sidebar no-print">
-        <div class="admin-brand">
-            <a href="/admin" class="brand-mark">invitationCard</a>
-            <p class="brand-sub">Đoan &amp; Tuyết Anh</p>
+    <div class="admin-backdrop no-print" data-admin-backdrop hidden></div>
+    <aside class="admin-sidebar no-print" id="admin-sidebar">
+        <div class="admin-brand admin-brand-row">
+            <div>
+                <a href="/admin" class="brand-mark">invitationCard</a>
+                <p class="brand-sub">Đoan &amp; Tuyết Anh</p>
+            </div>
+            <button type="button" class="admin-drawer-close" data-admin-drawer-close aria-label="Đóng thanh điều hướng">&times;</button>
         </div>
         <nav class="admin-nav" aria-label="Điều hướng quản trị">
             <?php foreach ($navItems as $key => $item): ?>
@@ -59,7 +63,8 @@ $navItems = [
 
     <div class="admin-main">
         <header class="admin-topbar no-print">
-            <div>
+            <div class="admin-topbar-left">
+                <button type="button" class="admin-menu-btn" data-admin-drawer-open aria-controls="admin-sidebar" aria-expanded="false">Menu</button>
                 <h1 class="admin-page-title"><?= $e($title) ?></h1>
             </div>
             <div class="admin-topbar-actions">

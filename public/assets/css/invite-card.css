@@ -514,3 +514,67 @@
 .style-zen-letter .arch-sheet-inner { border-radius: 6px; }
 .style-velvet-rose-box .env-door { background: linear-gradient(160deg, #981d38, #630f22); }
 .style-emerald-box .env-door { background: linear-gradient(160deg, #17664d, #0d3f2f); }
+
+
+/* Thích ứng màn hình di động nhỏ & Zalo/iOS WebView cho Thiệp mời 3D */
+@media (max-width: 480px) {
+    .invite-overlay {
+        padding: 12px;
+        align-items: start;
+    }
+
+    .invite-envelope {
+        width: min(320px, 100%);
+        min-height: 416px;
+    }
+
+    .env-belly-band {
+        bottom: 42px;
+        padding: 28px 16px 18px;
+    }
+
+    .band-guest {
+        font-size: 1.2rem;
+    }
+
+    .invite-arch-sheet {
+        border-radius: 150px 150px 12px 12px;
+        padding: 8px;
+        max-height: calc(100dvh - 76px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .arch-sheet-inner {
+        border-radius: 142px 142px 8px 8px;
+        padding: 24px 16px 20px;
+    }
+
+    .sheet-couple {
+        font-size: 1.4rem;
+    }
+
+    .sheet-date-pipes {
+        font-size: 1.3rem;
+        gap: 9px;
+    }
+
+    .card-rsvp-btns {
+        flex-direction: column;
+    }
+
+    .card-rsvp-btns .btn {
+        width: 100%;
+    }
+
+    .reopen-card-fab {
+        left: 12px;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        padding: 8px 14px;
+        font-size: 0.76rem;
+    }
+
+    .reopen-card-fab.has-editor-dock {
+        bottom: calc(142px + env(safe-area-inset-bottom, 0px));
+    }
+}

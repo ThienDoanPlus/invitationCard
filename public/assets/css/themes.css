@@ -311,6 +311,13 @@
     color: #f7e3b5;
 }
 
+[data-theme="song-hy"] .site-header--editorial .wd-menu-toggle,
+[data-theme="song-hy"] .site-header--editorial .lang-select {
+    background: rgba(255, 250, 240, 0.12);
+    color: #f7e3b5;
+    border-color: rgba(226, 184, 101, 0.52);
+}
+
 [data-theme="song-hy"] .site-header--editorial .monogram-crest {
     color: #f7e3b5;
     border-color: #e2b865;

@@ -2077,3 +2077,214 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Thích ứng Web / Tablet / Mobile (360px-430px) cho Trang cưới công khai & Thanh chỉnh sửa */
+.wd-menu-toggle {
+    display: none;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font: 600 0.76rem/1 var(--font-sans);
+    min-height: 34px;
+    cursor: pointer;
+}
+
+.wd-mobile-nav {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 12px 14px 14px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.wd-mobile-nav[hidden] {
+    display: none;
+}
+
+.wd-mobile-nav a {
+    padding: 9px 10px;
+    border-radius: 8px;
+    background: var(--surface-soft);
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+}
+
+.dock-collapse-btn {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f4f4f5;
+    font: 500 0.74rem/1 var(--font-sans);
+    cursor: pointer;
+}
+
+.editor-dock.is-collapsed .dock-actions,
+.editor-dock.is-collapsed .editor-theme-strip,
+.editor-dock.is-collapsed .dock-tip {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .wd-menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .monogram-crest {
+        width: 42px;
+        height: 42px;
+        font-size: 0.72rem;
+    }
+
+    .events-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .hero-section--framed {
+        padding: 16px 10px 38px;
+    }
+
+    .hero-luxury-frame {
+        padding: 32px 14px 36px;
+    }
+
+    .corner-bracket {
+        width: 16px;
+        height: 16px;
+    }
+
+    .cb-tl { top: 8px; left: 8px; }
+    .cb-tr { top: 8px; right: 8px; }
+    .cb-bl { bottom: 8px; left: 8px; }
+    .cb-br { bottom: 8px; right: 8px; }
+
+    .hero-names {
+        font-size: clamp(1.9rem, 8.6vw, 2.6rem);
+        gap: 4px 10px;
+        overflow-wrap: anywhere;
+    }
+
+    .hero-date-main {
+        font-size: 1.05rem;
+        letter-spacing: 0.08em;
+    }
+
+    .hero-cta-row,
+    .ceremony-actions,
+    .event-actions,
+    .gift-quick-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .hero-cta-row .btn,
+    .ceremony-actions .btn,
+    .event-actions .btn,
+    .gift-quick-actions .btn {
+        width: 100%;
+    }
+
+    .person-card,
+    .person-card--editorial,
+    .card-panel,
+    .gift-card,
+    .wish-card {
+        padding: 22px 16px;
+    }
+
+    .ceremony-arch-col {
+        padding: 22px 18px;
+    }
+
+    .ceremony-info-col {
+        padding: 28px 16px;
+    }
+
+    .date-editorial-lockup {
+        gap: 10px;
+    }
+
+    .countdown-envelopes {
+        width: 100%;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .cd-env-tile {
+        padding: 14px 4px 10px;
+    }
+
+    .cd-env-tile strong {
+        font-size: 1.25rem;
+    }
+
+    .photo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .quote-fullbleed {
+        min-height: 240px;
+        padding: 52px 16px;
+    }
+
+    .floating-right-stack {
+        right: 12px;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        gap: 8px;
+    }
+
+    .floating-right-stack.has-editor-dock {
+        bottom: calc(142px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .fab-pill,
+    .music-btn {
+        padding: 8px 13px;
+        font-size: 0.76rem;
+    }
+
+    .fx-popover {
+        width: min(236px, calc(100vw - 24px));
+    }
+
+    .editor-dock {
+        padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .editor-dock .dock-tip {
+        display: none;
+    }
+
+    .dock-actions {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 2px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .dock-actions > * {
+        flex: 0 0 auto;
+    }
+
+    .onboarding-float {
+        left: 12px;
+        bottom: calc(142px + env(safe-area-inset-bottom, 0px));
+        width: min(240px, calc(100vw - 132px));
+    }
+
+    .site-footer.has-editor-dock {
+        padding-bottom: 180px;
+    }
+}

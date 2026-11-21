@@ -48,3 +48,25 @@
         });
     });
 })();
+
+
+/* Menu điều hướng di động trên Trang chủ giới thiệu */
+(function () {
+    'use strict';
+    const toggle = document.querySelector('[data-lp-menu-toggle]');
+    const menu = document.getElementById('lp-mobile-nav');
+    if (!toggle || !menu) return;
+
+    const closeMenu = () => {
+        menu.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+    };
+
+    toggle.addEventListener('click', () => {
+        const nextHidden = !menu.hidden;
+        menu.hidden = nextHidden;
+        toggle.setAttribute('aria-expanded', nextHidden ? 'false' : 'true');
+    });
+
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeMenu));
+})();

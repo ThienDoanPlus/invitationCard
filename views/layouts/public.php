@@ -12,7 +12,7 @@ $activeTheme = $theme ?? ($settings['theme'] ?? 'hoang-kim');
 <html lang="<?= $e($lang->code()) ?>" data-theme="<?= $e($activeTheme) ?>">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="<?= $e($csrfToken()) ?>">
     <title><?= $e($title) ?></title>
     <meta name="description" content="Thiệp cưới trực tuyến - <?= $e(($settings['groom_name'] ?? '') . ' & ' . ($settings['bride_name'] ?? '')) ?>">

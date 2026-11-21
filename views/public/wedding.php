@@ -188,9 +188,19 @@ $primaryEvent = $events[0] ?? null;
                 <?php if (!empty($adminUser)): ?>
                     <a href="/admin" class="nav-admin-link"><?= $e($lang->t('Quản trị')) ?></a>
                 <?php endif; ?>
+                <button type="button" class="wd-menu-toggle" data-wd-menu-toggle aria-expanded="false" aria-controls="wd-mobile-nav">Mục lục</button>
             </div>
         </div>
     </div>
+    <nav class="wd-mobile-nav" id="wd-mobile-nav" hidden aria-label="Mục lục di động">
+        <?php if ($isBlockOn('couple') || $editMode): ?><a href="#cap-doi">Cặp đôi</a><?php endif; ?>
+        <?php if ($isBlockOn('story') || $editMode): ?><a href="#cau-chuyen">Chuyện tình</a><?php endif; ?>
+        <?php if ($isBlockOn('events') || $editMode): ?><a href="#le-cuoi">Lễ cưới</a><a href="#lich-trinh">Địa điểm</a><?php endif; ?>
+        <?php if ($isBlockOn('gallery') || $editMode): ?><a href="#album">Album</a><?php endif; ?>
+        <?php if (($isBlockOn('guest_photos') && ($settings['guest_upload_enabled'] ?? '1') === '1') || $editMode): ?><a href="#anh-khach">Gửi ảnh</a><?php endif; ?>
+        <?php if (($isBlockOn('rsvp_wishes') && ($settings['rsvp_enabled'] ?? '1') === '1') || $editMode): ?><a href="#xac-nhan">Xác nhận</a><a href="#loi-chuc">Lời chúc</a><?php endif; ?>
+        <?php if (($isBlockOn('gift') && $giftAccounts !== []) || $editMode): ?><a href="#mung-cuoi">Mừng cưới</a><?php endif; ?>
+    </nav>
 </header>
 
 <main id="dau-trang">
@@ -962,9 +972,10 @@ $primaryEvent = $events[0] ?? null;
 </aside>
 <?php endif; ?>
 
-<div class="editor-dock" role="region" aria-label="Thanh tùy chỉnh trực tiếp trang cưới">
+<div class="editor-dock" id="ic-editor-dock" role="region" aria-label="Thanh tùy chỉnh trực tiếp trang cưới">
     <div class="editor-dock-top">
         <div class="dock-status">
+            <button type="button" class="dock-collapse-btn" data-dock-collapse aria-expanded="true">Thu gọn</button>
             <button type="button" class="dock-pub-btn <?= empty($hasUnpublishedChanges) ? 'is-live' : 'has-draft' ?>" id="editor-publish-now">
                 <?= empty($hasUnpublishedChanges) ? 'Khách đang xem bản này' : 'Xuất bản bản nháp ngay' ?>
             </button>
