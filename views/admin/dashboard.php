@@ -30,7 +30,7 @@ $pendPct = max(0, 100 - $yesPct - $noPct);
         <div class="muted">Khách mời hiện vẫn thấy phiên bản đã xuất bản gần nhất cho tới khi bạn bấm Xuất bản.</div>
     </div>
     <div class="row-actions">
-        <a href="/" target="_blank" class="btn btn-outline btn-sm">Kiểm tra bản nháp</a>
+        <a href="/thiep-cuoi" target="_blank" class="btn btn-outline btn-sm">Kiểm tra bản nháp</a>
         <form method="post" action="/admin/content/publish">
             <?= $csrf() ?>
             <button type="submit" class="btn btn-primary btn-sm">Xuất bản ngay</button>
@@ -86,8 +86,8 @@ $pendPct = max(0, 100 - $yesPct - $noPct);
         <div class="quick-link-box">
             <p class="field-label">Đường dẫn trang cưới chính thức</p>
             <div class="copy-row">
-                <input type="text" readonly value="<?= $e($baseUrl . '/') ?>">
-                <button type="button" class="btn btn-outline btn-sm" data-copy-text="<?= $e($baseUrl . '/') ?>">Sao chép</button>
+                <input type="text" readonly value="<?= $e($baseUrl . '/thiep-cuoi') ?>">
+                <button type="button" class="btn btn-outline btn-sm" data-copy-text="<?= $e($baseUrl . '/thiep-cuoi') ?>">Sao chép</button>
             </div>
         </div>
     </section>

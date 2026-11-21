@@ -47,7 +47,8 @@ $navItems = [
             <?php endforeach; ?>
         </nav>
         <div class="admin-sidebar-footer">
-            <a href="/" target="_blank" class="btn btn-outline btn-sm btn-block">Mở trang sửa trực tiếp</a>
+            <a href="/thiep-cuoi" target="_blank" class="btn btn-outline btn-sm btn-block">Mở trang sửa trực tiếp</a>
+            <a href="/" target="_blank" class="btn btn-ghost btn-sm btn-block">Trang giới thiệu (40 mẫu)</a>
             <a href="/trinh-chieu" target="_blank" class="btn btn-outline btn-sm btn-block">Mở màn trình chiếu</a>
             <form method="post" action="/admin/logout">
                 <?= $csrf() ?>

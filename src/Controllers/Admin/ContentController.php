@@ -146,7 +146,7 @@ final class ContentController extends Controller
         }
 
         $this->app->session()->flash('success', 'Đã xuất bản trang cưới cho khách mời.');
-        Response::redirect('/');
+        Response::redirect('/thiep-cuoi');
     }
 
     public function uploadSlotImage(): void

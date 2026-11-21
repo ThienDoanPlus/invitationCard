@@ -74,9 +74,9 @@ final class HomeController extends Controller
         if ($hash !== '' && password_verify($password, $hash)) {
             $limiter->clear('site_unlock', $ip);
             $this->app->session()->set('site_unlocked', true);
-            $next = $this->request->input('next', '/');
+            $next = $this->request->input('next', '/thiep-cuoi');
             if (!str_starts_with($next, '/') || str_starts_with($next, '//')) {
-                $next = '/';
+                $next = '/thiep-cuoi';
             }
             Response::redirect($next);
         }

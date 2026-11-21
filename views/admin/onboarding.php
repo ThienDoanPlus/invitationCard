@@ -30,7 +30,7 @@
             </label>
             <div class="row-actions">
                 <button type="submit" class="btn btn-primary">Khởi tạo bản nháp &amp; Vào chỉnh sửa trực tiếp</button>
-                <a href="/" class="btn btn-outline">Mở trang sửa ngay</a>
+                <a href="/thiep-cuoi" class="btn btn-outline">Mở trang sửa ngay</a>
             </div>
         </form>
     </section>

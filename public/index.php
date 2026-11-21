@@ -15,6 +15,7 @@ use InvitationCard\Controllers\Admin\TableAdminController;
 use InvitationCard\Controllers\AuthController;
 use InvitationCard\Controllers\GuestController;
 use InvitationCard\Controllers\HomeController;
+use InvitationCard\Controllers\LandingController;
 use InvitationCard\Controllers\SlideshowController;
 use InvitationCard\Core\App;
 use InvitationCard\Core\Autoloader;
@@ -54,8 +55,12 @@ set_exception_handler(static function (\Throwable $e) use ($app): void {
 
 $router = new Router();
 
-// Tuyến đường công khai và API khách mời
-$router->get('/', [HomeController::class, 'index']);
+// Tuyến đường trang chủ giới thiệu sản phẩm, cẩm nang cưới và trang cưới chính
+$router->get('/', [LandingController::class, 'index']);
+$router->get('/thiep-cuoi', [HomeController::class, 'index']);
+$router->get('/demo', [HomeController::class, 'index']);
+$router->get('/cam-nang', [LandingController::class, 'guideIndex']);
+$router->get('/cam-nang/{slug}', [LandingController::class, 'guideDetail']);
 $router->get('/health', [HomeController::class, 'health']);
 $router->get('/moi/{slug}', [HomeController::class, 'invite']);
 $router->post('/unlock', [HomeController::class, 'unlockSite']);

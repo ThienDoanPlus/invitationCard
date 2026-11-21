@@ -502,3 +502,15 @@
 .style-editorial-issue .invite-arch-sheet,
 .style-editorial-issue .arch-sheet-inner { border-radius: 2px; border-width: 2px; }
 .style-mediterranean-arch .env-door { background: linear-gradient(180deg, #1f6fa8, #134a73); }
+
+.style-pearl-box .env-door { background: linear-gradient(160deg, #ede6db, #d8cdbe); }
+.style-pearl-box .env-door-inner { border-color: rgba(130, 112, 92, 0.45); }
+.style-cinema-ticket .env-door { background: linear-gradient(180deg, #221c17, #120f0c); }
+.style-cinema-ticket .invite-arch-sheet,
+.style-cinema-ticket .arch-sheet-inner { border-radius: 8px; border-style: dashed; }
+.style-provence-postcard .env-door { background: linear-gradient(180deg, #866ea3, #634d7e); }
+.style-zen-letter .env-door { background: linear-gradient(180deg, #8d8272, #6b6154); }
+.style-zen-letter .invite-arch-sheet,
+.style-zen-letter .arch-sheet-inner { border-radius: 6px; }
+.style-velvet-rose-box .env-door { background: linear-gradient(160deg, #981d38, #630f22); }
+.style-emerald-box .env-door { background: linear-gradient(160deg, #17664d, #0d3f2f); }

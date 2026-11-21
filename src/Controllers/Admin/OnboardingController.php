@@ -29,16 +29,17 @@ final class OnboardingController extends Controller
             );
             if ($result['ok']) {
                 $this->app->session()->flash('success', 'Đã khởi tạo bản nháp trang cưới kèm đủ 8 khối nội dung và ngày Âm lịch tự động.');
-                Response::redirect('/');
+                Response::redirect('/thiep-cuoi');
             }
             $error = (string) ($result['error'] ?? 'Không thể khởi tạo trang cưới.');
         }
 
         $this->view('admin/onboarding', [
             'title' => 'Khởi tạo nhanh trang cưới',
-            'activeNav' => 'dashboard',
+            'activeNav' => 'onboarding',
             'error' => $error,
             'draft' => $draft,
+            'checklist' => $siteConfig->onboardingChecklist(),
         ], 'admin');
     }
 }

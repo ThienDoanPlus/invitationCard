@@ -513,3 +513,115 @@
     --accent-contrast: #ffffff;
     --border: rgba(30, 96, 145, 0.22);
 }
+
+
+/* ==========================================================================
+   NHÓM 3: 10 GIAO DIỆN CAO CẤP (21-30 BẢN ONLINE)
+   ========================================================================== */
+[data-theme="gatsby"] {
+    --bg: #121318;
+    --surface: #1b1d24;
+    --surface-soft: #232631;
+    --text: #f5ebd6;
+    --text-muted: #bfb195;
+    --accent: #d4af37;
+    --accent-dark: #a68521;
+    --accent-contrast: #121318;
+    --border: rgba(212, 175, 55, 0.32);
+}
+
+[data-theme="cung-dinh"] {
+    --bg: #24080b;
+    --surface: #330d12;
+    --surface-soft: #431219;
+    --text: #f9ead0;
+    --text-muted: #d6b88e;
+    --accent: #d9a74a;
+    --accent-dark: #8e151a;
+    --accent-contrast: #24080b;
+    --border: rgba(217, 167, 74, 0.38);
+}
+
+[data-theme="ngoc-trai"] {
+    --bg: #faf8f5;
+    --surface: #ffffff;
+    --surface-soft: #f2eee8;
+    --text: #2f2a25;
+    --text-muted: #766d63;
+    --accent: #9e8c7a;
+    --accent-dark: #7a6a5a;
+    --accent-contrast: #ffffff;
+    --border: rgba(158, 140, 122, 0.25);
+}
+
+[data-theme="dien-anh"] {
+    --bg: #161310;
+    --surface: #211c17;
+    --surface-soft: #2c251f;
+    --text: #f4ece1;
+    --text-muted: #b9aa96;
+    --accent: #c9963b;
+    --accent-dark: #9b7025;
+    --accent-contrast: #161310;
+    --border: rgba(201, 150, 59, 0.3);
+}
+
+[data-theme="provence"] {
+    --bg: #fbf8f3;
+    --surface: #ffffff;
+    --surface-soft: #f2ecf6;
+    --text: #2f2438;
+    --text-muted: #6e5f7a;
+    --accent: #7c6599;
+    --accent-dark: #5e4978;
+    --accent-contrast: #ffffff;
+    --border: rgba(124, 101, 153, 0.24);
+}
+
+[data-theme="thien"] {
+    --bg: #f4f1ea;
+    --surface: #fbf9f5;
+    --surface-soft: #e9e4da;
+    --text: #2b2722;
+    --text-muted: #6c645a;
+    --accent: #6e6356;
+    --accent-dark: #4f463c;
+    --accent-contrast: #ffffff;
+    --border: rgba(110, 99, 86, 0.22);
+}
+
+[data-theme="hong-nhung"] {
+    --bg: #fff7f9;
+    --surface: #ffffff;
+    --surface-soft: #f9e6ec;
+    --text: #38131d;
+    --text-muted: #7d4a58;
+    --accent: #8a1c33;
+    --accent-dark: #661123;
+    --accent-contrast: #fff7f9;
+    --border: rgba(138, 28, 51, 0.24);
+}
+
+[data-theme="pha-le"] {
+    --bg: #f2f6fa;
+    --surface: rgba(255, 255, 255, 0.84);
+    --surface-soft: #e6eef6;
+    --text: #1c2c3d;
+    --text-muted: #586f85;
+    --accent: #5c7c99;
+    --accent-dark: #3f5b75;
+    --accent-contrast: #ffffff;
+    --border: rgba(92, 124, 153, 0.24);
+}
+
+[data-theme="luc-bao"] {
+    --bg: #f3f8f5;
+    --surface: #ffffff;
+    --surface-soft: #e4f0ea;
+    --text: #112921;
+    --text-muted: #4b6d61;
+    --accent: #145a44;
+    --accent-dark: #0c3e2e;
+    --accent-contrast: #f4e6c2;
+    --border: rgba(20, 90, 68, 0.25);
+}

@@ -205,7 +205,7 @@ $defaultTemplate = 'Trân trọng kính mời {xung_ho} {ten} đến chung vui t
 <section class="panel" style="margin-top:20px">
     <div class="panel-head">
         <h2>Chọn nhanh 20 phong cách phong bì thiệp mở đầu</h2>
-        <a href="/?xem=khach" target="_blank" class="btn btn-outline btn-sm">Xem thử thiệp hiện tại</a>
+        <a href="/thiep-cuoi?xem=khach" target="_blank" class="btn btn-outline btn-sm">Xem thử thiệp hiện tại</a>
     </div>
     <form method="post" action="/admin/content/appearance">
         <?= $csrf() ?>
@@ -217,7 +217,7 @@ $defaultTemplate = 'Trân trọng kính mời {xung_ho} {ten} đến chung vui t
                         <input type="radio" name="card_style" value="<?= $e($cKey) ?>" <?= $curCard === $cKey ? 'checked' : '' ?>>
                         <span><?= $e($cLabel) ?></span>
                     </span>
-                    <a href="/?mau=<?= $e(rawurlencode($cKey)) ?>&amp;xem=khach" target="_blank" class="btn btn-ghost btn-xs" style="align-self:flex-start">Xem thử mẫu này</a>
+                    <a href="/thiep-cuoi?mau=<?= $e(rawurlencode($cKey)) ?>&amp;xem=khach" target="_blank" class="btn btn-ghost btn-xs" style="align-self:flex-start">Xem thử mẫu này</a>
                 </label>
             <?php endforeach; ?>
         </div>

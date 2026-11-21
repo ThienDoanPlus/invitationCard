@@ -8,8 +8,8 @@ use InvitationCard\Services\ImageService;
 ?>
 <header class="site-header">
     <div class="container header-inner">
-        <a href="/" class="monogram-link"><span class="monogram-text">Đ &amp; A</span></a>
-        <a href="/" class="btn btn-outline btn-sm">Quay lại trang cưới</a>
+        <a href="/thiep-cuoi" class="monogram-link"><span class="monogram-text">Đ &amp; A</span></a>
+        <a href="/thiep-cuoi" class="btn btn-outline btn-sm">Quay lại trang cưới</a>
     </div>
 </header>
 

@@ -23,6 +23,7 @@ $activeTheme = $theme ?? ($settings['theme'] ?? 'hoang-kim');
     <link rel="stylesheet" href="<?= $e($asset('assets/css/wedding.css')) ?>">
     <link rel="stylesheet" href="<?= $e($asset('assets/css/themes.css')) ?>">
     <link rel="stylesheet" href="<?= $e($asset('assets/css/invite-card.css')) ?>">
+    <link rel="stylesheet" href="<?= $e($asset('assets/css/landing.css')) ?>">
 </head>
 <body class="<?= !empty($editMode) ? 'is-edit-mode' : '' ?>">
     <?php if (!empty($flash)): ?>
@@ -40,6 +41,7 @@ $activeTheme = $theme ?? ($settings['theme'] ?? 'hoang-kim');
     <script src="<?= $e($asset('assets/js/qr.js')) ?>" defer></script>
     <script src="<?= $e($asset('assets/js/invite-card.js')) ?>" defer></script>
     <script src="<?= $e($asset('assets/js/wedding.js')) ?>" defer></script>
+    <script src="<?= $e($asset('assets/js/landing.js')) ?>" defer></script>
     <?php if (!empty($editMode)): ?>
         <script src="<?= $e($asset('assets/js/editor.js')) ?>" defer></script>
     <?php endif; ?>
