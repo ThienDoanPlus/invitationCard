@@ -5,10 +5,14 @@
 /** @var callable $e */
 
 use InvitationCard\Services\ImageService;
+use InvitationCard\Services\SanitizerService;
+
+$alGroomInit = SanitizerService::extractInitial((string) ($settings['groom_name'] ?? 'Nguyễn Thiện Đoan'), 'Đ');
+$alBrideInit = SanitizerService::extractInitial((string) ($settings['bride_name'] ?? 'Nguyễn Thị Tuyết Anh'), 'A');
 ?>
 <header class="site-header">
     <div class="container header-inner">
-        <a href="/" class="monogram-link"><span class="monogram-text">Đ &amp; A</span></a>
+        <a href="/thiep-cuoi" class="monogram-link"><span class="monogram-text"><?= $e($alGroomInit . ' & ' . $alBrideInit) ?></span></a>
         <div class="header-actions">
             <a href="/" class="btn btn-outline btn-sm">Quay lại trang cưới</a>
             <?php if (($settings['album_download_enabled'] ?? '1') === '1' && $photos !== []): ?>

@@ -22,8 +22,7 @@ $dateTs = $weddingDate !== '' ? strtotime($weddingDate) : false;
 $dayNum = $dateTs ? date('d', $dateTs) : '20';
 $monthNum = $dateTs ? date('m', $dateTs) : '12';
 $yearNum = $dateTs ? date('Y', $dateTs) : '2026';
-$weekdaysVi = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
-$weekdayLabel = $dateTs ? $weekdaysVi[(int) date('w', $dateTs)] : 'Chủ nhật';
+$weekdayLabel = $lang->weekdayName($dateTs ? (int) date('w', $dateTs) : 0);
 $primaryEvent = $events[0] ?? null;
 $rsvpStatus = (string) ($invite['status'] ?? 'pending');
 $rsvpGuests = (int) ($invite['guests'] ?? 1);
@@ -63,7 +62,7 @@ $vipGuestDisplay = $invite !== null ? $voice['display_name'] : 'Quý khách';
 
                 <div class="env-belly-band" data-open-cover>
                     <button type="button" class="wax-seal-btn" data-open-cover aria-label="<?= $e($lang->t('hero.open_card')) ?>">
-                        <span><?= $e($cardGroomInit . ' & ' . $cardBrideInit) ?></span>
+                        <span><span data-mono-groom><?= $e($cardGroomInit) ?></span> &amp; <span data-mono-bride><?= $e($cardBrideInit) ?></span></span>
                     </button>
                     <p class="band-kicker"><?= $e($lang->t('card.to')) ?></p>
                     <p class="band-guest"><?= $e($guestTitle) ?></p>
@@ -88,7 +87,7 @@ $vipGuestDisplay = $invite !== null ? $voice['display_name'] : 'Quý khách';
                             <path d="M78 14 C85 8, 95 8, 102 14 C95 20, 85 20, 78 14 Z"/>
                             <circle cx="90" cy="14" r="2.2" fill="currentColor"/>
                         </svg>
-                        <div class="sheet-crest" aria-hidden="true"><span><?= $e($cardGroomInit . ' & ' . $cardBrideInit) ?></span></div>
+                        <div class="sheet-crest" aria-hidden="true"><span><span data-mono-groom><?= $e($cardGroomInit) ?></span> &amp; <span data-mono-bride><?= $e($cardBrideInit) ?></span></span></div>
                     <?php endif; ?>
 
                     <p class="sheet-kicker"><?= $e($lang->t('card.cordially')) ?></p>
@@ -98,7 +97,7 @@ $vipGuestDisplay = $invite !== null ? $voice['display_name'] : 'Quý khách';
                     <div class="sheet-divider" aria-hidden="true"></div>
 
                     <p class="sheet-ceremony-label"><?= $e($lang->t('hero.ceremony')) ?></p>
-                    <h2 class="sheet-couple"><?= $e($groom) ?> <span>&amp;</span> <?= $e($bride) ?></h2>
+                    <h2 class="sheet-couple"><b style="font-weight:inherit" data-mirror-field="groom_name"><?= $e($groom) ?></b> <span>&amp;</span> <b style="font-weight:inherit" data-mirror-field="bride_name"><?= $e($bride) ?></b></h2>
 
                     <p class="sheet-time-line"><?= $e($weekdayLabel) ?> &middot; <?= $e($weddingTime) ?></p>
                     <div class="sheet-date-pipes" aria-label="<?= $e($formattedDate) ?>">

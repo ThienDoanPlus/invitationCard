@@ -2,7 +2,7 @@
 .lp-header {
     position: sticky;
     top: 0;
-    z-index: 50;
+    z-index: 140;
     background: rgba(251, 248, 242, 0.92);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid rgba(140, 110, 74, 0.18);

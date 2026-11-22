@@ -112,6 +112,24 @@ final class Localization
     }
 
     /**
+     * Trả về tên thứ trong tuần theo ngôn ngữ hiện tại (0 = Chủ nhật .. 6 = Thứ bảy).
+     */
+    public function weekdayName(int $dayOfWeek): string
+    {
+        $map = [
+            'vi' => ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'],
+            'en' => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+            'zh' => ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'],
+            'th' => ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'],
+            'lo' => ['ວັນອາທິດ', 'ວັນຈັນ', 'ວັນອັງຄານ', 'ວັນພຸດ', 'ວັນພະຫັດ', 'ວັນສຸກ', 'ວັນເສົາ'],
+            'fr' => ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'],
+        ];
+        $list = $map[$this->locale] ?? $map['vi'];
+
+        return $list[$dayOfWeek % 7] ?? $list[0];
+    }
+
+    /**
      * Dịch theo khóa i18n chuẩn (ví dụ `nav.couple`) hoặc cụm từ tiếng Việt cũ, hỗ trợ tham số `{param}`.
      *
      * @param array<string, string|int> $params

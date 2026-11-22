@@ -30,30 +30,59 @@
         return res.ok;
     }
 
+    function extractInitial(fullName, fallback) {
+        const clean = String(fullName || '').trim();
+        if (!clean) return fallback;
+        const parts = clean.split(/\s+/).filter(Boolean);
+        const word = parts.length ? parts[parts.length - 1] : clean;
+        const match = word.match(/\p{L}/u);
+        const ch = match ? match[0] : Array.from(word)[0];
+        return ch ? ch.toLocaleUpperCase('vi-VN') : fallback;
+    }
+
+    function syncCoupleIdentity(field, value, sourceEl) {
+        if (field !== 'groom_name' && field !== 'bride_name') return;
+        const isGroom = field === 'groom_name';
+        const initial = extractInitial(value, isGroom ? 'Đ' : 'A');
+        const monoSel = isGroom ? '[data-mono-groom]' : '[data-mono-bride]';
+        document.querySelectorAll(monoSel).forEach((node) => {
+            node.textContent = initial;
+        });
+        document.querySelectorAll(`[data-inline-field="${field}"], [data-mirror-field="${field}"]`).forEach((node) => {
+            if (node === sourceEl || node === document.activeElement) return;
+            node.textContent = value;
+        });
+    }
+
     // 1. Tự động lưu bản nháp với debounce 800ms cho các trường văn bản inline (FR-02)
     document.querySelectorAll('[data-inline-field]').forEach((el) => {
+        const fieldName = el.getAttribute('data-inline-field') || '';
         let lastSaved = el.textContent.trim();
         let timer = 0;
 
         const commit = async () => {
             clearTimeout(timer);
             const updated = el.textContent.trim();
+            syncCoupleIdentity(fieldName, updated, el);
             if (updated === lastSaved) return;
             const fd = new FormData();
-            fd.append('field', el.getAttribute('data-inline-field') || '');
+            fd.append('field', fieldName);
             fd.append('value', updated);
             const res = await window.IC.postForm('/admin/content/inline', fd);
             if (res.ok) {
                 lastSaved = res.value !== undefined ? String(res.value) : updated;
+                syncCoupleIdentity(fieldName, lastSaved, el);
                 markUnpublished(Boolean(res.unpublished));
                 window.IC.showToast('Đã tự động lưu vào bản nháp.');
             } else {
                 el.textContent = lastSaved;
+                syncCoupleIdentity(fieldName, lastSaved, el);
                 window.IC.showToast(res.error || 'Không thể lưu nội dung.');
             }
         };
 
         el.addEventListener('input', () => {
+            syncCoupleIdentity(fieldName, el.textContent.trim(), el);
             clearTimeout(timer);
             timer = setTimeout(commit, 800);
         });
@@ -103,7 +132,12 @@
                 }
             }
 
-            await saveAppearance(patch);
+            const saved = await saveAppearance(patch);
+            if (saved) {
+                const nextUrl = new URL(window.location.href);
+                nextUrl.searchParams.delete('theme');
+                window.location.assign(nextUrl.toString());
+            }
         });
     });
 

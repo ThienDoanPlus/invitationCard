@@ -2,7 +2,7 @@
 .site-header {
     position: sticky;
     top: 0;
-    z-index: 40;
+    z-index: 140;
     background: color-mix(in srgb, var(--bg) 88%, transparent);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
@@ -1533,8 +1533,8 @@
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    border: 1px solid color-mix(in srgb, var(--accent) 65%, #d4af64);
-    box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 4px color-mix(in srgb, var(--accent) 32%, #d4af64);
+    border: 1px solid color-mix(in srgb, var(--accent) 72%, transparent);
+    box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 4px color-mix(in srgb, var(--accent) 34%, transparent);
     display: grid;
     place-items: center;
     font-family: var(--font-display);
@@ -1557,7 +1557,7 @@
     width: 22px;
     height: 22px;
     pointer-events: none;
-    border-color: color-mix(in srgb, var(--accent) 60%, #d4af64);
+    border-color: color-mix(in srgb, var(--accent) 65%, transparent);
     border-style: solid;
     border-width: 0;
 }
@@ -1576,8 +1576,8 @@
     max-width: 1080px;
     margin: 0 auto;
     padding: clamp(40px, 6vw, 74px) clamp(18px, 4vw, 48px);
-    border: 1px solid color-mix(in srgb, var(--accent) 36%, #d4af64);
-    box-shadow: inset 0 0 0 6px var(--bg), inset 0 0 0 7px color-mix(in srgb, var(--accent) 22%, #d4af64);
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+    box-shadow: inset 0 0 0 6px var(--bg), inset 0 0 0 7px color-mix(in srgb, var(--accent) 24%, transparent);
     border-radius: 6px;
 }
 
@@ -1587,7 +1587,7 @@
     margin: 0 auto 28px;
     padding: 9px;
     border-radius: 50%;
-    border: 1px dashed color-mix(in srgb, var(--accent) 62%, #d4af64);
+    border: 1px dashed color-mix(in srgb, var(--accent) 62%, transparent);
     display: grid;
     place-items: center;
 }
@@ -1596,7 +1596,7 @@
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    border: 2px solid color-mix(in srgb, var(--accent) 70%, #d4af64);
+    border: 2px solid color-mix(in srgb, var(--accent) 72%, transparent);
     display: grid;
     place-items: center;
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
@@ -1641,7 +1641,7 @@
     width: 1px;
     flex: 1;
     min-height: 70px;
-    background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 55%, #d4af64), transparent);
+    background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 58%, transparent), transparent);
 }
 
 .couple-center-crest {
@@ -1649,7 +1649,7 @@
     font-family: var(--font-display);
     font-size: 0.85rem;
     color: var(--accent);
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, #d4af64);
+    border: 1px solid color-mix(in srgb, var(--accent) 48%, transparent);
     border-radius: 999px;
     background: var(--surface);
 }
@@ -1676,7 +1676,7 @@
     margin: 0 auto;
     display: grid;
     grid-template-columns: 0.92fr 1.08fr;
-    border: 2px solid color-mix(in srgb, var(--accent) 70%, #d4af64);
+    border: 2px solid color-mix(in srgb, var(--accent) 52%, var(--border));
     border-radius: 10px;
     overflow: hidden;
     box-shadow: var(--shadow-md);
@@ -1685,7 +1685,7 @@
 
 .ceremony-arch-col {
     background:
-        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0 10px, transparent 10px 20px),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 10px, transparent 10px 20px),
         var(--accent-dark, var(--accent));
     padding: 32px 28px;
     display: grid;
@@ -1696,7 +1696,7 @@
     width: min(310px, 100%);
     aspect-ratio: 3 / 4;
     border-radius: 200px 200px 10px 10px;
-    border: 2px solid rgba(242, 210, 145, 0.78);
+    border: 2px solid color-mix(in srgb, var(--accent-contrast) 55%, var(--accent));
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.24);
     display: grid;
     place-items: center;
@@ -1774,7 +1774,7 @@
     display: block;
     width: 1px;
     height: 36px;
-    background: color-mix(in srgb, var(--accent) 50%, #d4af64);
+    background: color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
 .date-col-side {
@@ -1825,7 +1825,7 @@
     right: -10%;
     height: 30px;
     border-radius: 0 0 50% 50%;
-    border-bottom: 1px solid rgba(255, 232, 180, 0.55);
+    border-bottom: 1px solid color-mix(in srgb, var(--accent-contrast) 45%, transparent);
 }
 
 .cd-env-tile strong {
@@ -1859,7 +1859,7 @@
 .venue-card-top {
     width: 100%;
     background: var(--surface);
-    border: 1px solid color-mix(in srgb, var(--accent) 42%, #d4af64);
+    border: 1px solid color-mix(in srgb, var(--accent) 44%, var(--border));
     border-radius: var(--radius-lg);
     padding: 8px;
     box-shadow: var(--shadow-sm);
@@ -1924,7 +1924,7 @@
     display: grid;
     place-items: center;
     overflow: hidden;
-    background: linear-gradient(135deg, var(--accent-dark, var(--accent)), color-mix(in srgb, var(--accent) 65%, #160c09));
+    background: linear-gradient(135deg, var(--accent-dark, var(--accent)), color-mix(in srgb, var(--accent-dark, var(--accent)) 58%, #0e0d0c));
     color: #fffaf0;
     padding: 72px 20px;
 }
@@ -1940,7 +1940,7 @@
 .quote-fullbleed-scrim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(20, 10, 8, 0.56), rgba(20, 10, 8, 0.68));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent-dark, #140a08) 54%, rgba(12, 10, 10, 0.52)), color-mix(in srgb, var(--accent-dark, #140a08) 64%, rgba(12, 10, 10, 0.64)));
 }
 
 .quote-fullbleed-inner {
@@ -1957,7 +1957,7 @@
 .quote-rule {
     width: 96px;
     height: 1px;
-    background: rgba(245, 220, 165, 0.78);
+    background: rgba(255, 255, 255, 0.56);
 }
 
 .quote-fullbleed-text {
@@ -2023,12 +2023,17 @@
 }
 
 /* Chân trang Editorial kèm huy hiệu chữ lồng */
+.site-footer--editorial {
+    background: color-mix(in srgb, var(--surface-soft) 72%, var(--bg));
+}
+
 .site-footer--editorial .footer-crest {
     width: 54px;
     height: 54px;
     margin: 0 auto 14px;
     border-radius: 50%;
-    border: 1px solid color-mix(in srgb, var(--accent) 60%, #d4af64);
+    border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
+    background: var(--surface);
     display: grid;
     place-items: center;
     font-family: var(--font-display);
@@ -2107,25 +2112,47 @@
     border-color: var(--accent);
 }
 
-/* Dải chọn giao diện dạng nút tròn nổi bật trên Visual Studio Dock */
+/* Dải chọn giao diện dạng nút tròn kèm logo vector đặc trưng trên Visual Studio Dock */
 .theme-chip--circle {
     flex-direction: column;
-    padding: 6px 10px;
+    padding: 7px 10px;
     border-radius: 12px;
-    gap: 5px;
-    min-width: 72px;
+    gap: 6px;
+    min-width: 78px;
     text-align: center;
+    transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.theme-chip--circle:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.42);
 }
 
 .theme-swatch--lg {
-    width: 28px;
-    height: 28px;
-    border: 2px solid rgba(255, 255, 255, 0.45);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    border: 1.5px solid rgba(255, 255, 255, 0.42);
+    box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.24), 0 3px 10px rgba(0, 0, 0, 0.22);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.theme-swatch-logo {
+    width: 19px;
+    height: 19px;
+    display: block;
+    flex-shrink: 0;
+}
+
+.theme-chip--circle:hover .theme-swatch--lg {
+    transform: scale(1.06);
 }
 
 .theme-chip--circle.is-active .theme-swatch--lg {
     border-color: #ffffff;
-    box-shadow: 0 0 0 2px var(--accent);
+    box-shadow: 0 0 0 2px var(--accent), 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 @media (max-width: 900px) {

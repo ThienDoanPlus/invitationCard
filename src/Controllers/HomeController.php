@@ -383,7 +383,7 @@ final class HomeController extends Controller
         if ($groomBin !== '' && $groomAcct !== '') {
             $giftAccounts[] = [
                 'side' => 'groom',
-                'label' => 'Mừng cưới Nhà Trai',
+                'label' => $this->lang->t('couple.groom_side'),
                 'bank_name' => $this->settings->get('gift_groom_bank_name', 'Vietcombank'),
                 'account' => $groomAcct,
                 'holder' => $this->settings->get('gift_groom_holder', 'NGUYEN THIEN DOAN'),
@@ -395,7 +395,7 @@ final class HomeController extends Controller
         if ($brideBin !== '' && $brideAcct !== '') {
             $giftAccounts[] = [
                 'side' => 'bride',
-                'label' => 'Mừng cưới Nhà Gái',
+                'label' => $this->lang->t('couple.bride_side'),
                 'bank_name' => $this->settings->get('gift_bride_bank_name'),
                 'account' => $brideAcct,
                 'holder' => $this->settings->get('gift_bride_holder', 'NGUYEN THI TUYET ANH'),

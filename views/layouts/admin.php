@@ -41,7 +41,7 @@ $navItems = [
         <div class="admin-brand admin-brand-row">
             <div>
                 <a href="/admin" class="brand-mark">invitationCard</a>
-                <p class="brand-sub">Đoan &amp; Tuyết Anh</p>
+                <p class="brand-sub"><?= $e(($settings['groom_name'] ?? 'Đoan') . ' & ' . ($settings['bride_name'] ?? 'Tuyết Anh')) ?></p>
             </div>
             <button type="button" class="admin-drawer-close" data-admin-drawer-close aria-label="Đóng thanh điều hướng">&times;</button>
         </div>

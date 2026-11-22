@@ -146,8 +146,8 @@ final class LandingController extends Controller
         ];
 
         $this->view('public/home', [
-            'title' => 'invitationCard — Thiệp cưới online miễn phí cho riêng hai bạn',
-            'metaDescription' => 'Nền tảng thiệp cưới online miễn phí mã nguồn mở với 30 mẫu giao diện, 10 mẫu thiệp 3D VIP, xác nhận tham dự RSVP và VietQR.',
+            'title' => 'invitationCard — ' . $this->lang->t('home.hero_title'),
+            'metaDescription' => $this->lang->t('home.hero_sub'),
             'showcaseItems' => $showcaseItems,
             'guides' => self::GUIDES,
             'faqs' => $faqs,
@@ -157,8 +157,8 @@ final class LandingController extends Controller
     public function guideIndex(): void
     {
         $this->view('public/guide', [
-            'title' => 'Cẩm nang cưới — Kinh nghiệm cưới hỏi cho cô dâu chú rể',
-            'metaDescription' => 'Tổng hợp kinh nghiệm cưới hỏi, lập kế hoạch ngân sách, danh sách khách mời và mừng cưới trực tuyến.',
+            'title' => $this->lang->t('home.guide_kicker') . ' — invitationCard',
+            'metaDescription' => $this->lang->t('home.guide_title'),
             'guides' => self::GUIDES,
             'article' => null,
             'articleSlug' => '',

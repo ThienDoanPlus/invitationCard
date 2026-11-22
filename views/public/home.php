@@ -21,7 +21,7 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
             <a href="#hoi-dap"><?= $e($lang->t('home.nav_faq')) ?></a>
         </nav>
         <div class="lp-header-actions">
-            <select class="lang-select" data-dropdown data-lang-select aria-label="Language" onchange="if(this.value){var u=new URL(window.location.href);u.searchParams.set('lang',this.value);window.location.href=u.toString();}">
+            <select class="lang-select" data-dropdown data-lang-select aria-label="Language">
                 <?php foreach ($supportedLangs as $lCode => $lLabel): ?>
                     <option value="<?= $e($lCode) ?>" <?= $lang->code() === $lCode ? 'selected' : '' ?>><?= $e($lLabel) ?></option>
                 <?php endforeach; ?>

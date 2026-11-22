@@ -64,4 +64,27 @@ final class SanitizerService
 
         return '';
     }
+
+    /**
+     * Lấy chữ cái đầu in hoa của tên gọi (từ cuối cùng trong họ tên tiếng Việt), hỗ trợ đầy đủ Unicode.
+     */
+    public static function extractInitial(string $fullName, string $fallback = 'A'): string
+    {
+        $clean = trim($fullName);
+        if ($clean === '') {
+            return $fallback;
+        }
+        $parts = preg_split('/\s+/u', $clean, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $word = $parts !== [] ? (string) end($parts) : $clean;
+        if (preg_match('/\p{L}/u', $word, $m) === 1) {
+            $ch = $m[0];
+        } else {
+            $ch = function_exists('mb_substr') ? mb_substr($word, 0, 1, 'UTF-8') : substr($word, 0, 1);
+        }
+        if ($ch === '') {
+            return $fallback;
+        }
+
+        return function_exists('mb_strtoupper') ? mb_strtoupper($ch, 'UTF-8') : strtoupper($ch);
+    }
 }

@@ -72,7 +72,7 @@
         </defs>
     </svg>
     <div class="vip-pearl-monogram" aria-hidden="true">
-        <span><?= $e($groomInit) ?><em>&amp;</em><?= $e($brideInit) ?></span>
+        <span><span data-mono-groom><?= $e($groomInit) ?></span><em>&amp;</em><span data-mono-bride><?= $e($brideInit) ?></span></span>
     </div>
 
 <?php elseif ($cardStyle === 'cinema-ticket'): ?>
@@ -81,7 +81,7 @@
         <span class="vip-reel-hole h2"></span>
         <span class="vip-reel-hole h3"></span>
         <span class="vip-reel-hole h4"></span>
-        <strong><?= $e($groomInit) ?><em>&amp;</em><?= $e($brideInit) ?></strong>
+        <strong><span data-mono-groom><?= $e($groomInit) ?></span><em>&amp;</em><span data-mono-bride><?= $e($brideInit) ?></span></strong>
     </div>
 
 <?php elseif ($cardStyle === 'provence-postcard'): ?>
@@ -120,7 +120,7 @@
             <div class="vip-zen-photo">
                 <img src="<?= $e($heroDisplayUrl) ?>" alt="Ảnh cặp đôi">
             </div>
-            <span class="vip-zen-hanko" aria-hidden="true"><i><?= $e($groomInit) ?></i><i><?= $e($brideInit) ?></i></span>
+            <span class="vip-zen-hanko" aria-hidden="true"><i data-mono-groom><?= $e($groomInit) ?></i><i data-mono-bride><?= $e($brideInit) ?></i></span>
         </div>
     </div>
 

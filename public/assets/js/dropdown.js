@@ -15,6 +15,18 @@
         fr: '<svg class="ic-flag-svg" viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><rect width="8" height="16" fill="#002395"/><rect x="8" width="8" height="16" fill="#FFFFFF"/><rect x="16" width="8" height="16" fill="#ED2939"/></svg>',
     };
 
+    function navigateLanguage(code) {
+        if (!code) return;
+        try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('lang', code);
+            window.location.assign(url.toString());
+        } catch (_) {
+            const sep = window.location.search ? '&' : '?';
+            window.location.href = window.location.pathname + window.location.search + sep + 'lang=' + encodeURIComponent(code);
+        }
+    }
+
     function closeAll() {
         if (!openInstance) return;
         openInstance.wrap.classList.remove('is-open');
@@ -134,13 +146,22 @@
                     btn.classList.add('is-selected');
                     btn.setAttribute('aria-selected', 'true');
                 }
-                btn.addEventListener('click', () => {
-                    if (select.value !== opt.value) {
-                        select.value = opt.value;
-                        select.dispatchEvent(new Event('change', { bubbles: true }));
-                    }
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const prevVal = select.value;
+                    select.value = opt.value;
                     syncLabel();
                     closeAll();
+                    if (isLangSelect) {
+                        if (opt.value !== prevVal || new URLSearchParams(window.location.search).get('lang') !== opt.value) {
+                            navigateLanguage(opt.value);
+                        }
+                        return;
+                    }
+                    if (prevVal !== opt.value) {
+                        select.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
                     trigger.focus();
                 });
                 list.appendChild(btn);
@@ -182,7 +203,12 @@
             if (activeItem) activeItem.scrollIntoView({ block: 'nearest' });
         });
 
-        select.addEventListener('change', syncLabel);
+        select.addEventListener('change', () => {
+            syncLabel();
+            if (isLangSelect && select.value) {
+                navigateLanguage(select.value);
+            }
+        });
 
         select.parentNode.insertBefore(wrap, select);
         wrap.append(select, trigger, menu);

@@ -35,6 +35,8 @@
 /** @var callable $csrf */
 
 use InvitationCard\Services\ImageService;
+use InvitationCard\Services\SanitizerService;
+use InvitationCard\Services\ThemeIconService;
 
 $sc = $siteContent ?? [];
 $groom = (string) ($sc['groom_name'] ?? $settings['groom_name'] ?? 'Nguyễn Thiện Đoan');
@@ -71,8 +73,7 @@ $dateTs = $weddingDate !== '' ? strtotime($weddingDate) : false;
 $dayNum = $dateTs ? date('d', $dateTs) : '20';
 $monthNum = $dateTs ? date('m', $dateTs) : '12';
 $yearNum = $dateTs ? date('Y', $dateTs) : '2026';
-$weekdaysVi = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
-$weekdayLabel = $dateTs ? $weekdaysVi[(int) date('w', $dateTs)] : 'Chủ nhật';
+$weekdayLabel = $lang->weekdayName($dateTs ? (int) date('w', $dateTs) : 0);
 
 $formattedDate = $culturalDate['primary'] ?? ($weddingDate !== '' ? date('d . m . Y', strtotime($weddingDate)) : '');
 $secondaryDate = $culturalDate['secondary'] ?? ($weddingLunar !== null ? 'Nhằm ' . $weddingLunar['formatted'] . ' (Âm lịch)' : '');
@@ -160,14 +161,8 @@ $shareText = 'Trân trọng kính mời đến chung vui trong lễ thành hôn 
 $guestPhotosList = $guestPhotos ?? [];
 $primaryEvent = $events[0] ?? null;
 
-$extractInitial = static function (string $fullName, string $fallback): string {
-    $parts = preg_split('/\s+/u', trim($fullName)) ?: [];
-    $word = $parts !== [] ? (string) end($parts) : $fallback;
-    $ch = function_exists('mb_substr') ? mb_substr($word, 0, 1, 'UTF-8') : substr($word, 0, 1);
-    return function_exists('mb_strtoupper') ? mb_strtoupper($ch, 'UTF-8') : strtoupper($ch);
-};
-$groomInit = $extractInitial($groom, 'Đ');
-$brideInit = $extractInitial($bride, 'A');
+$groomInit = SanitizerService::extractInitial($groom, 'Đ');
+$brideInit = SanitizerService::extractInitial($bride, 'A');
 
 $slashDate = $dayNum . '/' . $monthNum . '/' . $yearNum;
 $dotDate = $dayNum . '.' . $monthNum . '.' . $yearNum;
@@ -259,9 +254,9 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
 
         <a href="#dau-trang" class="monogram-crest" aria-label="<?= $e($lang->t('nav.home')) ?>">
             <span class="monogram-crest-inner">
-                <em><?= $e($groomInit) ?></em>
+                <em data-mono-groom><?= $e($groomInit) ?></em>
                 <svg class="mono-sep-heart" viewBox="0 0 14 13" width="11" height="10" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M7 11.4 C7 11.4 1.4 7.7 1.4 4.2 C1.4 2.3 2.9 1.1 4.5 1.1 C5.6 1.1 6.5 1.7 7 2.6 C7.5 1.7 8.4 1.1 9.5 1.1 C11.1 1.1 12.6 2.3 12.6 4.2 C12.6 7.7 7 11.4 7 11.4 Z"/></svg>
-                <em><?= $e($brideInit) ?></em>
+                <em data-mono-bride><?= $e($brideInit) ?></em>
             </span>
         </a>
 
@@ -280,7 +275,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
             </nav>
 
             <div class="header-actions">
-                <select class="lang-select" data-dropdown data-lang-select aria-label="Language" onchange="if(this.value){var u=new URL(window.location.href);u.searchParams.set('lang',this.value);window.location.href=u.toString();}">
+                <select class="lang-select" data-dropdown data-lang-select aria-label="Language">
                     <?php foreach ($supportedLangs as $lCode => $lLabel): ?>
                         <option value="<?= $e($lCode) ?>" <?= $lang->code() === $lCode ? 'selected' : '' ?>><?= $e($lLabel) ?></option>
                     <?php endforeach; ?>
@@ -412,7 +407,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                                         <path d="M104 48 C122 40, 126 22, 118 6"/>
                                         <path d="M114 38 C124 36, 128 30, 126 24 M118 28 C126 24, 128 18, 124 12 M114 18 C120 14, 120 8, 115 4 M108 42 C114 36, 114 28, 110 22"/>
                                     </svg>
-                                    <span><?= $e($groomInit) ?> <em>&amp;</em> <?= $e($brideInit) ?></span>
+                                    <span><span data-mono-groom><?= $e($groomInit) ?></span> <em>&amp;</em> <span data-mono-bride><?= $e($brideInit) ?></span></span>
                                 </div>
                                 <?php if ($invite !== null): ?>
                                     <p class="hero-personalized-tag"><?= $e($displayGreeting ?? $voice['greeting']) ?></p>
@@ -505,7 +500,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
             <div class="mag-masthead">
                 <div class="container mag-masthead-inner">
                     <span class="mag-issue">SỐ ĐẶC BIỆT</span>
-                    <span class="mag-monogram"><?= $e($groomInit) ?> &amp; <?= $e($brideInit) ?></span>
+                    <span class="mag-monogram"><span data-mono-groom><?= $e($groomInit) ?></span> &amp; <span data-mono-bride><?= $e($brideInit) ?></span></span>
                     <span class="mag-date-code"><?= $e($dotDate) ?></span>
                 </div>
             </div>
@@ -794,7 +789,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                                      style="<?= $imgStyle($groomSlot) ?>"
                                      data-slot-img="groom">
                             <?php else: ?>
-                                <div class="person-monogram" data-slot-placeholder="groom" aria-hidden="true">Đ</div>
+                                <div class="person-monogram" data-slot-placeholder="groom" data-mono-groom aria-hidden="true"><?= $e($groomInit) ?></div>
                             <?php endif; ?>
                         </div>
                         <?= $renderSlotControls('groom', !empty($groomSlot['url']), $groomSlot, true) ?>
@@ -811,7 +806,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
 
                 <div class="couple-center-divider" aria-hidden="true">
                     <span class="couple-center-line"></span>
-                    <span class="couple-center-crest">Đ &amp; A</span>
+                    <span class="couple-center-crest"><span data-mono-groom><?= $e($groomInit) ?></span> &amp; <span data-mono-bride><?= $e($brideInit) ?></span></span>
                     <span class="couple-center-line"></span>
                 </div>
 
@@ -825,7 +820,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                                      style="<?= $imgStyle($brideSlot) ?>"
                                      data-slot-img="bride">
                             <?php else: ?>
-                                <div class="person-monogram" data-slot-placeholder="bride" aria-hidden="true">A</div>
+                                <div class="person-monogram" data-slot-placeholder="bride" data-mono-bride aria-hidden="true"><?= $e($brideInit) ?></div>
                             <?php endif; ?>
                         </div>
                         <?= $renderSlotControls('bride', !empty($brideSlot['url']), $brideSlot, true) ?>
@@ -927,7 +922,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                                      data-slot-img="event">
                             <?php else: ?>
                                 <div class="ceremony-arch-placeholder" data-slot-placeholder="event">
-                                    <span class="arch-crest">Đ &amp; A</span>
+                                    <span class="arch-crest"><span data-mono-groom><?= $e($groomInit) ?></span> &amp; <span data-mono-bride><?= $e($brideInit) ?></span></span>
                                     <p><?= $editMode ? 'Bấm "Đổi ảnh" bên dưới' : 'Trăm năm hạnh phúc' ?></p>
                                 </div>
                             <?php endif; ?>
@@ -939,7 +934,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                 <div class="ceremony-info-col">
                     <?= $renderCornerBrackets() ?>
                     <p class="ceremony-kicker"><?= $e($lang->t('ceremony.announce')) ?></p>
-                    <h3 class="ceremony-couple"><?= $e($groom) ?> <span>&amp;</span> <?= $e($bride) ?></h3>
+                    <h3 class="ceremony-couple"><b style="font-weight:inherit" data-mirror-field="groom_name"><?= $e($groom) ?></b> <span>&amp;</span> <b style="font-weight:inherit" data-mirror-field="bride_name"><?= $e($bride) ?></b></h3>
                     <p class="ceremony-sub"><?= $e($lang->t('ceremony.countdown_sub')) ?></p>
                     <p class="ceremony-weekday"><?= $e($weekdayLabel) ?> &middot; <?= $e($weddingTime) ?></p>
 
@@ -1461,8 +1456,8 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
 
 <footer class="site-footer site-footer--editorial <?= $editMode ? 'has-editor-dock' : '' ?>">
     <div class="container">
-        <div class="footer-crest" aria-hidden="true"><span>Đ &amp; A</span></div>
-        <p class="footer-names"><?= $e($groom) ?> &amp; <?= $e($bride) ?></p>
+        <div class="footer-crest" aria-hidden="true"><span><span data-mono-groom><?= $e($groomInit) ?></span> &amp; <span data-mono-bride><?= $e($brideInit) ?></span></span></div>
+        <p class="footer-names"><span data-mirror-field="groom_name"><?= $e($groom) ?></span> &amp; <span data-mirror-field="bride_name"><?= $e($bride) ?></span></p>
         <p class="footer-date"><?= $e($formattedDate) ?></p>
         <p class="footer-closing"<?= $editableAttr('closing_note') ?>><?= $e($closingNote) ?></p>
         <p class="footer-music-credit"><?= $e($lang->t('music.credit')) ?>: <?= $e($activeMusicTitle) ?></p>
@@ -1588,7 +1583,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                 <?php if (!empty($tInfo['badge'])): ?>
                     <span class="theme-badge"><?= $e($tInfo['badge']) ?></span>
                 <?php endif; ?>
-                <span class="theme-swatch theme-swatch--lg" style="background: <?= $e($tInfo['accent']) ?>"></span>
+                <span class="theme-swatch theme-swatch--lg" style="background: <?= $e($tInfo['accent']) ?>; color: <?= $e(ThemeIconService::iconColor((string) $tKey)) ?>"><?= ThemeIconService::svg((string) $tKey) ?></span>
                 <span><?= $e($tInfo['name']) ?></span>
             </button>
         <?php endforeach; ?>

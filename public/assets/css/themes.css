@@ -1664,16 +1664,16 @@
 
 /* 01. Bạc hà */
 [data-theme="bac-ha"] {
-    --bg: #f3fbf7;
+    --bg: #e2f5ed;
     --hero-bg: #dcf3ea;
     --surface: #ffffff;
-    --surface-soft: #e6f5ee;
+    --surface-soft: #d2eee2;
     --text: #3a3129;
-    --text-muted: #645a50;
+    --text-muted: #5d554c;
     --accent: #4c9a80;
     --accent-dark: #35755f;
     --accent-contrast: #ffffff;
-    --border: rgba(76, 154, 128, 0.22);
+    --border: rgba(76, 154, 128, 0.28);
     --sprig-color: #63aa8f;
     --scrapbook-name-color: #3f352d;
     --scrapbook-amp-color: #5ca78c;
@@ -1708,16 +1708,16 @@
 
 /* 02. Oải hương */
 [data-theme="oai-huong"] {
-    --bg: #faf4fc;
+    --bg: #f5eaf8;
     --hero-bg: #f6e9f8;
     --surface: #ffffff;
-    --surface-soft: #f0e4f5;
+    --surface-soft: #ebd8f2;
     --text: #3c3a57;
-    --text-muted: #6c6786;
+    --text-muted: #666181;
     --accent: #8e5a94;
     --accent-dark: #6e4173;
     --accent-contrast: #ffffff;
-    --border: rgba(134, 130, 178, 0.24);
+    --border: rgba(134, 130, 178, 0.28);
     --sprig-color: #ba73ab;
     --scrapbook-name-color: #484768;
     --scrapbook-amp-color: #bc6da9;
@@ -1752,16 +1752,16 @@
 
 /* 03. Hoàng hôn */
 [data-theme="hoang-hon"] {
-    --bg: #fffaf2;
+    --bg: #fff1db;
     --hero-bg: #ffefd4;
     --surface: #ffffff;
-    --surface-soft: #fdecd6;
+    --surface-soft: #fbe1be;
     --text: #562f1e;
-    --text-muted: #825946;
+    --text-muted: #7c5442;
     --accent: #d66d46;
     --accent-dark: #b2522f;
     --accent-contrast: #ffffff;
-    --border: rgba(214, 109, 70, 0.24);
+    --border: rgba(214, 109, 70, 0.28);
     --sprig-color: #df6f4a;
     --scrapbook-name-color: #683825;
     --scrapbook-amp-color: #e0765c;
@@ -2106,15 +2106,15 @@
 
 /* --- KIẾN TRÚC 4: 06 SONG HỶ — GẤM ĐỎ SON, ĐÈN LỒNG ĐÔI & CHỮ SONG HỶ --- */
 [data-theme="song-hy"] {
-    --bg: #fbf4e6;
-    --surface: #fffaf0;
-    --surface-soft: #f4e6cf;
-    --text: #3a1a12;
-    --text-muted: #6e4c3e;
-    --accent: #a81d17;
-    --accent-dark: #7d140f;
-    --accent-contrast: #f7e3b5;
-    --border: rgba(168, 29, 23, 0.24);
+    --bg: #8c1711;
+    --surface: #a01e17;
+    --surface-soft: #75120d;
+    --text: #fff7e6;
+    --text-muted: #f2d5aa;
+    --accent: #eab95c;
+    --accent-dark: #c99636;
+    --accent-contrast: #4f0b08;
+    --border: rgba(234, 185, 92, 0.34);
 }
 
 [data-theme="song-hy"] .site-header--editorial {
@@ -3257,7 +3257,9 @@
 [data-theme="cung-dinh"] .site-header--editorial {
     background: #1b3d7a;
     border-bottom: 8px solid #1b3d7a;
-    position: relative;
+    position: sticky;
+    top: 0;
+    z-index: 140;
 }
 
 [data-theme="cung-dinh"] .site-header--editorial::after {
@@ -4228,15 +4230,15 @@
 
 /* 27. Hồng nhung — Nhung đỏ rượu vang, khung bầu dục kim tuyến & hoa hồng */
 [data-theme="hong-nhung"] {
-    --bg: #fff7f9;
-    --surface: #ffffff;
-    --surface-soft: #f9e6ec;
-    --text: #38131d;
-    --text-muted: #7d4a58;
-    --accent: #8a1c33;
-    --accent-dark: #5c1021;
-    --accent-contrast: #fff7f9;
-    --border: rgba(138, 28, 51, 0.24);
+    --bg: #4d0e1d;
+    --surface: #611326;
+    --surface-soft: #3d0916;
+    --text: #fff3f5;
+    --text-muted: #e5c2cc;
+    --accent: #e2c282;
+    --accent-dark: #c29e59;
+    --accent-contrast: #3d0916;
+    --border: rgba(226, 194, 130, 0.32);
 }
 
 [data-theme="hong-nhung"] .site-header--editorial {
@@ -4679,15 +4681,15 @@
 
 /* 30. Lục bảo — Hoàng gia xanh ngọc, vòm nhọn & lông công ánh kim */
 [data-theme="luc-bao"] {
-    --bg: #f3f8f5;
-    --surface: #ffffff;
-    --surface-soft: #e4f0ea;
-    --text: #112921;
-    --text-muted: #4b6d61;
-    --accent: #184a3a;
-    --accent-dark: #0e3226;
-    --accent-contrast: #f4e6c2;
-    --border: rgba(24, 74, 58, 0.24);
+    --bg: #143d30;
+    --surface: #1b4e3e;
+    --surface-soft: #0f3025;
+    --text: #f5efe0;
+    --text-muted: #c0d7ce;
+    --accent: #d8b664;
+    --accent-dark: #b5923e;
+    --accent-contrast: #0f3025;
+    --border: rgba(216, 182, 100, 0.32);
 }
 
 [data-theme="luc-bao"] .site-header--editorial {
@@ -4886,4 +4888,89 @@
         inset: 10px;
         font-size: 0.64rem;
     }
+}
+
+/* ==========================================================================
+   ĐỒNG BỘ MÀU SẮC TOÀN TRANG CƯỚI CHO CÁC GIAO DIỆN NỀN ĐẬM / CAO CẤP
+   ========================================================================== */
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .ceremony-arch-col {
+    background:
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0 10px, transparent 10px 20px),
+        color-mix(in srgb, var(--surface-soft) 84%, var(--accent-dark));
+}
+
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .ceremony-arch-window {
+    background: var(--surface-soft);
+    border-color: color-mix(in srgb, var(--accent) 68%, transparent);
+}
+
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .cd-env-tile {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 72%, var(--accent-dark)), var(--surface-soft));
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .cd-env-tile::before {
+    border-bottom-color: color-mix(in srgb, var(--accent) 36%, transparent);
+}
+
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .cd-env-tile span {
+    color: var(--text-muted);
+}
+
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .quote-fullbleed {
+    background: linear-gradient(135deg, var(--surface-soft), var(--bg));
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .quote-fullbleed-scrim {
+    background: linear-gradient(180deg, rgba(10, 8, 8, 0.35), rgba(10, 8, 8, 0.52));
+}
+
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .quote-rule {
+    background: color-mix(in srgb, var(--accent) 72%, transparent);
+}
+
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .field input,
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .field select,
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .field textarea,
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .choice-pill {
+    background: var(--surface-soft);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .field input::placeholder,
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .field textarea::placeholder {
+    color: color-mix(in srgb, var(--text-muted) 75%, transparent);
+}
+
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .btn-outline {
+    color: var(--text);
+    border-color: var(--border);
+}
+
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .btn-outline:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .site-footer--editorial {
+    background: var(--surface-soft);
+    border-top-color: var(--border);
+}
+
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .site-footer--editorial .footer-crest {
+    background: var(--surface);
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 62%, transparent);
+}
+
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .ic-dd-menu,
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .fx-popover,
+:is([data-theme="dem-sao"], [data-theme="gatsby"], [data-theme="dien-anh"], [data-theme="song-hy"], [data-theme="hong-nhung"], [data-theme="luc-bao"]) .wd-mobile-nav {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
 }

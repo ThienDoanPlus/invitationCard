@@ -125,7 +125,7 @@
             <div class="imperial-scroll-col">
                 <div class="imperial-scroll-card">
                     <div class="imperial-seal-badge" aria-hidden="true">
-                        <span><?= $e($groomInit) ?> &middot; <?= $e($brideInit) ?></span>
+                        <span><span data-mono-groom><?= $e($groomInit) ?></span> &middot; <span data-mono-bride><?= $e($brideInit) ?></span></span>
                     </div>
                     <span class="imperial-rod imperial-rod-top" aria-hidden="true"></span>
                     <div class="imperial-scroll-paper">
@@ -178,7 +178,7 @@
                         <img src="<?= $e($heroDisplayUrl) ?>" alt="Ảnh bìa lễ cưới" style="<?= $imgStyle($heroSlot) ?>" data-slot-img="hero">
                     </div>
                     <div class="pearl-medallion" aria-hidden="true">
-                        <span><?= $e($groomInit) ?> &amp; <?= $e($brideInit) ?></span>
+                        <span><span data-mono-groom><?= $e($groomInit) ?></span> &amp; <span data-mono-bride><?= $e($brideInit) ?></span></span>
                     </div>
                 </div>
                 <?= $renderSlotControls('hero', $hasHeroUpload, $heroSlot, true) ?>
@@ -328,7 +328,7 @@
                         <svg class="zen-enso-svg" viewBox="0 0 180 180" fill="none">
                             <path d="M138 38 C102 10, 44 16, 26 60 C10 102, 34 152, 82 160 C128 166, 162 128, 158 84" stroke="#2c2925" stroke-width="12" stroke-linecap="round" opacity="0.88"/>
                         </svg>
-                        <span class="zen-hanko-stamp"><i><?= $e($groomInit) ?></i><i><?= $e($brideInit) ?></i></span>
+                        <span class="zen-hanko-stamp"><i data-mono-groom><?= $e($groomInit) ?></i><i data-mono-bride><?= $e($brideInit) ?></i></span>
                     </div>
 
                     <?php if ($invite !== null): ?>

@@ -5,10 +5,14 @@
 /** @var callable $csrf */
 
 use InvitationCard\Services\ImageService;
+use InvitationCard\Services\SanitizerService;
+
+$upGroomInit = SanitizerService::extractInitial((string) ($settings['groom_name'] ?? 'Nguyễn Thiện Đoan'), 'Đ');
+$upBrideInit = SanitizerService::extractInitial((string) ($settings['bride_name'] ?? 'Nguyễn Thị Tuyết Anh'), 'A');
 ?>
 <header class="site-header">
     <div class="container header-inner">
-        <a href="/thiep-cuoi" class="monogram-link"><span class="monogram-text">Đ &amp; A</span></a>
+        <a href="/thiep-cuoi" class="monogram-link"><span class="monogram-text"><?= $e($upGroomInit . ' & ' . $upBrideInit) ?></span></a>
         <a href="/thiep-cuoi" class="btn btn-outline btn-sm">Quay lại trang cưới</a>
     </div>
 </header>

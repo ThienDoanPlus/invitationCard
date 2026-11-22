@@ -3,12 +3,18 @@
 /** @var array<string, string> $settings */
 /** @var callable $e */
 /** @var callable $asset */
+use InvitationCard\Services\SanitizerService;
+
+$ssGroom = (string) ($settings['groom_name'] ?? 'Nguyễn Thiện Đoan');
+$ssBride = (string) ($settings['bride_name'] ?? 'Nguyễn Thị Tuyết Anh');
+$ssGroomInit = SanitizerService::extractInitial($ssGroom, 'Đ');
+$ssBrideInit = SanitizerService::extractInitial($ssBride, 'A');
 ?>
 <div class="slideshow-shell" data-slideshow-root data-upload-url="<?= $e($uploadUrl) ?>">
     <header class="ss-header">
         <div>
             <p class="ss-kicker">Lễ Thành Hôn</p>
-            <h1 class="ss-title"><?= $e(($settings['groom_name'] ?? 'Nguyễn Thiện Đoan') . ' & ' . ($settings['bride_name'] ?? 'Nguyễn Thị Tuyết Anh')) ?></h1>
+            <h1 class="ss-title"><?= $e($ssGroom . ' & ' . $ssBride) ?></h1>
         </div>
         <div class="ss-controls">
             <button type="button" class="btn btn-outline btn-sm" id="ss-toggle-play">Tạm dừng</button>
@@ -21,8 +27,8 @@
         <div class="ss-stage">
             <img id="ss-photo" src="" alt="Ảnh trình chiếu" hidden>
             <div id="ss-placeholder" class="ss-placeholder">
-                <p class="ss-monogram">Đ &amp; A</p>
-                <p>Chào mừng Quý khách đến dự lễ thành hôn của Nguyễn Thiện Đoan và Nguyễn Thị Tuyết Anh</p>
+                <p class="ss-monogram"><?= $e($ssGroomInit . ' & ' . $ssBrideInit) ?></p>
+                <p>Chào mừng Quý khách đến dự lễ thành hôn của <?= $e($ssGroom) ?> và <?= $e($ssBride) ?></p>
                 <p class="ss-hint">Quét mã QR góc phải để gửi ảnh kỷ niệm trực tiếp lên màn hình.</p>
             </div>
             <div class="ss-caption-bar" id="ss-caption" hidden></div>

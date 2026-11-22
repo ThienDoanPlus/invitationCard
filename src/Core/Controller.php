@@ -27,8 +27,10 @@ abstract class Controller
         $langCode = $this->request->query('lang');
         if ($langCode !== '' && isset(Localization::SUPPORTED[$langCode])) {
             $this->app->session()->set('lang', $langCode);
+            $storedLang = $langCode;
+        } else {
+            $storedLang = (string) $this->app->session()->get('lang', '');
         }
-        $storedLang = (string) $this->app->session()->get('lang', '');
         if ($storedLang === '') {
             $storedLang = Localization::detectFromHeader(
                 (string) ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''),
