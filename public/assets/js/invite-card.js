@@ -24,8 +24,11 @@
         document.body.style.overflow = '';
     };
 
+    const isVipSheet = overlay.classList.contains('is-vip-sheet');
+
     const reopen = () => {
-        overlay.classList.remove('is-dismissed', 'is-opened');
+        overlay.classList.remove('is-dismissed');
+        overlay.classList.toggle('is-opened', isVipSheet);
         document.body.style.overflow = 'hidden';
     };
 

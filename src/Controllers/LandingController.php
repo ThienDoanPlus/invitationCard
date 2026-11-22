@@ -104,16 +104,16 @@ final class LandingController extends Controller
         }
 
         $vipCardThemeMap = [
-            'art-deco-gala' => ['num' => '31', 'theme' => 'gatsby', 'accent' => '#D4AF37', 'bg' => '#121318'],
-            'lacquer-silk' => ['num' => '32', 'theme' => 'cung-dinh', 'accent' => '#D9A74A', 'bg' => '#24080B'],
-            'pearl-box' => ['num' => '33', 'theme' => 'ngoc-trai', 'accent' => '#9E8C7A', 'bg' => '#FAF8F5'],
-            'cinema-ticket' => ['num' => '34', 'theme' => 'dien-anh', 'accent' => '#C9963B', 'bg' => '#161310'],
-            'provence-postcard' => ['num' => '35', 'theme' => 'provence', 'accent' => '#7C6599', 'bg' => '#FBF8F3'],
-            'zen-letter' => ['num' => '36', 'theme' => 'thien', 'accent' => '#6E6356', 'bg' => '#F4F1EA'],
-            'velvet-rose-box' => ['num' => '37', 'theme' => 'hong-nhung', 'accent' => '#8A1C33', 'bg' => '#FFF7F9'],
-            'glass-frost' => ['num' => '38', 'theme' => 'pha-le', 'accent' => '#5C7C99', 'bg' => '#F2F6FA'],
-            'mediterranean-arch' => ['num' => '39', 'theme' => 'santorini', 'accent' => '#1E6091', 'bg' => '#F5FAFE'],
-            'emerald-box' => ['num' => '40', 'theme' => 'luc-bao', 'accent' => '#145A44', 'bg' => '#F3F8F5'],
+            'art-deco-gala' => ['num' => '31', 'theme' => 'gatsby', 'accent' => '#D8B666', 'bg' => '#12100D', 'desc' => 'Thiệp Art Deco đen vàng kim với ảnh bát giác tỏa tia mặt trời và họa tiết góc hình học.'],
+            'lacquer-silk' => ['num' => '32', 'theme' => 'cung-dinh', 'accent' => '#1B3D7A', 'bg' => '#16336D', 'desc' => 'Chiếu chỉ cung đình cuộn trục gỗ đỏ đầu vàng trên nền mây xanh lam và hoa văn hồi văn.'],
+            'pearl-box' => ['num' => '33', 'theme' => 'ngoc-trai', 'accent' => '#9C8C8A', 'bg' => '#EBE8E2', 'desc' => 'Thiệp trắng xà cừ tối giản với chuỗi ngọc trai rủ mềm ở đỉnh và huy chương chữ lồng viền hạt châu.'],
+            'cinema-ticket' => ['num' => '34', 'theme' => 'dien-anh', 'accent' => '#D4AF64', 'bg' => '#0E0C09', 'desc' => 'Vé công chiếu điện ảnh viền lỗ cuộn phim 35mm hai cạnh kèm biểu tượng cuộn phim cổ điển.'],
+            'provence-postcard' => ['num' => '35', 'theme' => 'provence', 'accent' => '#49619B', 'bg' => '#EFE9DD', 'desc' => 'Bưu thiếp viền sọc đỏ-xanh Par Avion, tem ảnh răng cưa và dấu bưu điện ngày cưới kiểu Pháp.'],
+            'zen-letter' => ['num' => '36', 'theme' => 'thien', 'accent' => '#C63B2B', 'bg' => '#EEE9DE', 'desc' => 'Thư thiền trên giấy thủ công với vòng tròn mực Enso ôm ảnh, ấn triện đỏ vuông và nhánh anh đào.'],
+            'velvet-rose-box' => ['num' => '37', 'theme' => 'hong-nhung', 'accent' => '#8A1A32', 'bg' => '#5D0F21', 'desc' => 'Thiệp nhung đỏ rượu vang sang trọng với khung ảnh bầu dục viền vàng đính đôi hoa hồng nhung.'],
+            'glass-frost' => ['num' => '38', 'theme' => 'pha-le', 'accent' => '#2D556B', 'bg' => '#F2F7FB', 'desc' => 'Tấm thiệp kính mờ pha lê ánh ngũ sắc đính đinh tán bạc và khung ảnh cửa vòm trong trẻo.'],
+            'mediterranean-arch' => ['num' => '39', 'theme' => 'santorini', 'accent' => '#1D4E9E', 'bg' => '#D8ECF7', 'desc' => 'Thiệp cửa sổ vòm Santorini mở hai cánh chớp xanh coban kèm cành hoa giấy hồng rực rỡ.'],
+            'emerald-box' => ['num' => '40', 'theme' => 'luc-bao', 'accent' => '#14523D', 'bg' => '#154032', 'desc' => 'Thiệp hoàng gia xanh ngọc lục bảo với khung vòm nhọn viền vàng và chùm lông công hai bên.'],
         ];
 
         foreach ($vipCardThemeMap as $cardKey => $meta) {
@@ -126,7 +126,7 @@ final class LandingController extends Controller
                 'badge' => 'Bản online',
                 'accent' => $meta['accent'],
                 'bg' => $meta['bg'],
-                'description' => 'Mẫu thiệp mở đầu 3D tương tác kèm xác nhận tham dự ngay trên tờ thiệp.',
+                'description' => $meta['desc'],
                 'demo_slug' => 'thiep-' . $cardKey,
                 'preview_url' => '/thiep-cuoi?theme=' . rawurlencode($meta['theme']) . '&mau=' . rawurlencode($cardKey) . '&xem=khach',
                 'open_url' => '/thiep-cuoi?theme=' . rawurlencode($meta['theme']) . '&mau=' . rawurlencode($cardKey) . '&xem=khach',

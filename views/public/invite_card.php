@@ -28,10 +28,21 @@ $primaryEvent = $events[0] ?? null;
 $rsvpStatus = (string) ($invite['status'] ?? 'pending');
 $rsvpGuests = (int) ($invite['guests'] ?? 1);
 $isAutoOpen = !isset($autoOpenCard) || $autoOpenCard;
+$vipCardStyles = [
+    'art-deco-gala', 'lacquer-silk', 'pearl-box', 'cinema-ticket', 'provence-postcard',
+    'zen-letter', 'velvet-rose-box', 'glass-frost', 'mediterranean-arch', 'emerald-box',
+];
+$isVipCard = in_array($cardStyle, $vipCardStyles, true);
+$cardGroomInit = $groomInit ?? 'Đ';
+$cardBrideInit = $brideInit ?? 'A';
+$cardHeroUrl = $heroDisplayUrl ?? '/assets/img/demo-wedding-main.jpg';
+$cardDotDate = $dotDate ?? ($dayNum . '.' . $monthNum . '.' . $yearNum);
+$vipGuestDisplay = $invite !== null ? $voice['display_name'] : 'Quý khách';
 ?>
-<div class="invite-overlay style-<?= $e($cardStyle) ?><?= $isAutoOpen ? '' : ' is-dismissed' ?>" data-invite-overlay role="dialog" aria-modal="true" aria-label="Thiệp mời lễ thành hôn">
+<div class="invite-overlay style-<?= $e($cardStyle) ?><?= $isVipCard ? ' is-vip-sheet is-opened' : '' ?><?= $isAutoOpen ? '' : ' is-dismissed' ?>" data-invite-overlay role="dialog" aria-modal="true" aria-label="Thiệp mời lễ thành hôn">
     <div class="invite-stage">
-        <div class="invite-envelope" data-invite-envelope style="<?= $cardColor !== '' ? '--card-text-color:' . $e($cardColor) . ';' : '' ?> --card-font-size: <?= $cardSize ?>px;">
+        <div class="invite-envelope" data-invite-envelope style="<?= (!$isVipCard && $cardColor !== '') ? '--card-text-color:' . $e($cardColor) . ';' : '' ?> --card-font-size: <?= $cardSize ?>px;">
+            <?php if (!$isVipCard): ?>
             <div class="env-cover" data-env-cover>
                 <div class="env-door env-door-left" aria-hidden="true">
                     <div class="env-door-inner"></div>
@@ -52,25 +63,36 @@ $isAutoOpen = !isset($autoOpenCard) || $autoOpenCard;
 
                 <div class="env-belly-band" data-open-cover>
                     <button type="button" class="wax-seal-btn" data-open-cover aria-label="<?= $e($lang->t('hero.open_card')) ?>">
-                        <span>Đ &amp; A</span>
+                        <span><?= $e($cardGroomInit . ' & ' . $cardBrideInit) ?></span>
                     </button>
                     <p class="band-kicker"><?= $e($lang->t('card.to')) ?></p>
                     <p class="band-guest"><?= $e($guestTitle) ?></p>
                     <p class="band-date"><?= $e($dayNum . ' . ' . $monthNum . ' . ' . $yearNum) ?></p>
                 </div>
             </div>
+            <?php endif; ?>
 
             <div class="invite-arch-sheet" data-arch-sheet>
                 <div class="arch-sheet-inner">
-                    <svg class="sheet-ornament" viewBox="0 0 180 28" width="144" height="22" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
-                        <path d="M12 22 C48 4, 132 4, 168 22" opacity="0.55"/>
-                        <path d="M78 14 C85 8, 95 8, 102 14 C95 20, 85 20, 78 14 Z"/>
-                        <circle cx="90" cy="14" r="2.2" fill="currentColor"/>
-                    </svg>
+                    <?php if ($isVipCard): ?>
+                        <?php
+                        $heroDisplayUrl = $cardHeroUrl;
+                        $groomInit = $cardGroomInit;
+                        $brideInit = $cardBrideInit;
+                        $dotDate = $cardDotDate;
+                        require __DIR__ . '/partials/vip_card_header.php';
+                        ?>
+                    <?php else: ?>
+                        <svg class="sheet-ornament" viewBox="0 0 180 28" width="144" height="22" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+                            <path d="M12 22 C48 4, 132 4, 168 22" opacity="0.55"/>
+                            <path d="M78 14 C85 8, 95 8, 102 14 C95 20, 85 20, 78 14 Z"/>
+                            <circle cx="90" cy="14" r="2.2" fill="currentColor"/>
+                        </svg>
+                        <div class="sheet-crest" aria-hidden="true"><span><?= $e($cardGroomInit . ' & ' . $cardBrideInit) ?></span></div>
+                    <?php endif; ?>
 
-                    <div class="sheet-crest" aria-hidden="true"><span>Đ &amp; A</span></div>
                     <p class="sheet-kicker"><?= $e($lang->t('card.cordially')) ?></p>
-                    <p class="sheet-greeting"><?= $e($greetingText) ?></p>
+                    <p class="sheet-greeting"><?= $e($isVipCard ? $vipGuestDisplay : $greetingText) ?></p>
                     <p class="sheet-body"><?= $e($voice['body']) ?></p>
 
                     <div class="sheet-divider" aria-hidden="true"></div>

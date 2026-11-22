@@ -523,6 +523,992 @@
 .style-emerald-box .env-door { background: linear-gradient(160deg, #17664d, #0d3f2f); }
 
 
+/* ==========================================================================
+   10 MẪU THIỆP MỞ ĐẦU VIP (31–40 BẢN ONLINE — THIẾT KẾ RIÊNG BIỆT)
+   ========================================================================== */
+.invite-overlay.is-vip-sheet {
+    padding: 26px 16px;
+    align-items: start;
+}
+
+.invite-overlay.is-vip-sheet .invite-stage {
+    width: min(472px, 100%);
+}
+
+.invite-overlay.is-vip-sheet .invite-envelope {
+    width: min(464px, 100%);
+    min-height: auto;
+}
+
+.invite-overlay.is-vip-sheet .invite-arch-sheet {
+    border-radius: 6px;
+    padding: 8px;
+}
+
+.invite-overlay.is-vip-sheet .arch-sheet-inner {
+    position: relative;
+    border-radius: 4px;
+    padding: 36px 28px 30px;
+}
+
+.invite-overlay.is-vip-sheet .sheet-greeting {
+    font-size: clamp(1.9rem, 5vw, 2.55rem);
+    line-height: 1.16;
+    margin-bottom: 12px;
+}
+
+.invite-overlay.is-vip-sheet .sheet-couple {
+    font-size: clamp(1.55rem, 4.4vw, 2.1rem);
+    margin-bottom: 12px;
+}
+
+.invite-overlay.is-vip-sheet .sheet-date-pipes {
+    font-size: clamp(1.65rem, 4.6vw, 2.15rem);
+    gap: 14px;
+}
+
+/* 31. Thiệp Gatsby dạ tiệc (art-deco-gala) */
+.invite-overlay.style-art-deco-gala {
+    background-color: #12100d;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='24' viewBox='0 0 36 24'%3E%3Cpath d='M0 18 L18 6 L36 18' fill='none' stroke='%23d8b666' stroke-opacity='0.06' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+.style-art-deco-gala .invite-arch-sheet {
+    background: #1c1914;
+    border: 1.5px solid #d8b666;
+    border-radius: 0;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+}
+
+.style-art-deco-gala .arch-sheet-inner {
+    border: 1px solid rgba(216, 182, 102, 0.55);
+    border-radius: 0;
+    color: #efe2c0;
+}
+
+.vip-deco-corner {
+    position: absolute;
+    top: 8px;
+    width: 38px;
+    height: 38px;
+    pointer-events: none;
+}
+
+.vip-deco-tl { left: 8px; }
+.vip-deco-tr { right: 8px; }
+
+.vip-gatsby-top {
+    position: relative;
+    padding-top: 40px;
+    margin-bottom: 14px;
+    display: grid;
+    place-items: center;
+}
+
+.vip-gatsby-rays {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: auto;
+    pointer-events: none;
+}
+
+.vip-octagon-photo {
+    position: relative;
+    z-index: 2;
+    width: 138px;
+    height: 138px;
+    padding: 3px;
+    background: #d8b666;
+    clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+
+.vip-octagon-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+
+.style-art-deco-gala .sheet-kicker { color: #c9b07a; }
+.style-art-deco-gala .sheet-greeting {
+    font-family: 'Cormorant Garamond', 'Prata', serif;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #e6c675;
+}
+.style-art-deco-gala .sheet-body,
+.style-art-deco-gala .sheet-lunar,
+.style-art-deco-gala .sheet-venue-addr { color: #d5c7a7; }
+.style-art-deco-gala .sheet-ceremony-label { color: #c4ab74; }
+.style-art-deco-gala .sheet-couple {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #f4ebd2;
+}
+.style-art-deco-gala .sheet-couple span { color: #d8b666; }
+.style-art-deco-gala .sheet-time-line { color: #d8b666; text-transform: none; letter-spacing: 0.06em; }
+.style-art-deco-gala .sheet-date-pipes { color: #f6e7be; }
+.style-art-deco-gala .sheet-date-pipes i {
+    width: 7px;
+    height: 7px;
+    background: #d8b666;
+    transform: rotate(45deg);
+}
+.style-art-deco-gala .sheet-divider {
+    width: 150px;
+    height: 3px;
+    border-top: 1px solid #d8b666;
+    border-bottom: 1px solid rgba(216, 182, 102, 0.45);
+    background: none;
+}
+.style-art-deco-gala .sheet-enter-btn,
+.style-art-deco-gala .invite-skip-btn {
+    color: #e6c675;
+    border-color: rgba(216, 182, 102, 0.52);
+}
+
+/* 32. Thiệp Chiếu chỉ cung đình (lacquer-silk) */
+.invite-overlay.style-lacquer-silk {
+    background-color: #16336d;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='70' viewBox='0 0 120 70'%3E%3Cpath d='M16 42 H62 C66 42 66 36 60 34 C58 28 48 26 44 32 C38 26 26 28 24 36 C16 36 12 42 16 42 Z' fill='none' stroke='%23ffffff' stroke-opacity='0.08' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+
+.style-lacquer-silk .invite-arch-sheet {
+    background: repeating-linear-gradient(135deg, #fbf3d6 0 4px, #f7ecc7 4px 8px);
+    border: 0;
+    border-radius: 0;
+    padding: 0 8px 12px;
+    overflow: visible;
+    box-shadow: 0 28px 66px rgba(8, 20, 52, 0.45);
+}
+
+.style-lacquer-silk .arch-sheet-inner {
+    border: 2px solid #1b3d7a;
+    border-top: 0;
+    border-radius: 0;
+    padding-top: 22px;
+    color: #2b2419;
+}
+
+.vip-scroll-rod {
+    position: relative;
+    width: calc(100% + 44px);
+    margin: -22px 0 0 -22px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+}
+
+.vip-rod-bar {
+    flex: 1;
+    height: 14px;
+    background: linear-gradient(180deg, #b83324, #7e1910);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.vip-rod-knob {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff0a8, #d4a135 68%, #966b18);
+    flex-shrink: 0;
+}
+
+.vip-imperial-fret {
+    margin: 0 -28px 22px;
+    height: 9px;
+    background-color: #1b3d7a;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='9' viewBox='0 0 24 9'%3E%3Cpath d='M0 8 H10 V2 H4 V5 H7 M12 1 H24 M12 8 H24' fill='none' stroke='%23e8c05a' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+
+.vip-imperial-photo-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.vip-imperial-photo {
+    width: 146px;
+    height: 146px;
+    border-radius: 50%;
+    padding: 4px;
+    border: 3px solid #1b3d7a;
+    background: #e4bc55;
+    box-shadow: 0 12px 26px rgba(27, 61, 122, 0.24);
+}
+
+.vip-imperial-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+}
+
+.vip-imperial-lotus {
+    display: block;
+    margin: 0 auto 10px;
+}
+
+.style-lacquer-silk .sheet-kicker { color: #8c6a2a; }
+.style-lacquer-silk .sheet-greeting {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    color: #1b3d7a;
+}
+.style-lacquer-silk .sheet-couple {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    color: #a62b22;
+}
+.style-lacquer-silk .sheet-couple span { color: #c89e3c; }
+.style-lacquer-silk .sheet-time-line { color: #1b3d7a; font-weight: 700; text-transform: none; }
+.style-lacquer-silk .sheet-date-pipes { color: #1b3d7a; font-weight: 700; }
+.style-lacquer-silk .sheet-date-pipes i {
+    width: 7px;
+    height: 7px;
+    background: #b83324;
+    transform: rotate(45deg);
+}
+.style-lacquer-silk .invite-skip-btn { color: #f6e7b8; }
+
+/* 33. Thiệp Hộp ngọc trai (pearl-box) */
+.invite-overlay.style-pearl-box {
+    background: radial-gradient(circle at 50% 35%, #f5f3ef, #dddad2);
+}
+
+.style-pearl-box .invite-arch-sheet {
+    background: #fcfbfa;
+    border: 1px solid #dedad5;
+    border-radius: 2px;
+    box-shadow: 0 26px 60px rgba(60, 54, 48, 0.14);
+}
+
+.style-pearl-box .arch-sheet-inner {
+    border: 1px solid #e4e0db;
+    border-radius: 0;
+    padding-top: 14px;
+    color: #4c494e;
+}
+
+.vip-pearl-swags {
+    width: calc(100% + 44px);
+    margin: -10px -22px 10px;
+    display: block;
+}
+
+.vip-pearl-monogram {
+    width: 82px;
+    height: 82px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    border: 4px dotted #d6d2ce;
+    display: grid;
+    place-items: center;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.2rem;
+    color: #6b686e;
+}
+
+.vip-pearl-monogram em {
+    font-style: italic;
+    font-size: 0.85em;
+    margin: 0 2px;
+    color: #9e9aa0;
+}
+
+.style-pearl-box .sheet-kicker { color: #7e7a80; font-weight: 500; }
+.style-pearl-box .sheet-greeting {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 300;
+    color: #5b5960;
+}
+.style-pearl-box .sheet-couple {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 400;
+    color: #4c494e;
+}
+.style-pearl-box .sheet-couple span { color: #9c989e; }
+.style-pearl-box .sheet-date-pipes {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    color: #3a383c;
+}
+.style-pearl-box .sheet-date-pipes i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #cbc6c2);
+}
+
+/* 34. Thiệp Vé công chiếu (cinema-ticket) */
+.invite-overlay.style-cinema-ticket {
+    background: radial-gradient(circle at 50% 42%, #241b11 0%, #0d0b08 70%);
+}
+
+.style-cinema-ticket .invite-arch-sheet {
+    background: #1a1611;
+    border: 0;
+    border-radius: 2px;
+    padding: 0 26px;
+    position: relative;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+    background-image:
+        repeating-linear-gradient(180deg, transparent 0 10px, rgba(255, 240, 210, 0.24) 10px 18px, transparent 18px 26px),
+        repeating-linear-gradient(180deg, transparent 0 10px, rgba(255, 240, 210, 0.24) 10px 18px, transparent 18px 26px);
+    background-size: 9px 100%, 9px 100%;
+    background-position: 8px 0, calc(100% - 8px) 0;
+    background-repeat: no-repeat;
+}
+
+.style-cinema-ticket .arch-sheet-inner {
+    border: 0;
+    border-inline: 1px solid rgba(216, 178, 100, 0.32);
+    border-radius: 0;
+    color: #f3ead8;
+}
+
+.vip-cinema-reel {
+    position: relative;
+    width: 82px;
+    height: 82px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    border: 1.5px solid #d4af64;
+    box-shadow: inset 0 0 0 4px #1a1611, inset 0 0 0 5px rgba(212, 175, 100, 0.4);
+    display: grid;
+    place-items: center;
+    color: #e4c278;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+}
+
+.vip-reel-hole {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+}
+.vip-reel-hole.h1 { top: 8px; left: 50%; transform: translateX(-50%); }
+.vip-reel-hole.h2 { bottom: 8px; left: 50%; transform: translateX(-50%); }
+.vip-reel-hole.h3 { left: 8px; top: 50%; transform: translateY(-50%); }
+.vip-reel-hole.h4 { right: 8px; top: 50%; transform: translateY(-50%); }
+
+.style-cinema-ticket .sheet-kicker { color: #d4af64; }
+.style-cinema-ticket .sheet-greeting {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #e4c278;
+}
+.style-cinema-ticket .sheet-body,
+.style-cinema-ticket .sheet-lunar,
+.style-cinema-ticket .sheet-venue-addr { color: #cbbda2; }
+.style-cinema-ticket .sheet-ceremony-label { color: #d4af64; }
+.style-cinema-ticket .sheet-couple {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #ffffff;
+}
+.style-cinema-ticket .sheet-couple span { color: #d4af64; }
+.style-cinema-ticket .sheet-time-line { color: #e4c278; font-weight: 600; text-transform: none; }
+.style-cinema-ticket .sheet-date-pipes {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    color: #ffffff;
+}
+.style-cinema-ticket .sheet-date-pipes i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #d4af64;
+}
+.style-cinema-ticket .sheet-venue-title { color: #d4af64; }
+.style-cinema-ticket .sheet-enter-btn,
+.style-cinema-ticket .invite-skip-btn {
+    color: #e4c278;
+    border-color: rgba(212, 175, 100, 0.5);
+}
+
+/* 35. Thiệp Bưu thiếp Provence (provence-postcard) */
+.invite-overlay.style-provence-postcard {
+    background: linear-gradient(135deg, #efe9dd, #e8e1d2);
+}
+
+.style-provence-postcard .invite-arch-sheet {
+    background: repeating-linear-gradient(
+        -45deg,
+        #c9493b 0 10px,
+        #ffffff 10px 18px,
+        #3a5b94 18px 28px,
+        #ffffff 28px 36px
+    );
+    padding: 8px;
+    border: 0;
+    border-radius: 2px;
+    box-shadow: 0 26px 64px rgba(34, 48, 82, 0.2);
+}
+
+.style-provence-postcard .arch-sheet-inner {
+    background:
+        radial-gradient(circle at 12% 10%, rgba(164, 178, 214, 0.52), transparent 36%),
+        radial-gradient(circle at 10% 92%, rgba(188, 206, 184, 0.42), transparent 32%),
+        #faf7f0;
+    border: 1px solid rgba(109, 120, 153, 0.25);
+    border-radius: 0;
+    color: #243356;
+}
+
+.vip-provence-top {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+
+.vip-provence-stamp {
+    position: relative;
+    width: 148px;
+    padding: 9px;
+    background: #ffffff;
+    border: 4px dotted #d6d0c4;
+    box-shadow: 0 12px 28px rgba(36, 51, 86, 0.16);
+    transform: rotate(-2deg);
+}
+
+.vip-provence-stamp img {
+    width: 100%;
+    aspect-ratio: 3 / 3.5;
+    object-fit: cover;
+}
+
+.vip-stamp-country,
+.vip-stamp-year {
+    position: absolute;
+    z-index: 2;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #ffffff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+.vip-stamp-country { top: 14px; left: 16px; }
+.vip-stamp-year { bottom: 14px; right: 16px; }
+
+.vip-provence-cancel {
+    position: absolute;
+    left: calc(50% - 134px);
+    bottom: -16px;
+    width: 96px;
+    height: 96px;
+    transform: rotate(-10deg);
+    pointer-events: none;
+}
+
+.style-provence-postcard .sheet-kicker { color: #b58c44; }
+.style-provence-postcard .sheet-greeting {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-weight: 600;
+    color: #49619b;
+}
+.style-provence-postcard .sheet-couple {
+    font-family: 'Great Vibes', 'Dancing Script', cursive;
+    font-size: clamp(2rem, 5.4vw, 2.7rem);
+    color: #223052;
+}
+.style-provence-postcard .sheet-couple span { color: #cfa355; }
+.style-provence-postcard .sheet-date-pipes { color: #223052; font-weight: 700; }
+.style-provence-postcard .sheet-date-pipes i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #cfa355;
+}
+
+/* 36. Thiệp Thư thiền (zen-letter) */
+.invite-overlay.style-zen-letter {
+    background: linear-gradient(135deg, #eee9de, #e5dfd2);
+}
+
+.style-zen-letter .invite-arch-sheet {
+    background: #faf7f1;
+    border: 1px solid rgba(44, 41, 37, 0.12);
+    border-radius: 2px;
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 26px 64px rgba(36, 30, 24, 0.14);
+}
+
+.style-zen-letter .arch-sheet-inner {
+    border: 0;
+    border-radius: 0;
+    color: #24211e;
+}
+
+.vip-zen-sakura {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 156px;
+    height: auto;
+    pointer-events: none;
+}
+
+.vip-zen-top {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+
+.vip-zen-enso {
+    position: relative;
+    width: 156px;
+    height: 156px;
+    display: grid;
+    place-items: center;
+}
+
+.vip-zen-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.vip-zen-photo {
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+.vip-zen-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.vip-zen-hanko {
+    position: absolute;
+    right: -2px;
+    bottom: 2px;
+    width: 36px;
+    height: 36px;
+    background: #c63b2b;
+    color: #faf7f1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    line-height: 1;
+    transform: rotate(-6deg);
+    z-index: 3;
+}
+
+.vip-zen-hanko i { font-style: normal; }
+
+.style-zen-letter .sheet-greeting {
+    font-family: 'Lora', 'Cormorant Garamond', Georgia, serif;
+    font-weight: 400;
+    color: #24211e;
+}
+.style-zen-letter .sheet-divider {
+    width: 112px;
+    height: 4px;
+    border-radius: 999px;
+    background: #2c2925;
+}
+.style-zen-letter .sheet-ceremony-label { color: #c63b2b; }
+.style-zen-letter .sheet-couple span { color: #c63b2b; }
+.style-zen-letter .sheet-date-pipes i {
+    width: 1.5px;
+    height: 22px;
+    background: #c63b2b;
+    transform: rotate(18deg);
+}
+
+/* 37. Thiệp Hộp nhung hồng (velvet-rose-box) */
+.invite-overlay.style-velvet-rose-box {
+    background: radial-gradient(circle at 50% 35%, #661226 0%, #3a0713 72%);
+}
+
+.style-velvet-rose-box .invite-arch-sheet {
+    background: #fcf8f2;
+    border: 1px solid #d9b574;
+    border-radius: 6px;
+    box-shadow: 0 28px 70px rgba(24, 3, 9, 0.56);
+}
+
+.style-velvet-rose-box .arch-sheet-inner {
+    border: 1px solid rgba(200, 162, 88, 0.52);
+    border-radius: 4px;
+    color: #3a1620;
+}
+
+.vip-flourish-corner {
+    position: absolute;
+    top: 8px;
+    width: 40px;
+    height: 40px;
+    pointer-events: none;
+}
+
+.vip-flourish-tl { left: 8px; }
+.vip-flourish-tr { right: 8px; }
+
+.vip-velvet-top {
+    position: relative;
+    width: 164px;
+    margin: 0 auto 18px;
+    display: flex;
+    justify-content: center;
+}
+
+.vip-velvet-oval {
+    width: 146px;
+    aspect-ratio: 3 / 3.7;
+    border-radius: 50%;
+    padding: 4px;
+    border: 2px solid #cfa95a;
+    background: #ffffff;
+    box-shadow: 0 12px 28px rgba(84, 18, 34, 0.16);
+}
+
+.vip-velvet-oval img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.vip-rose-bloom {
+    position: absolute;
+    width: 68px;
+    height: 68px;
+    pointer-events: none;
+}
+
+.vip-rose-bloom.is-bl { left: -24px; bottom: -10px; }
+.vip-rose-bloom.is-tr { right: -22px; top: 8px; width: 58px; height: 58px; }
+
+.style-velvet-rose-box .sheet-kicker { color: #8c4a58; }
+.style-velvet-rose-box .sheet-greeting {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-weight: 600;
+    color: #8a1a32;
+}
+.style-velvet-rose-box .sheet-couple {
+    font-family: 'Great Vibes', 'Dancing Script', cursive;
+    font-size: clamp(2rem, 5.4vw, 2.75rem);
+    color: #4a1522;
+}
+.style-velvet-rose-box .sheet-couple span { color: #cfa95a; }
+.style-velvet-rose-box .sheet-date-pipes { color: #4a1522; font-weight: 700; }
+.style-velvet-rose-box .sheet-date-pipes i {
+    width: 7px;
+    height: 7px;
+    background: #cfa95a;
+    transform: rotate(45deg);
+}
+.style-velvet-rose-box .invite-skip-btn { color: #f6dfd6; }
+
+/* 38. Thiệp Pha lê (glass-frost) */
+.invite-overlay.style-glass-frost {
+    background:
+        radial-gradient(circle at 18% 24%, rgba(255, 206, 186, 0.55), transparent 46%),
+        radial-gradient(circle at 82% 28%, rgba(168, 214, 245, 0.62), transparent 48%),
+        radial-gradient(circle at 24% 84%, rgba(206, 194, 242, 0.55), transparent 46%),
+        radial-gradient(circle at 78% 80%, rgba(182, 232, 214, 0.52), transparent 46%),
+        #f2f7fb;
+}
+
+.style-glass-frost .invite-arch-sheet {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(20px) saturate(1.2);
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    border: 1.5px solid rgba(255, 255, 255, 0.92);
+    border-radius: 16px;
+    box-shadow: 0 26px 64px rgba(34, 62, 92, 0.14);
+}
+
+.style-glass-frost .arch-sheet-inner {
+    border: 1px solid rgba(180, 205, 224, 0.35);
+    border-radius: 12px;
+    color: #243b4e;
+}
+
+.vip-crystal-pin {
+    position: absolute;
+    top: 14px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #ffffff, #b4c2d0 70%, #8b99a8);
+    box-shadow: 0 2px 5px rgba(24, 42, 62, 0.26);
+}
+
+.vip-crystal-pin.is-tl { left: 14px; }
+.vip-crystal-pin.is-tr { right: 14px; }
+
+.vip-crystal-arch {
+    width: 152px;
+    aspect-ratio: 3 / 3.7;
+    margin: 0 auto 18px;
+    border-radius: 120px 120px 10px 10px;
+    overflow: hidden;
+    border: 4px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 14px 32px rgba(38, 66, 94, 0.16);
+}
+
+.vip-crystal-arch img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.style-glass-frost .sheet-greeting {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 500;
+    color: #2d556b;
+}
+.style-glass-frost .sheet-couple span { color: #6e94b4; }
+.style-glass-frost .sheet-date-pipes { color: #243b4e; }
+.style-glass-frost .sheet-date-pipes i {
+    background: rgba(110, 148, 180, 0.45);
+}
+
+/* 39. Thiệp Cửa sổ Santorini (mediterranean-arch) */
+.invite-overlay.style-mediterranean-arch {
+    background: linear-gradient(180deg, #cbe4f5 0%, #eaf3f9 55%, #f4f2ea 100%);
+}
+
+.style-mediterranean-arch .invite-arch-sheet {
+    background: #fcfbf7;
+    border: 1px solid rgba(29, 78, 158, 0.18);
+    border-radius: 6px;
+    box-shadow: 0 26px 64px rgba(24, 62, 118, 0.16);
+}
+
+.style-mediterranean-arch .arch-sheet-inner {
+    border: 1px solid rgba(29, 78, 158, 0.16);
+    border-radius: 4px;
+    color: #1c3a6e;
+}
+
+.vip-santo-floral {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    width: 112px;
+    height: auto;
+    pointer-events: none;
+    z-index: 4;
+}
+
+.vip-santo-window {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    margin: 0 auto 20px;
+}
+
+.vip-santo-arch-photo {
+    width: 158px;
+    aspect-ratio: 3 / 3.9;
+    border-radius: 120px 120px 2px 2px;
+    overflow: hidden;
+    border: 4px solid #ffffff;
+    box-shadow: 0 12px 26px rgba(24, 62, 118, 0.16);
+}
+
+.vip-santo-arch-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.vip-santo-shutter {
+    width: 66px;
+    height: 190px;
+    background: repeating-linear-gradient(180deg, #1d53a6 0 7px, #164185 7px 10px);
+    border: 3px solid #164185;
+    position: relative;
+    box-shadow: 0 10px 20px rgba(20, 48, 96, 0.24);
+}
+
+.vip-santo-shutter.is-left {
+    border-radius: 60px 4px 2px 2px;
+    transform: skewY(-5deg);
+}
+
+.vip-santo-shutter.is-right {
+    border-radius: 4px 60px 2px 2px;
+    transform: skewY(5deg);
+}
+
+.vip-santo-shutter i {
+    position: absolute;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #f2cf6d;
+}
+
+.vip-santo-shutter.is-left i { left: 6px; }
+.vip-santo-shutter.is-right i { right: 6px; }
+
+.style-mediterranean-arch .sheet-kicker { color: #36809c; }
+.style-mediterranean-arch .sheet-greeting {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 600;
+    color: #1d4e9e;
+}
+.style-mediterranean-arch .sheet-couple {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 600;
+    color: #1d4e9e;
+}
+.style-mediterranean-arch .sheet-couple span { color: #c82368; }
+.style-mediterranean-arch .sheet-date-pipes { color: #1d4e9e; font-weight: 700; }
+.style-mediterranean-arch .sheet-date-pipes i {
+    width: 1.5px;
+    height: 22px;
+    background: #3a90a8;
+    transform: rotate(18deg);
+}
+
+/* 40. Thiệp Hộp lục bảo (emerald-box) */
+.invite-overlay.style-emerald-box {
+    background: radial-gradient(circle at 50% 35%, #1d5744 0%, #0f3629 72%);
+}
+
+.style-emerald-box .invite-arch-sheet {
+    background: #fcf8ee;
+    border: 1.5px solid #cfa958;
+    border-radius: 4px;
+    box-shadow: 0 28px 70px rgba(8, 28, 20, 0.56);
+}
+
+.style-emerald-box .arch-sheet-inner {
+    border: 1px solid rgba(207, 169, 88, 0.54);
+    border-radius: 2px;
+    color: #164736;
+}
+
+.vip-emerald-top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+}
+
+.vip-peacock-fan {
+    width: 82px;
+    height: auto;
+    flex-shrink: 0;
+    margin-inline: -24px;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.vip-emerald-arch {
+    position: relative;
+    width: 176px;
+    aspect-ratio: 220 / 260;
+    padding: 8px;
+}
+
+.vip-emerald-outline {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.vip-emerald-photo {
+    width: 100%;
+    height: 100%;
+    clip-path: polygon(50% 4%, 68% 12%, 82% 26%, 88% 42%, 94% 48%, 94% 96%, 6% 96%, 6% 48%, 12% 42%, 18% 26%, 32% 12%);
+    overflow: hidden;
+}
+
+.vip-emerald-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.style-emerald-box .sheet-kicker { color: #8c703c; }
+.style-emerald-box .sheet-greeting {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-weight: 600;
+    color: #14523d;
+}
+.style-emerald-box .sheet-couple {
+    font-family: 'Great Vibes', 'Dancing Script', cursive;
+    font-size: clamp(2rem, 5.4vw, 2.75rem);
+    color: #14523d;
+}
+.style-emerald-box .sheet-couple span { color: #cfa958; }
+.style-emerald-box .sheet-date-pipes { color: #14523d; font-weight: 700; }
+.style-emerald-box .sheet-date-pipes i {
+    width: 7px;
+    height: 7px;
+    background: #cfa958;
+    transform: rotate(45deg);
+}
+.style-emerald-box .invite-skip-btn { color: #ebd9a8; }
+
+@media (max-width: 480px) {
+    .invite-overlay.is-vip-sheet {
+        padding: 12px 10px;
+    }
+
+    .invite-overlay.is-vip-sheet .arch-sheet-inner {
+        padding: 28px 16px 24px;
+    }
+
+    .vip-santo-shutter {
+        width: 44px;
+        height: 156px;
+    }
+
+    .vip-santo-arch-photo {
+        width: 138px;
+    }
+
+    .vip-peacock-fan {
+        width: 58px;
+        margin-inline: -16px;
+    }
+
+    .vip-provence-cancel {
+        left: 0;
+        width: 78px;
+        height: 78px;
+    }
+}
+
 /* Thích ứng màn hình di động nhỏ & Zalo/iOS WebView cho Thiệp mời 3D */
 @media (max-width: 480px) {
     .invite-overlay {
