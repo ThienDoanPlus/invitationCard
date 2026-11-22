@@ -13,53 +13,54 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
             <span class="lp-brand-text">invitationCard</span>
         </a>
         <nav class="lp-nav" aria-label="Điều hướng trang giới thiệu">
-            <a href="#mau-thiep">Mẫu thiệp</a>
-            <a href="#tinh-nang">Tính năng</a>
-            <a href="#cach-dung">Cách dùng</a>
-            <a href="#tai-ve">Triển khai</a>
-            <a href="#cam-nang">Cẩm nang</a>
-            <a href="#hoi-dap">Hỏi đáp</a>
+            <a href="#mau-thiep"><?= $e($lang->t('home.nav_templates')) ?></a>
+            <a href="#tinh-nang"><?= $e($lang->t('home.nav_features')) ?></a>
+            <a href="#cach-dung"><?= $e($lang->t('home.nav_howto')) ?></a>
+            <a href="#tai-ve"><?= $e($lang->t('home.nav_deploy')) ?></a>
+            <a href="#cam-nang"><?= $e($lang->t('home.nav_guide')) ?></a>
+            <a href="#hoi-dap"><?= $e($lang->t('home.nav_faq')) ?></a>
         </nav>
         <div class="lp-header-actions">
-            <select class="lang-select" data-dropdown data-lang-select aria-label="Chọn ngôn ngữ" onchange="if(this.value){var u=new URL(window.location.href);u.searchParams.set('lang',this.value);window.location.href=u.toString();}">
+            <select class="lang-select" data-dropdown data-lang-select aria-label="Language" onchange="if(this.value){var u=new URL(window.location.href);u.searchParams.set('lang',this.value);window.location.href=u.toString();}">
                 <?php foreach ($supportedLangs as $lCode => $lLabel): ?>
                     <option value="<?= $e($lCode) ?>" <?= $lang->code() === $lCode ? 'selected' : '' ?>><?= $e($lLabel) ?></option>
                 <?php endforeach; ?>
             </select>
-            <a href="/thiep-cuoi" class="btn btn-outline btn-sm lp-hide-xs">Xem thiệp mẫu</a>
-            <a href="/admin/login" class="btn btn-primary btn-sm">Đăng nhập</a>
-            <button type="button" class="lp-menu-toggle" data-lp-menu-toggle aria-expanded="false" aria-controls="lp-mobile-nav">Menu</button>
+            <a href="/thiep-cuoi" class="btn btn-outline btn-sm lp-hide-xs"><?= $e($lang->t('home.sample_btn')) ?></a>
+            <a href="/admin/login" class="btn btn-primary btn-sm"><?= $e($lang->t('home.login_btn')) ?></a>
+            <button type="button" class="lp-menu-toggle" data-lp-menu-toggle aria-expanded="false" aria-controls="lp-mobile-nav"><?= $e($lang->t('nav.menu')) ?></button>
         </div>
     </div>
     <nav class="lp-mobile-nav" id="lp-mobile-nav" hidden aria-label="Điều hướng di động">
-        <a href="#mau-thiep">Mẫu thiệp</a>
-        <a href="#tinh-nang">Tính năng</a>
-        <a href="#cach-dung">Cách dùng</a>
-        <a href="#tai-ve">Triển khai</a>
-        <a href="#cam-nang">Cẩm nang</a>
-        <a href="#hoi-dap">Hỏi đáp</a>
-        <a href="/thiep-cuoi">Xem thiệp mẫu</a>
+        <a href="#mau-thiep"><?= $e($lang->t('home.nav_templates')) ?></a>
+        <a href="#tinh-nang"><?= $e($lang->t('home.nav_features')) ?></a>
+        <a href="#cach-dung"><?= $e($lang->t('home.nav_howto')) ?></a>
+        <a href="#tai-ve"><?= $e($lang->t('home.nav_deploy')) ?></a>
+        <a href="#cam-nang"><?= $e($lang->t('home.nav_guide')) ?></a>
+        <a href="#hoi-dap"><?= $e($lang->t('home.nav_faq')) ?></a>
+        <a href="/thiep-cuoi"><?= $e($lang->t('home.sample_btn')) ?></a>
+        <a href="/admin/login"><?= $e($lang->t('home.login_btn')) ?></a>
     </nav>
 </header>
 
 <main class="lp-main">
     <section id="mau-thiep" class="lp-hero">
         <div class="container">
-            <p class="lp-eyebrow">NỀN TẢNG THIỆP CƯỚI TRỰC TUYẾN MÃ NGUỒN MỞ</p>
-            <h1 class="lp-hero-title">Thiệp cưới online miễn phí — website cưới của riêng hai bạn</h1>
+            <p class="lp-eyebrow"><?= $e($lang->t('home.eyebrow')) ?></p>
+            <h1 class="lp-hero-title"><?= $e($lang->t('home.hero_title')) ?></h1>
             <p class="lp-hero-sub">
-                30 mẫu giao diện đẹp &middot; 10 mẫu thiệp mở đầu 3D VIP &middot; thiệp mời riêng từng khách có xác nhận tham dự &middot; QR mừng cưới VietQR &middot; khách gửi ảnh qua QR. Chọn mẫu bên dưới để xem demo thật.
+                <?= $e($lang->t('home.hero_sub')) ?>
             </p>
 
             <div class="lp-showcase-split">
                 <aside class="lp-showcase-sidebar" aria-label="Danh sách 40 mẫu giao diện và thiệp VIP">
                     <div class="lp-sidebar-head">
                         <select id="lp-filter-select" class="lp-sidebar-filter" data-dropdown aria-label="Lọc danh mục mẫu thiệp">
-                            <option value="all">Tất cả (40 mẫu)</option>
-                            <option value="classic">Cổ điển &amp; Hiện đại (01–10)</option>
-                            <option value="vn">Di sản Việt Nam (11–20)</option>
-                            <option value="online">Cao cấp Bản online (21–30)</option>
-                            <option value="vip-card">Thiệp mở đầu VIP (31–40)</option>
+                            <option value="all"><?= $e($lang->t('home.filter_all')) ?></option>
+                            <option value="classic"><?= $e($lang->t('home.filter_classic')) ?></option>
+                            <option value="vn"><?= $e($lang->t('home.filter_vn')) ?></option>
+                            <option value="online"><?= $e($lang->t('home.filter_online')) ?></option>
+                            <option value="vip-card"><?= $e($lang->t('home.filter_vip')) ?></option>
                         </select>
                         <div class="lp-mobile-picker-wrap">
                             <select id="lp-mobile-sample-select" data-dropdown aria-label="Chọn mẫu thiệp xem demo">
@@ -116,7 +117,7 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
                                 <button type="button" data-lp-viewport="mobile" title="Xem mô phỏng iPhone 14 Pro Max (430×932)">Mobile</button>
                             </div>
                             <a href="<?= $e($defaultItem['open_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-xs" id="lp-open-demo-btn">
-                                Mở demo <?= $e($defaultItem['name']) ?>
+                                <?= $e($lang->t('home.open_demo_prefix')) ?> <?= $e($defaultItem['name']) ?>
                             </a>
                         </div>
                     </div>
@@ -143,7 +144,7 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
                     <div class="lp-preview-foot">
                         <p id="lp-preview-desc"><?= $e($defaultItem['description']) ?></p>
                         <p class="lp-preview-note">
-                            Mỗi giao diện và thiệp VIP ở trên đều chạy trên trang cưới thật, dữ liệu thật. Trải nghiệm chỉnh sửa trực tiếp tại <a href="/admin">Trang quản trị</a> hoặc mở <a href="/thiep-cuoi">Thiệp cưới mẫu</a>.
+                            <?= $e($lang->t('home.preview_note_1')) ?> <a href="/admin/login"><?= $e($lang->t('home.preview_note_admin')) ?></a> <?= $e($lang->t('home.preview_note_or')) ?> <a href="/thiep-cuoi"><?= $e($lang->t('home.preview_note_sample')) ?></a>.
                         </p>
                     </div>
                 </div>
@@ -155,70 +156,61 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
         <div class="container">
             <div class="lp-feature-row">
                 <div class="lp-feature-copy">
-                    <p class="lp-kicker">Ai cũng làm được</p>
-                    <h2>Sửa trang cưới như sửa tin nhắn</h2>
+                    <p class="lp-kicker"><?= $e($lang->t('home.feat1_kicker')) ?></p>
+                    <h2><?= $e($lang->t('home.feat1_title')) ?></h2>
                     <ul class="lp-check-list">
-                        <li>Trỏ chuột vào chữ hoặc ảnh — viền nét đứt hiện ra, chạm vào là sửa trực tiếp, tự động lưu nháp sau 800ms.</li>
-                        <li>Thay ảnh từng vị trí bằng nút Đổi ảnh, kéo thả vùng lấy nét và thanh phóng to (1.0x–3.0x) để khuôn mặt vào đúng khung.</li>
-                        <li>Hướng dẫn 7 bước: tên cặp đôi, ngày cưới, ảnh bìa, địa điểm, album, khách mời đầu tiên và xuất bản — làm tới đâu tự đánh dấu tới đó.</li>
-                        <li>Tách biệt hoàn toàn Bản nháp và Bản xuất bản: sửa thoải mái, khách chỉ thấy khi bạn bấm Xuất bản.</li>
+                        <li><?= $e($lang->t('home.feat1_li1')) ?></li>
+                        <li><?= $e($lang->t('home.feat1_li2')) ?></li>
+                        <li><?= $e($lang->t('home.feat1_li3')) ?></li>
+                        <li><?= $e($lang->t('home.feat1_li4')) ?></li>
                     </ul>
-                    <a href="/admin/onboarding" class="btn btn-outline btn-sm">Thử trình khởi tạo 3 bước</a>
+                    <a href="/admin/onboarding" class="btn btn-outline btn-sm"><?= $e($lang->t('home.feat1_cta')) ?></a>
                 </div>
                 <div class="lp-feature-visual lp-card">
-                    <p class="lp-mock-tag">Chế độ chỉnh sửa trực tiếp</p>
-                    <div class="lp-mock-editable">Tên Chú Rể &amp; Tên Cô Dâu</div>
+                    <p class="lp-mock-tag"><?= $e($lang->t('home.feat1_kicker')) ?></p>
+                    <div class="lp-mock-editable">invitationCard</div>
                     <div class="lp-mock-steps">
-                        <span>[Xong] Tên cặp đôi</span>
-                        <span>[Xong] Ngày cưới &amp; Âm lịch</span>
-                        <span>[Xong] Địa điểm &amp; Bản đồ</span>
-                        <span>[Xong] Xuất bản công khai</span>
+                        <span>[OK] 01</span>
+                        <span>[OK] 02</span>
+                        <span>[OK] 03</span>
+                        <span>[OK] 04</span>
                     </div>
                 </div>
             </div>
 
             <div class="lp-feature-row lp-feature-row--reverse">
                 <div class="lp-feature-copy">
-                    <p class="lp-kicker">Khách mời</p>
-                    <h2>Biết trước ai sẽ đến</h2>
+                    <p class="lp-kicker"><?= $e($lang->t('home.feat2_kicker')) ?></p>
+                    <h2><?= $e($lang->t('home.feat2_title')) ?></h2>
                     <ul class="lp-check-list">
-                        <li>Dán danh sách tên hàng loạt — mỗi khách mời nhận một thiệp 3D cá nhân hóa, một đường dẫn riêng ngắn gọn và một mã QR.</li>
-                        <li>18 nhóm xưng hô chuẩn văn hóa Việt Nam tự động biến đổi đại từ và lời mời phù hợp từng mối quan hệ.</li>
-                        <li>Khách bấm Sẽ tham dự hoặc Từ chối ngay trên tờ thiệp, báo số người đi cùng (có giới hạn tối đa), chọn thực đơn ăn chay và gửi lời chúc.</li>
-                        <li>Trang Tổng quan thống kê tỷ lệ mở thiệp, số khách Nhà trai / Nhà gái, sơ đồ bàn tiệc và xuất danh sách ra tệp Excel (.xlsx) chuẩn tiếng Việt.</li>
+                        <li><?= $e($lang->t('home.feat2_li1')) ?></li>
+                        <li><?= $e($lang->t('home.feat2_li2')) ?></li>
+                        <li><?= $e($lang->t('home.feat2_li3')) ?></li>
+                        <li><?= $e($lang->t('home.feat2_li4')) ?></li>
                     </ul>
-                    <a href="/admin/guests" class="btn btn-outline btn-sm">Quản lý danh sách khách mời</a>
+                    <a href="/admin/guests" class="btn btn-outline btn-sm"><?= $e($lang->t('home.feat2_cta')) ?></a>
                 </div>
                 <div class="lp-feature-visual lp-card">
-                    <p class="lp-mock-tag">Thống kê RSVP trực tiếp</p>
+                    <p class="lp-mock-tag">RSVP</p>
                     <div class="lp-mock-kpi-grid">
-                        <div><strong>18</strong><span>Nhóm xưng hô</span></div>
-                        <div><strong>20</strong><span>Kiểu phong bì 3D</span></div>
-                        <div><strong>6</strong><span>Ngôn ngữ tự động</span></div>
-                        <div><strong>.xlsx</strong><span>Xuất Excel chuẩn</span></div>
+                        <div><strong>18</strong><span>Roles</span></div>
+                        <div><strong>20</strong><span>3D Cards</span></div>
+                        <div><strong>6</strong><span>Languages</span></div>
+                        <div><strong>.xlsx</strong><span>Excel</span></div>
                     </div>
                 </div>
             </div>
 
             <div class="lp-feature-row">
                 <div class="lp-feature-copy">
-                    <p class="lp-kicker">Link riêng &amp; Tên miền riêng</p>
-                    <h2>Đường dẫn gọn đẹp, toàn quyền làm chủ dữ liệu</h2>
-                    <p class="lp-lead">
-                        Mỗi khách mời có đường dẫn riêng gọn gàng dạng <code>/ten-khach</code> để gửi qua Zalo hoặc in mã QR lên thiệp giấy. Bạn có thể chạy trực tiếp trên máy tính cá nhân, NAS hoặc trỏ bất kỳ tên miền riêng nào về máy chủ của bạn.
-                    </p>
-                    <div class="lp-step-mini-list">
-                        <div><strong>Bước 1:</strong> Khởi chạy trên máy tính cục bộ hoặc triển khai Docker lên VPS / máy chủ PHP 8.</div>
-                        <div><strong>Bước 2:</strong> Trỏ tên miền riêng (A record / CNAME) về địa chỉ máy chủ bằng tệp cấu hình Nginx đi kèm sẵn.</div>
-                        <div><strong>Bước 3:</strong> Toàn bộ cơ sở dữ liệu SQLite và ảnh cưới nằm gọn trong thư mục <code>storage/</code>, dễ dàng sao lưu chỉ với 1 lần bấm.</div>
-                    </div>
+                    <p class="lp-kicker"><?= $e($lang->t('home.feat3_kicker')) ?></p>
+                    <h2><?= $e($lang->t('home.feat3_title')) ?></h2>
+                    <p class="lp-lead"><?= $e($lang->t('home.feat3_lead')) ?></p>
                 </div>
                 <div class="lp-feature-visual lp-card lp-notice-box">
-                    <p class="lp-mock-tag">Lưu ý khi chạy web trên máy cá nhân (Local)</p>
-                    <p>
-                        Trang chạy trên máy tính cá nhân sẽ chỉ mở được khi máy đang bật và có kết nối Internet — máy ngủ, tắt nguồn hoặc mất mạng thì khách mời sẽ không truy cập được. Hãy cắm sạc và tắt chế độ ngủ trong thời gian gửi thiệp, hoặc triển khai bằng <strong>Docker</strong> lên máy chủ trực tuyến 24/24.
-                    </p>
-                    <div class="lp-url-preview">https://minh-lan.example.vn/co-chu-lan-hung</div>
+                    <p class="lp-mock-tag">Docker / PHP 8</p>
+                    <p><?= $e($lang->t('home.deploy_sub')) ?></p>
+                    <div class="lp-url-preview">https://your-wedding.example.vn/guest-name</div>
                 </div>
             </div>
         </div>
@@ -227,24 +219,24 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
     <section id="cach-dung" class="lp-section">
         <div class="container">
             <div class="lp-section-head">
-                <p class="lp-kicker">Cách dùng</p>
-                <h2>3 bước là xong</h2>
+                <p class="lp-kicker"><?= $e($lang->t('home.howto_kicker')) ?></p>
+                <h2><?= $e($lang->t('home.howto_title')) ?></h2>
             </div>
             <div class="lp-steps-3">
                 <article class="lp-card lp-step-card">
                     <span class="lp-step-num">01</span>
-                    <h3>Tải và chạy</h3>
-                    <p>Giải nén mã nguồn, chạy <code>scripts/run_mac.sh</code> (macOS/Linux), <code>scripts/run_windows.bat</code> (Windows) hoặc <code>docker compose up -d</code>.</p>
+                    <h3><?= $e($lang->t('home.step1_title')) ?></h3>
+                    <p><?= $e($lang->t('home.step1_body')) ?></p>
                 </article>
                 <article class="lp-card lp-step-card">
                     <span class="lp-step-num">02</span>
-                    <h3>Điền tên, ngày, ảnh</h3>
-                    <p>Đăng nhập trang quản trị, điền tên chú rể, cô dâu và ngày cưới — hệ thống tự tính ngày Âm lịch và mở giao diện sửa trực tiếp.</p>
+                    <h3><?= $e($lang->t('home.step2_title')) ?></h3>
+                    <p><?= $e($lang->t('home.step2_body')) ?></p>
                 </article>
                 <article class="lp-card lp-step-card">
                     <span class="lp-step-num">03</span>
-                    <h3>Xuất bản &amp; gửi link</h3>
-                    <p>Bấm Xuất bản, tạo link riêng từng khách và gửi qua Zalo, Facebook hoặc in thẻ QR đặt trên bàn tiệc để khách gửi ảnh kỷ niệm.</p>
+                    <h3><?= $e($lang->t('home.step3_title')) ?></h3>
+                    <p><?= $e($lang->t('home.step3_body')) ?></p>
                 </article>
             </div>
         </div>
@@ -253,25 +245,25 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
     <section id="tai-ve" class="lp-section lp-section--alt">
         <div class="container">
             <div class="lp-section-head">
-                <p class="lp-kicker">Tải về &amp; Triển khai</p>
-                <h2>Miễn phí, mã nguồn mở 100%, chạy trên mọi nền tảng</h2>
-                <p class="lp-section-sub">Trang mở trực tiếp trên trình duyệt điện thoại — khách mời không cần cài đặt ứng dụng hay đăng ký tài khoản.</p>
+                <p class="lp-kicker"><?= $e($lang->t('home.deploy_kicker')) ?></p>
+                <h2><?= $e($lang->t('home.deploy_title')) ?></h2>
+                <p class="lp-section-sub"><?= $e($lang->t('home.deploy_sub')) ?></p>
             </div>
             <div class="lp-deploy-grid">
                 <article class="lp-card lp-deploy-card">
                     <h3>Windows</h3>
-                    <p>Chạy bằng PHP 8 tích hợp hoặc Docker Desktop. Khởi chạy nhanh qua kịch bản <code>scripts/run_windows.bat</code>.</p>
-                    <a href="/admin/onboarding" class="btn btn-outline btn-sm">Bắt đầu cấu hình ngay</a>
+                    <p><code>scripts/run_windows.bat</code></p>
+                    <a href="/admin/onboarding" class="btn btn-outline btn-sm"><?= $e($lang->t('home.feat1_cta')) ?></a>
                 </article>
                 <article class="lp-card lp-deploy-card">
                     <h3>macOS / Linux</h3>
-                    <p>Hỗ trợ PHP 8.2+ thuần không cần framework nặng. Khởi động nhanh qua lệnh <code>bash scripts/run_mac.sh</code>.</p>
-                    <a href="/thiep-cuoi" class="btn btn-outline btn-sm">Mở trang cưới trực tiếp</a>
+                    <p><code>bash scripts/run_mac.sh</code></p>
+                    <a href="/thiep-cuoi" class="btn btn-outline btn-sm"><?= $e($lang->t('home.sample_btn')) ?></a>
                 </article>
                 <article class="lp-card lp-deploy-card lp-deploy-card--featured">
-                    <h3>Docker &amp; NAS Synology</h3>
-                    <p>Đã tích hợp sẵn <code>Dockerfile</code>, <code>docker-compose.yml</code> và cấu hình Nginx đầy đủ GD, EXIF, SQLite, ZipArchive.</p>
-                    <a href="/admin" class="btn btn-primary btn-sm">Vào trang quản trị</a>
+                    <h3>Docker &amp; NAS</h3>
+                    <p><code>docker compose up -d</code></p>
+                    <a href="/admin/login" class="btn btn-primary btn-sm"><?= $e($lang->t('home.login_btn')) ?></a>
                 </article>
             </div>
         </div>
@@ -280,8 +272,8 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
     <section id="cam-nang" class="lp-section">
         <div class="container">
             <div class="lp-section-head">
-                <p class="lp-kicker">Cẩm nang cưới</p>
-                <h2>Kinh nghiệm cưới hỏi cho cô dâu chú rể</h2>
+                <p class="lp-kicker"><?= $e($lang->t('home.guide_kicker')) ?></p>
+                <h2><?= $e($lang->t('home.guide_title')) ?></h2>
             </div>
 
             <div class="lp-guide-grid">
@@ -290,23 +282,13 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
                         <span class="lp-guide-meta"><?= $e($guide['category']) ?> &middot; <?= $e($guide['read_time']) ?></span>
                         <h3><?= $e($guide['title']) ?></h3>
                         <p><?= $e($guide['excerpt']) ?></p>
-                        <span class="lp-guide-more">Đọc bài viết</span>
+                        <span class="lp-guide-more"><?= $e($lang->t('home.guide_read')) ?></span>
                     </a>
                 <?php endforeach; ?>
             </div>
 
-            <div class="lp-topics-bar">
-                <span>Đang được quan tâm:</span>
-                <a href="/cam-nang/danh-sach-khach-moi-dam-cuoi">Xác nhận tham dự đám cưới</a>
-                <a href="/cam-nang/kinh-nghiem-cuoi">Thiệp cưới online là gì</a>
-                <a href="/cam-nang/kinh-nghiem-cuoi">Cách làm thiệp cưới online</a>
-                <a href="/cam-nang/loi-chuc-dam-cuoi-hay">Lời mời đám cưới hay</a>
-                <a href="/cam-nang/mung-cuoi-chuyen-khoan">Mừng cưới qua VietQR</a>
-                <a href="/cam-nang/xem-ngay-cuoi">Cách xem ngày cưới Âm lịch</a>
-            </div>
-
             <div class="lp-center-cta">
-                <a href="/cam-nang" class="btn btn-outline">Xem tất cả bài cẩm nang cưới</a>
+                <a href="/cam-nang" class="btn btn-outline"><?= $e($lang->t('home.guide_all_cta')) ?></a>
             </div>
         </div>
     </section>
@@ -314,8 +296,8 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
     <section id="hoi-dap" class="lp-section lp-section--alt">
         <div class="container container-narrow">
             <div class="lp-section-head">
-                <p class="lp-kicker">Hỏi đáp</p>
-                <h2>Câu hỏi thường gặp</h2>
+                <p class="lp-kicker"><?= $e($lang->t('home.faq_kicker')) ?></p>
+                <h2><?= $e($lang->t('home.faq_title')) ?></h2>
             </div>
 
             <div class="lp-faq-list">
@@ -332,25 +314,25 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
     <section id="ung-ho" class="lp-section">
         <div class="container">
             <div class="lp-section-head">
-                <p class="lp-kicker">Ủng hộ &amp; Liên hệ</p>
-                <h2>Cần giúp đỡ? Muốn ủng hộ dự án?</h2>
+                <p class="lp-kicker"><?= $e($lang->t('home.support_kicker')) ?></p>
+                <h2><?= $e($lang->t('home.support_title')) ?></h2>
             </div>
 
             <div class="lp-support-grid">
                 <article class="lp-card lp-support-card">
-                    <h3>Hộp mừng cưới VietQR</h3>
-                    <p>Tích hợp sẵn bộ sinh mã VietQR chuẩn Napas 247 hoàn toàn ngoại tuyến, hỗ trợ cả mã tĩnh lẫn mã động theo số tiền và lời chúc.</p>
-                    <a href="/thiep-cuoi#mung-cuoi" class="btn btn-outline btn-sm">Xem mẫu VietQR</a>
+                    <h3><?= $e($lang->t('gift.title')) ?></h3>
+                    <p>VietQR Napas 247</p>
+                    <a href="/thiep-cuoi#mung-cuoi" class="btn btn-outline btn-sm"><?= $e($lang->t('home.sample_btn')) ?></a>
                 </article>
                 <article class="lp-card lp-support-card">
-                    <h3>Thử thiệp cá nhân hóa</h3>
-                    <p>Trải nghiệm ngay màn hình phong bì 3D mở cổng hai cánh kèm xác nhận tham dự trực tiếp trên tờ thiệp và nhạc nền tự động.</p>
-                    <a href="/thiep-cuoi?mau=gatefold&amp;xem=khach" class="btn btn-outline btn-sm">Mở thiệp mẫu 3D</a>
+                    <h3><?= $e($lang->t('card.reopen_fab')) ?></h3>
+                    <p>3D Interactive Invitation</p>
+                    <a href="/thiep-cuoi?mau=gatefold&amp;xem=khach" class="btn btn-outline btn-sm"><?= $e($lang->t('hero.open_card')) ?></a>
                 </article>
                 <article class="lp-card lp-support-card">
-                    <h3>Quản trị trang cưới</h3>
-                    <p>Quản lý khách mời, sơ đồ bàn tiệc, duyệt ảnh khách tải lên, lập ngân sách cưới và xuất danh sách ra tệp Excel (.xlsx).</p>
-                    <a href="/admin" class="btn btn-primary btn-sm">Truy cập trang Quản trị</a>
+                    <h3><?= $e($lang->t('home.preview_note_admin')) ?></h3>
+                    <p>RSVP · Tables · Gallery · Excel</p>
+                    <a href="/admin/login" class="btn btn-primary btn-sm"><?= $e($lang->t('home.login_btn')) ?></a>
                 </article>
             </div>
         </div>
@@ -359,13 +341,13 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
 
 <footer class="lp-footer">
     <div class="container lp-footer-inner">
-        <p><strong>invitationCard</strong> &mdash; Nền tảng thiệp cưới trực tuyến mã nguồn mở, miễn phí cho mọi cặp đôi.</p>
+        <p><strong>invitationCard</strong> &mdash; <?= $e($lang->t('home.footer_desc')) ?></p>
         <div class="lp-footer-links">
-            <a href="/thiep-cuoi">Thiệp cưới mẫu</a>
-            <a href="/gui-anh">Gửi ảnh kỷ niệm</a>
-            <a href="/trinh-chieu">Màn hình trình chiếu</a>
-            <a href="/cam-nang">Cẩm nang cưới</a>
-            <a href="/admin">Quản trị</a>
+            <a href="/thiep-cuoi"><?= $e($lang->t('home.sample_btn')) ?></a>
+            <a href="/gui-anh"><?= $e($lang->t('nav.upload')) ?></a>
+            <a href="/trinh-chieu"><?= $e($lang->t('guest_photo.slideshow')) ?></a>
+            <a href="/cam-nang"><?= $e($lang->t('home.nav_guide')) ?></a>
+            <a href="/admin/login"><?= $e($lang->t('home.login_btn')) ?></a>
         </div>
     </div>
 </footer>

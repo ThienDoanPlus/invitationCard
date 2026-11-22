@@ -85,6 +85,7 @@ final class LandingController extends Controller
         // Xây dựng danh sách đầy đủ 40 mục: 01-30 giao diện + 31-40 thiệp VIP bản online
         $showcaseItems = [];
         $idx = 1;
+        $langParam = '&lang=' . rawurlencode($this->lang->code());
         foreach ($themes as $key => $info) {
             $num = str_pad((string) ($info['num'] ?? $idx), 2, '0', STR_PAD_LEFT);
             $showcaseItems[] = [
@@ -97,8 +98,8 @@ final class LandingController extends Controller
                 'bg' => (string) ($info['bg'] ?? '#FBF8F1'),
                 'description' => (string) ($info['description'] ?? ''),
                 'demo_slug' => 'demo-' . $key,
-                'preview_url' => '/thiep-cuoi?theme=' . rawurlencode($key) . '&xem=khach&no_card=1',
-                'open_url' => '/thiep-cuoi?theme=' . rawurlencode($key) . '&xem=khach',
+                'preview_url' => '/thiep-cuoi?theme=' . rawurlencode($key) . '&xem=khach&no_card=1' . $langParam,
+                'open_url' => '/thiep-cuoi?theme=' . rawurlencode($key) . '&xem=khach' . $langParam,
             ];
             $idx++;
         }
@@ -128,8 +129,8 @@ final class LandingController extends Controller
                 'bg' => $meta['bg'],
                 'description' => $meta['desc'],
                 'demo_slug' => 'thiep-' . $cardKey,
-                'preview_url' => '/thiep-cuoi?theme=' . rawurlencode($meta['theme']) . '&mau=' . rawurlencode($cardKey) . '&xem=khach',
-                'open_url' => '/thiep-cuoi?theme=' . rawurlencode($meta['theme']) . '&mau=' . rawurlencode($cardKey) . '&xem=khach',
+                'preview_url' => '/thiep-cuoi?theme=' . rawurlencode($meta['theme']) . '&mau=' . rawurlencode($cardKey) . '&xem=khach' . $langParam,
+                'open_url' => '/thiep-cuoi?theme=' . rawurlencode($meta['theme']) . '&mau=' . rawurlencode($cardKey) . '&xem=khach' . $langParam,
             ];
         }
 

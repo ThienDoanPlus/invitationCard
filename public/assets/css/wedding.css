@@ -745,7 +745,7 @@
     width: 100%;
     height: 100%;
     pointer-events: none;
-    z-index: 35;
+    z-index: 45;
     transition: opacity 0.35s ease;
 }
 
@@ -966,19 +966,96 @@
     color: #ffffff;
     font: 500 0.74rem/1 var(--font-sans);
     cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.18s ease, visibility 0.18s ease;
 }
 
+.photo-item:hover .photo-delete-btn,
+.photo-item:focus-within .photo-delete-btn {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Chế độ chỉnh sửa trực tiếp dùng hiệu ứng Hover rõ ràng, không làm rối giao diện khi chưa trỏ chuột */
 .is-edit-mode [data-inline-field],
 .is-edit-mode [contenteditable="true"] {
-    outline: 1px dashed color-mix(in srgb, var(--accent) 65%, transparent);
-    outline-offset: 3px;
+    outline: 1.5px dashed transparent;
+    outline-offset: 4px;
     border-radius: 4px;
     cursor: text;
+    transition: outline-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.is-edit-mode [data-inline-field]:hover,
+.is-edit-mode [contenteditable="true"]:hover {
+    outline-color: color-mix(in srgb, var(--accent) 88%, #b47c2b);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
 .is-edit-mode [contenteditable="true"]:focus {
     outline: 2px solid var(--accent);
-    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.is-edit-mode [data-slot-box] {
+    transition: outline-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.is-edit-mode [data-slot-box]:hover {
+    outline: 2px dashed color-mix(in srgb, var(--accent) 90%, #b47c2b);
+    outline-offset: 4px;
+}
+
+/* Chỉ hiển thị cụm nút Đổi ảnh, Căn chỉnh, Phóng khi hover vào khu vực hình ảnh (hoặc đang căn chỉnh) */
+.is-edit-mode .slot-controls {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease;
+}
+
+.is-edit-mode :has(> [data-slot-box]):hover > .slot-controls,
+.is-edit-mode :has(> [data-slot-box]):focus-within > .slot-controls,
+.is-edit-mode :has([data-slot-box]):hover > .slot-controls,
+.is-edit-mode :has([data-slot-box]):focus-within > .slot-controls,
+.is-edit-mode :has(.is-repositioning) > .slot-controls,
+.is-edit-mode .slot-frame-wrap:hover .slot-controls,
+.is-edit-mode .slot-frame-wrap:focus-within .slot-controls,
+.is-edit-mode .quote-fullbleed:hover .slot-controls,
+.is-edit-mode .quote-fullbleed:focus-within .slot-controls,
+.is-edit-mode .slot-controls:hover,
+.is-edit-mode .slot-controls:focus-within {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.is-edit-mode .inline-section-bar,
+.is-edit-mode .item-inline-actions {
+    opacity: 0.16;
+    transition: opacity 0.2s ease;
+}
+
+.is-edit-mode [data-block-section]:hover .inline-section-bar,
+.is-edit-mode .inline-section-bar:hover,
+.is-edit-mode .inline-section-bar:focus-within,
+.is-edit-mode [data-story-item]:hover .item-inline-actions,
+.is-edit-mode [data-event-item]:hover .item-inline-actions,
+.is-edit-mode .item-inline-actions:focus-within {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .is-edit-mode .slot-controls,
+    .is-edit-mode .photo-delete-btn,
+    .is-edit-mode .inline-section-bar,
+    .is-edit-mode .item-inline-actions {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
 }
 
 /* Thanh công cụ đáy màn hình */

@@ -16,10 +16,7 @@ final class AuthController extends Controller
 {
     public function login(): void
     {
-        if ($this->currentAdmin() !== null) {
-            Response::redirect('/admin');
-        }
-
+        $loggedInAdmin = $this->currentAdmin();
         $error = '';
         $username = '';
         $next = $this->safeNext($this->request->query('next', '/admin'));
@@ -34,7 +31,7 @@ final class AuthController extends Controller
             $ip = $this->request->ip();
 
             if (!$limiter->allowed('login', $ip)) {
-                $error = 'Bạn đã đăng nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.';
+                $error = $this->lang->t('auth.too_many');
             } else {
                 $userModel = new UserModel($this->app->db());
                 $user = $userModel->verify($username, $password);
@@ -47,15 +44,16 @@ final class AuthController extends Controller
                     Response::redirect($next);
                 }
                 $limiter->hit('login', $ip);
-                $error = 'Tên đăng nhập hoặc mật khẩu chưa chính xác.';
+                $error = $this->lang->t('auth.invalid');
             }
         }
 
         $this->view('auth/login', [
-            'title' => 'Đăng nhập quản trị',
+            'title' => $this->lang->t('auth.title'),
             'error' => $error,
             'username' => $username,
             'next' => $next,
+            'loggedInAdmin' => $loggedInAdmin,
         ], 'bare');
     }
 

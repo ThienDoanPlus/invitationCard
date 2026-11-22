@@ -84,15 +84,15 @@ $editableAttr = static fn (string $field): string => $editMode
 $showCard = ($settings['invite_card_enabled'] ?? '1') === '1' && (!$editMode || $invite !== null);
 
 $effectLabels = [
-    'petals' => 'Cánh hoa đào',
-    'lotus' => 'Cánh sen hồng',
-    'lanterns' => 'Đèn lồng ấm áp',
-    'gold' => 'Ánh kim tuyến',
-    'snow' => 'Tuyết tinh khôi',
-    'stars' => 'Sao đêm lấp lánh',
-    'leaves' => 'Lá vàng mùa thu',
-    'bubbles' => 'Bọt sóng biển',
-    'none' => 'Tắt hiệu ứng',
+    'petals' => $lang->t('fx.effect_petals'),
+    'lotus' => $lang->t('fx.effect_lotus'),
+    'lanterns' => $lang->t('fx.effect_lanterns'),
+    'gold' => $lang->t('fx.effect_gold'),
+    'snow' => $lang->t('fx.effect_snow'),
+    'stars' => $lang->t('fx.effect_stars'),
+    'leaves' => $lang->t('fx.effect_leaves'),
+    'bubbles' => $lang->t('fx.effect_bubbles'),
+    'none' => $lang->t('fx.effect_none'),
 ];
 
 $imgStyle = static function (?array $slot): string {

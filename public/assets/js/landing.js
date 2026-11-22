@@ -57,8 +57,9 @@
         if (preview) iframe.src = preview;
         if (urlLabel) urlLabel.textContent = slug + '.invitationcard';
         if (openBtn) {
+            const prefix = (window.IC_I18N && window.IC_I18N['home.open_demo_prefix']) || 'Mở demo';
             openBtn.setAttribute('href', openUrl);
-            openBtn.textContent = 'Mở demo ' + name;
+            openBtn.textContent = prefix + ' ' + name;
         }
         if (descEl) descEl.textContent = desc;
         if (mobileSampleSelect && key && mobileSampleSelect.value !== key) {
