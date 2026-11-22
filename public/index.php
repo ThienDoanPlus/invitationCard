@@ -83,7 +83,12 @@ $router->get('/trinh-chieu', [SlideshowController::class, 'index']);
 $router->get('/api/slideshow', [SlideshowController::class, 'feed']);
 
 // Tuyến đường xác thực và quản trị
+$router->any('/login', [AuthController::class, 'login']);
+$router->any('/dang-nhap', [AuthController::class, 'login']);
+$router->any('/register', [AuthController::class, 'register']);
+$router->any('/dang-ky', [AuthController::class, 'register']);
 $router->any('/admin/login', [AuthController::class, 'login']);
+$router->any('/admin/register', [AuthController::class, 'register']);
 $router->post('/admin/logout', [AuthController::class, 'logout']);
 
 $router->get('/admin', [DashboardController::class, 'index']);

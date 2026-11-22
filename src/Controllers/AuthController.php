@@ -8,9 +8,10 @@ use InvitationCard\Core\Controller;
 use InvitationCard\Core\Response;
 use InvitationCard\Models\UserModel;
 use InvitationCard\Services\RateLimiter;
+use InvitationCard\Services\SanitizerService;
 
 /**
- * Xử lý đăng nhập và đăng xuất khu vực quản trị.
+ * Xử lý đăng nhập, đăng ký tài khoản và đăng xuất khu vực quản trị.
  */
 final class AuthController extends Controller
 {
@@ -54,6 +55,62 @@ final class AuthController extends Controller
             'username' => $username,
             'next' => $next,
             'loggedInAdmin' => $loggedInAdmin,
+            'authMode' => 'login',
+        ], 'bare');
+    }
+
+    public function register(): void
+    {
+        $loggedInAdmin = $this->currentAdmin();
+        $error = '';
+        $displayName = '';
+        $username = '';
+
+        if ($this->request->isPost()) {
+            $this->requireCsrf();
+            $displayName = SanitizerService::cleanText($this->request->rawInput('display_name'), 80);
+            $username = trim($this->request->input('username'));
+            $password = $this->request->rawInput('password');
+            $confirm = $this->request->rawInput('confirm_password');
+
+            $limiter = new RateLimiter($this->app->db());
+            $ip = $this->request->ip();
+
+            if (!$limiter->allowed('register', $ip)) {
+                $error = $this->lang->t('auth.too_many');
+            } elseif (mb_strlen($displayName) < 2) {
+                $error = $this->lang->t('auth.err_display_name');
+            } elseif (!preg_match('/^[a-zA-Z0-9._-]{3,32}$/', $username)) {
+                $error = $this->lang->t('auth.err_username_fmt');
+            } elseif (mb_strlen($password) < 8) {
+                $error = $this->lang->t('auth.err_password_len');
+            } elseif ($password !== $confirm) {
+                $error = $this->lang->t('auth.err_password_match');
+            } else {
+                $userModel = new UserModel($this->app->db());
+                if ($userModel->findByUsername($username) !== null) {
+                    $limiter->hit('register', $ip);
+                    $error = $this->lang->t('auth.err_username_taken');
+                } else {
+                    $user = $userModel->create($username, $password, $displayName);
+                    $limiter->clear('register', $ip);
+                    $session = $this->app->session();
+                    $session->regenerate();
+                    $session->set('admin_user_id', (int) $user['id']);
+                    $session->set('admin_sv', (int) $user['session_version']);
+                    $session->flash('success', $this->lang->t('auth.register_welcome', ['name' => $displayName]));
+                    Response::redirect('/admin/onboarding');
+                }
+            }
+        }
+
+        $this->view('auth/register', [
+            'title' => $this->lang->t('auth.register_title'),
+            'error' => $error,
+            'displayName' => $displayName,
+            'username' => $username,
+            'loggedInAdmin' => $loggedInAdmin,
+            'authMode' => 'register',
         ], 'bare');
     }
 

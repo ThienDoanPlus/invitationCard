@@ -527,6 +527,7 @@ return [
     ],
     'rate_limits' => [
         'login' => [10, 900],
+        'register' => [10, 900],
         'site_unlock' => [15, 900],
         'album_unlock' => [15, 900],
         'rsvp' => [15, 3600],

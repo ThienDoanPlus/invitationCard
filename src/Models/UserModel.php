@@ -63,4 +63,24 @@ final class UserModel
     {
         return $this->db->fetchOne('SELECT * FROM users ORDER BY id ASC LIMIT 1');
     }
+
+    /** @return array<string, mixed> */
+    public function create(string $username, string $password, string $displayName = ''): array
+    {
+        $cleanUser = trim($username);
+        $cleanName = trim($displayName) !== '' ? trim($displayName) : $cleanUser;
+        $now = date('Y-m-d H:i:s');
+        $this->db->execute(
+            'INSERT INTO users (username, password_hash, display_name, session_version, created_at, last_login_at) VALUES (?, ?, ?, 1, ?, ?)',
+            [$cleanUser, password_hash($password, PASSWORD_DEFAULT), $cleanName, $now, $now]
+        );
+        $id = (int) $this->db->lastInsertId();
+
+        return $this->find($id) ?? [
+            'id' => $id,
+            'username' => $cleanUser,
+            'display_name' => $cleanName,
+            'session_version' => 1,
+        ];
+    }
 }
