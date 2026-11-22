@@ -204,9 +204,8 @@
     // 8. Hệ thống 8 hiệu ứng chuyển động đa tầng có chuyển cảnh mờ dần êm dịu (Dual-Layer Crossfade)
     const fxCanvas = document.getElementById('ic-fx-canvas');
     const fxQuickBtn = document.getElementById('fx-quick-toggle');
-    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let activeEffect = fxCanvas ? (fxCanvas.getAttribute('data-effect') || 'none') : 'none';
-    let fxRunning = !reducedMotion && activeEffect !== 'none';
+    let fxRunning = activeEffect !== 'none';
     let fxRaf = 0;
 
     function initEffects() {
@@ -214,36 +213,44 @@
         const ctx = fxCanvas.getContext('2d');
         if (!ctx) return;
 
-        let width = (fxCanvas.width = window.innerWidth);
-        let height = (fxCanvas.height = window.innerHeight);
-        window.addEventListener('resize', () => {
-            width = fxCanvas.width = window.innerWidth;
-            height = fxCanvas.height = window.innerHeight;
-        });
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const resizeCanvas = () => {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            fxCanvas.width = Math.max(1, Math.floor(width * dpr));
+            fxCanvas.height = Math.max(1, Math.floor(height * dpr));
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
 
         const palette = {
-            petals: ['#f7b6cb', '#ee88a9', '#ffdce7', '#e56e94'],
-            lotus: ['#f6a5c0', '#df6d94', '#fde3ec', '#c94f79'],
+            petals: ['#f48fb1', '#ec407a', '#f8bbd0', '#e05780'],
+            lotus: ['#ec6d96', '#d84a79', '#f7a6c0', '#b83260'],
             lanterns: ['#f59e0b', '#e65100', '#fbbf24', '#d9381e'],
-            gold: ['#f6df98', '#d9b154', '#fff2c2', '#b9892d'],
-            snow: ['#ffffff', '#eaf3fc', '#d8e9fa', '#f8fbff'],
-            stars: ['#fff3c4', '#e8c468', '#ffffff', '#f8e396'],
-            leaves: ['#d97724', '#b84a1b', '#e3a530', '#943a18'],
-            bubbles: ['#7dd3fc', '#bae6fd', '#a5f3fc', '#e0f2fe'],
+            gold: ['#e3b341', '#c99322', '#f5d57a', '#b37b14'],
+            snow: ['#ffffff', '#dceeff', '#b8dcff', '#edf6ff'],
+            stars: ['#e8b944', '#d49a24', '#f7dc7e', '#f5b82e'],
+            leaves: ['#d97724', '#b84a1b', '#d49b1a', '#9a3412'],
+            bubbles: ['#0ea5e9', '#38bdf8', '#0284c7', '#7dd3fc'],
         };
 
-        const count = Math.min(60, Math.max(30, Math.floor(width / 24)));
+        const count = Math.min(60, Math.max(32, Math.floor(width / 24)));
         const makeParticle = (scatterY) => {
-            const depth = 0.6 + Math.random() * 0.9;
+            const depth = 0.65 + Math.random() * 0.85;
             return {
                 x: Math.random() * width,
                 y: scatterY ? Math.random() * height : -24,
-                r: (5 + Math.random() * 7.2) * depth,
+                r: (5.5 + Math.random() * 7.5) * depth,
                 depth,
-                vx: (-0.5 + Math.random() * 1.0) * depth,
-                vy: (0.58 + Math.random() * 1.08) * depth,
-                swayAmp: 0.38 + Math.random() * 1.05,
-                swayFreq: 0.014 + Math.random() * 0.02,
+                vx: (-0.52 + Math.random() * 1.04) * depth,
+                vy: (0.65 + Math.random() * 1.15) * depth,
+                swayAmp: 0.42 + Math.random() * 1.1,
+                swayFreq: 0.014 + Math.random() * 0.022,
                 angle: Math.random() * Math.PI * 2,
                 spin: (-0.026 + Math.random() * 0.052),
                 tumble: Math.random() * Math.PI * 2,
@@ -264,7 +271,7 @@
 
         let layers = [];
         if (fxRunning && activeEffect !== 'none') {
-            layers.push(createLayer(activeEffect, 0));
+            layers.push(createLayer(activeEffect, 0.2));
         }
 
         let tick = 0;
@@ -383,12 +390,12 @@
                         ctx.fillRect(-p.r * 0.65, -p.r * 0.35, p.r * 1.3, p.r * 0.7);
                     }
                 } else if (eff === 'snow') {
-                    ctx.globalAlpha = 0.82 * easeAlpha;
+                    ctx.globalAlpha = 0.88 * easeAlpha;
                     if (p.ci % 2 === 0) {
                         ctx.rotate(p.angle * 0.6);
-                        ctx.strokeStyle = col;
-                        ctx.lineWidth = 1.25;
-                        const s = p.r * 0.95;
+                        ctx.strokeStyle = '#7bb8e8';
+                        ctx.lineWidth = 1.45;
+                        const s = p.r * 0.98;
                         for (let arm = 0; arm < 3; arm++) {
                             ctx.rotate(Math.PI / 3);
                             ctx.beginPath();
@@ -396,13 +403,18 @@
                             ctx.lineTo(s, 0);
                             ctx.stroke();
                         }
+                        ctx.fillStyle = '#ffffff';
+                        ctx.beginPath();
+                        ctx.arc(0, 0, s * 0.22, 0, Math.PI * 2);
+                        ctx.fill();
                     } else {
-                        const rad = ctx.createRadialGradient(0, 0, 0, 0, 0, p.r * 0.85);
-                        rad.addColorStop(0, 'rgba(255,255,255,0.95)');
-                        rad.addColorStop(1, 'rgba(220,238,255,0)');
+                        const rad = ctx.createRadialGradient(0, 0, 0, 0, 0, p.r * 0.9);
+                        rad.addColorStop(0, 'rgba(255,255,255,0.96)');
+                        rad.addColorStop(0.55, 'rgba(170,214,250,0.72)');
+                        rad.addColorStop(1, 'rgba(170,214,250,0)');
                         ctx.fillStyle = rad;
                         ctx.beginPath();
-                        ctx.arc(0, 0, p.r * 0.85, 0, Math.PI * 2);
+                        ctx.arc(0, 0, p.r * 0.9, 0, Math.PI * 2);
                         ctx.fill();
                     }
                 } else if (eff === 'stars') {
@@ -538,8 +550,9 @@
         const transitionTo = (nextEffect) => {
             const target = nextEffect || 'none';
             activeEffect = target;
-            fxRunning = !reducedMotion && target !== 'none';
+            fxRunning = target !== 'none';
             fxCanvas.setAttribute('data-effect', target);
+            fxCanvas.style.opacity = '1';
 
             // Làm mờ dần toàn bộ lớp hiệu ứng cũ để chuyển cảnh êm dịu, không giật
             layers.forEach((l) => {

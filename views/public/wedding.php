@@ -109,6 +109,7 @@ $renderSlotControls = static function (string $slot, bool $hasImage, ?array $met
         return '';
     }
     $zoom = (float) ($meta['zoom'] ?? 1.0);
+    $uploadLabel = $hasImage ? 'Đổi ảnh' : 'Thêm ảnh';
     $posBtn = '<button type="button" class="slot-ctrl-btn" data-slot-reposition="' . $e($slot) . '"' . ($hasImage ? '' : ' hidden') . '>Căn chỉnh</button>';
     $zoomWrap = '<label class="slot-zoom-wrap" data-slot-zoom-wrap="' . $e($slot) . '" hidden>'
         . '<span>Phóng</span>'
@@ -116,7 +117,7 @@ $renderSlotControls = static function (string $slot, bool $hasImage, ?array $met
         . '</label>';
     $cls = 'slot-controls' . ($centered ? ' slot-controls--outside' : '');
     return '<div class="' . $cls . '" data-slot-controls="' . $e($slot) . '">'
-        . '<button type="button" class="slot-ctrl-btn" data-slot-upload="' . $e($slot) . '">Đổi ảnh</button>'
+        . '<button type="button" class="slot-ctrl-btn" data-slot-upload="' . $e($slot) . '">' . $uploadLabel . '</button>'
         . $posBtn
         . $zoomWrap
         . '</div>';
@@ -924,7 +925,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                             <?php else: ?>
                                 <div class="ceremony-arch-placeholder" data-slot-placeholder="event">
                                     <span class="arch-crest"><span data-mono-groom><?= $e($groomInit) ?></span> &amp; <span data-mono-bride><?= $e($brideInit) ?></span></span>
-                                    <p><?= $editMode ? 'Bấm "Đổi ảnh" bên dưới' : 'Trăm năm hạnh phúc' ?></p>
+                                    <p><?= $editMode ? 'Di chuột vào khung để bấm "Thêm ảnh"' : 'Trăm năm hạnh phúc' ?></p>
                                 </div>
                             <?php endif; ?>
                         </div>
@@ -1580,10 +1581,10 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                     data-theme-name="<?= $e($tInfo['name']) ?>"
                     data-default-effect="<?= $e($tInfo['default_effect'] ?? 'none') ?>">
                 <?php if (!empty($tInfo['badge'])): ?>
-                    <span class="theme-badge"><?= $e($tInfo['badge']) ?></span>
+                    <span class="theme-badge <?= $tInfo['badge'] === 'Bản online' ? 'theme-badge--online' : '' ?>"><?= $e($tInfo['badge']) ?></span>
                 <?php endif; ?>
                 <span class="theme-swatch theme-swatch--lg" style="background: <?= $e($tInfo['accent']) ?>; color: <?= $e(ThemeIconService::iconColor((string) $tKey)) ?>"><?= ThemeIconService::svg((string) $tKey) ?></span>
-                <span><?= $e($tInfo['name']) ?></span>
+                <span class="theme-chip-name"><?= $e($tInfo['name']) ?></span>
             </button>
         <?php endforeach; ?>
     </div>

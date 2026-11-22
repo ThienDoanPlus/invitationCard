@@ -144,8 +144,12 @@
     // 4. Hiệu ứng rơi, kiểu thiệp mở đầu, màu chữ & cỡ chữ thiệp bìa
     if (effectSelect) {
         effectSelect.addEventListener('change', async () => {
-            if (window.ICFx) window.ICFx.setEffect(effectSelect.value);
-            await saveAppearance({ effect: effectSelect.value });
+            const eff = effectSelect.value;
+            if (window.ICFx) window.ICFx.setEffect(eff);
+            document.querySelectorAll('[data-fx-chip]').forEach((c) => {
+                c.classList.toggle('is-active', c.getAttribute('data-fx-chip') === eff);
+            });
+            await saveAppearance({ effect: eff });
         });
     }
 
@@ -257,8 +261,18 @@
                 img.style.objectPosition = '50% 50%';
                 img.style.transform = 'scale(1.00)';
                 img.style.transformOrigin = '50% 50%';
+                const upBtn = document.querySelector(`[data-slot-upload="${pickedSlot}"]`);
+                if (upBtn) {
+                    upBtn.textContent = 'Đổi ảnh';
+                    upBtn.hidden = false;
+                }
                 const repBtn = document.querySelector(`[data-slot-reposition="${pickedSlot}"]`);
-                if (repBtn) repBtn.hidden = false;
+                if (repBtn) {
+                    repBtn.hidden = false;
+                    repBtn.textContent = 'Căn chỉnh';
+                }
+                const zoomWrap = document.querySelector(`[data-slot-zoom-wrap="${pickedSlot}"]`);
+                if (zoomWrap) zoomWrap.hidden = true;
 
                 if (pickedSlot.startsWith('story:')) {
                     const storyCard = box.closest('[data-story-item]');
@@ -285,6 +299,7 @@
     function toggleReposition(slot, btn) {
         const box = document.querySelector(`[data-slot-box="${slot}"]`);
         const img = box ? box.querySelector('img') : null;
+        const upBtn = document.querySelector(`[data-slot-upload="${slot}"]`);
         const zoomWrap = document.querySelector(`[data-slot-zoom-wrap="${slot}"]`);
         const zoomSlider = document.querySelector(`[data-slot-zoom="${slot}"]`);
         if (!box || !img) return;
@@ -292,6 +307,7 @@
         if (box.classList.contains('is-repositioning')) {
             box.classList.remove('is-repositioning');
             btn.textContent = 'Căn chỉnh';
+            if (upBtn) upBtn.hidden = false;
             if (zoomWrap) zoomWrap.hidden = true;
             if (box._cleanupDrag) {
                 box._cleanupDrag();
@@ -319,6 +335,7 @@
 
         box.classList.add('is-repositioning');
         btn.textContent = 'Lưu vị trí';
+        if (upBtn) upBtn.hidden = true;
         if (zoomWrap) zoomWrap.hidden = false;
         window.IC.showToast('Kéo trên ảnh để đổi vùng lấy nét và kéo thanh phóng to (1.0x - 3.0x), sau đó bấm Lưu vị trí.');
 
@@ -475,7 +492,7 @@
                     <div class="story-photo-slot media-slot" data-slot-box="story:${idx}" data-zoom="1.00">
                         <div class="story-photo-empty" data-slot-placeholder="story:${idx}">Chưa có ảnh</div>
                         <div class="slot-controls">
-                            <button type="button" class="slot-ctrl-btn" data-slot-upload="story:${idx}">Đổi ảnh</button>
+                            <button type="button" class="slot-ctrl-btn" data-slot-upload="story:${idx}">Thêm ảnh</button>
                             <button type="button" class="slot-ctrl-btn" data-slot-reposition="story:${idx}" hidden>Căn chỉnh</button>
                             <label class="slot-zoom-wrap" data-slot-zoom-wrap="story:${idx}" hidden><span>Phóng</span><input type="range" min="1" max="3" step="0.05" value="1.00" data-slot-zoom="story:${idx}"></label>
                         </div>

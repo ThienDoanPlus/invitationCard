@@ -1144,9 +1144,10 @@
 
 .editor-theme-strip {
     display: flex;
-    gap: 8px;
+    align-items: flex-start;
+    gap: 6px;
     overflow-x: auto;
-    padding-bottom: 2px;
+    padding: 6px 4px 2px;
     scrollbar-width: thin;
 }
 
@@ -1178,13 +1179,26 @@
 }
 
 .theme-badge {
+    position: absolute;
+    top: 0;
+    right: 2px;
+    z-index: 3;
     padding: 2px 6px;
     border-radius: 999px;
-    background: #c23b4b;
+    background: #e11d48;
     color: #ffffff;
-    font-size: 0.66rem;
-    font-weight: 600;
+    font-size: 0.56rem;
+    font-weight: 700;
+    line-height: 1.15;
     letter-spacing: 0.02em;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+}
+
+.theme-badge--online {
+    background: #d8a738;
+    color: #18140e;
 }
 
 .site-footer.has-editor-dock {
@@ -1383,6 +1397,11 @@
     display: block;
     margin: 14px auto 0;
     color: var(--accent);
+}
+
+.slot-ctrl-btn[hidden],
+.slot-zoom-wrap[hidden] {
+    display: none !important;
 }
 
 .slot-zoom-wrap {
@@ -2080,6 +2099,10 @@
     cursor: pointer;
 }
 
+.fx-popover[hidden] {
+    display: none !important;
+}
+
 .fx-popover {
     position: absolute;
     right: 0;
@@ -2118,47 +2141,73 @@
     border-color: var(--accent);
 }
 
-/* Dải chọn giao diện dạng nút tròn kèm logo vector đặc trưng trên Visual Studio Dock */
+/* Dải chọn giao diện dạng nút icon không viền ngoài kèm nhãn nổi thẳng hàng */
 .theme-chip--circle {
+    position: relative;
     flex-direction: column;
-    padding: 7px 10px;
-    border-radius: 12px;
+    justify-content: flex-start;
+    padding: 10px 8px 4px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: rgba(244, 244, 245, 0.84);
     gap: 6px;
-    min-width: 78px;
+    min-width: 72px;
     text-align: center;
-    transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+    transition: transform 0.16s ease, color 0.16s ease;
 }
 
 .theme-chip--circle:hover {
     transform: translateY(-2px);
-    border-color: rgba(255, 255, 255, 0.42);
+    color: #ffffff;
+    background: transparent;
+    border: 0;
+}
+
+.theme-chip--circle.is-active {
+    background: transparent;
+    border: 0;
+    color: #ffffff;
+}
+
+.theme-chip--circle.is-active .theme-chip-name {
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.theme-chip-name {
+    font-size: 0.74rem;
+    line-height: 1.2;
+    white-space: nowrap;
 }
 
 .theme-swatch--lg {
-    width: 34px;
-    height: 34px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     display: inline-grid;
     place-items: center;
-    border: 1.5px solid rgba(255, 255, 255, 0.42);
-    box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.24), 0 3px 10px rgba(0, 0, 0, 0.22);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.22), 0 4px 12px rgba(0, 0, 0, 0.26);
     transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
 .theme-swatch-logo {
-    width: 19px;
-    height: 19px;
+    width: 20px;
+    height: 20px;
     display: block;
     flex-shrink: 0;
 }
 
 .theme-chip--circle:hover .theme-swatch--lg {
-    transform: scale(1.06);
+    transform: scale(1.08);
+    border-color: rgba(255, 255, 255, 0.72);
 }
 
 .theme-chip--circle.is-active .theme-swatch--lg {
+    transform: scale(1.1);
     border-color: #ffffff;
-    box-shadow: 0 0 0 2px var(--accent), 0 4px 12px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.92), 0 6px 16px rgba(0, 0, 0, 0.35);
 }
 
 @media (max-width: 900px) {
