@@ -475,6 +475,7 @@ final class HomeController extends Controller
             'wishes' => $wishModel->approved(50),
             'giftAccounts' => $giftAccounts,
             'editMode' => $editMode,
+            'autoOpenCard' => $this->request->query('no_card') !== '1',
         ], 'public');
     }
 

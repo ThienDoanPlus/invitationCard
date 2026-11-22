@@ -29,7 +29,9 @@
         document.body.style.overflow = 'hidden';
     };
 
-    document.body.style.overflow = 'hidden';
+    if (!overlay.classList.contains('is-dismissed')) {
+        document.body.style.overflow = 'hidden';
+    }
 
     overlay.querySelectorAll('[data-open-cover]').forEach((btn) => {
         btn.addEventListener('click', (event) => {

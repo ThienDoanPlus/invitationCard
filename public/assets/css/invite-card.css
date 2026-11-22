@@ -203,7 +203,10 @@
 
 /* TỜ THIỆP VÒM NGÀ BÊN TRONG KHI ĐÃ MỞ */
 .invite-arch-sheet {
-    position: relative;
+    position: absolute;
+    inset: 0;
+    max-height: 486px;
+    overflow: hidden;
     z-index: 3;
     background: var(--surface, #fffaf0);
     color: var(--card-text-color, var(--text));
@@ -218,6 +221,10 @@
 }
 
 .invite-overlay.is-opened .invite-arch-sheet {
+    position: relative;
+    inset: auto;
+    max-height: none;
+    overflow: visible;
     opacity: 1;
     transform: translateY(0) scale(1);
     pointer-events: auto;

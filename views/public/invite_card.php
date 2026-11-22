@@ -27,8 +27,9 @@ $weekdayLabel = $dateTs ? $weekdaysVi[(int) date('w', $dateTs)] : 'Chủ nhật'
 $primaryEvent = $events[0] ?? null;
 $rsvpStatus = (string) ($invite['status'] ?? 'pending');
 $rsvpGuests = (int) ($invite['guests'] ?? 1);
+$isAutoOpen = !isset($autoOpenCard) || $autoOpenCard;
 ?>
-<div class="invite-overlay style-<?= $e($cardStyle) ?>" data-invite-overlay role="dialog" aria-modal="true" aria-label="Thiệp mời lễ thành hôn">
+<div class="invite-overlay style-<?= $e($cardStyle) ?><?= $isAutoOpen ? '' : ' is-dismissed' ?>" data-invite-overlay role="dialog" aria-modal="true" aria-label="Thiệp mời lễ thành hôn">
     <div class="invite-stage">
         <div class="invite-envelope" data-invite-envelope style="<?= $cardColor !== '' ? '--card-text-color:' . $e($cardColor) . ';' : '' ?> --card-font-size: <?= $cardSize ?>px;">
             <div class="env-cover" data-env-cover>

@@ -959,3 +959,254 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Chế độ Demo Desktop toàn màn hình theo tỉ lệ 16:10 (1440x900) và mô hình iPhone 14 Pro Max (430x932) */
+.lp-preview-stage {
+    position: relative;
+    background: linear-gradient(180deg, #ebe5d8, #e0d8c8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    min-height: 540px;
+}
+
+.lp-device-frame {
+    position: relative;
+    transition: width 0.25s ease, height 0.25s ease, border-radius 0.25s ease, box-shadow 0.25s ease;
+}
+
+.lp-device-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.iphone-btn,
+.iphone-status-bar,
+.iphone-home-indicator {
+    display: none;
+}
+
+/* Chế độ Desktop nhúng: hiển thị đúng viewport Desktop 1440x900 co tỉ lệ mượt */
+.lp-preview-stage.is-desktop {
+    padding: 0;
+    align-items: flex-start;
+    height: calc(900px * var(--desktop-scale, 0.6));
+    min-height: 420px;
+}
+
+.lp-preview-stage.is-desktop .lp-device-frame {
+    width: 1440px;
+    height: 900px;
+    transform: scale(var(--desktop-scale, 0.6));
+    transform-origin: top center;
+    flex-shrink: 0;
+}
+
+.lp-preview-stage.is-desktop .lp-device-screen iframe {
+    width: 1440px;
+    height: 900px;
+    border: 0;
+    display: block;
+}
+
+/* Chế độ Desktop toàn màn hình khi bấm nút Desktop */
+.lp-preview-shell.is-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 450;
+    border-radius: 0;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    background: #141210;
+}
+
+.lp-preview-shell.is-fullscreen .lp-preview-bar {
+    flex-shrink: 0;
+    background: #1d1a16;
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+.lp-preview-shell.is-fullscreen .lp-browser-url {
+    background: #2b2620;
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #efe5d4;
+}
+
+.lp-preview-shell.is-fullscreen .lp-viewport-toggle {
+    background: #2b2620;
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+.lp-preview-shell.is-fullscreen .lp-viewport-toggle button {
+    color: #d8cebe;
+}
+
+.lp-preview-shell.is-fullscreen .lp-viewport-toggle button.is-active {
+    background: #e2b865;
+    color: #1c1610;
+}
+
+.lp-preview-shell.is-fullscreen .lp-exit-fs-btn {
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #f5ecdc;
+}
+
+.lp-preview-shell.is-fullscreen .lp-preview-stage.is-desktop {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    padding: 12px;
+    align-items: center;
+    background: #141210;
+}
+
+.lp-preview-shell.is-fullscreen .lp-preview-stage.is-desktop .lp-device-frame {
+    width: min(100%, calc((100dvh - 116px) * 16 / 10));
+    height: min(100%, calc((100vw - 24px) * 10 / 16));
+    transform: none;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+}
+
+.lp-preview-shell.is-fullscreen .lp-preview-stage.is-desktop .lp-device-screen iframe {
+    width: 100%;
+    height: 100%;
+}
+
+.lp-preview-shell.is-fullscreen .lp-preview-foot {
+    display: none;
+}
+
+/* Chế độ mô phỏng thiết bị iPhone 14 Pro Max (430 x 932) */
+.lp-preview-stage.is-mobile {
+    padding: 24px 16px;
+    height: calc(956px * var(--phone-scale, 0.72) + 48px);
+    min-height: 580px;
+    background:
+        radial-gradient(circle at 50% 20%, rgba(168, 130, 58, 0.16), transparent 60%),
+        #eae4d8;
+}
+
+.lp-preview-stage.is-mobile .lp-device-frame {
+    width: 454px;
+    height: 956px;
+    padding: 12px;
+    border-radius: 60px;
+    background: linear-gradient(145deg, #3c3a40, #161519 45%, #2e2c33);
+    box-shadow:
+        0 32px 72px rgba(20, 15, 10, 0.34),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.16),
+        inset 0 0 0 5px #0c0c0e;
+    transform: scale(var(--phone-scale, 0.72));
+    transform-origin: center center;
+    flex-shrink: 0;
+}
+
+.lp-preview-stage.is-mobile .iphone-btn {
+    display: block;
+    position: absolute;
+    background: #2b292f;
+    border-radius: 3px;
+}
+
+.lp-preview-stage.is-mobile .iphone-btn-mute {
+    left: -3px;
+    top: 126px;
+    width: 3px;
+    height: 30px;
+}
+
+.lp-preview-stage.is-mobile .iphone-btn-vol-up {
+    left: -3px;
+    top: 180px;
+    width: 3px;
+    height: 58px;
+}
+
+.lp-preview-stage.is-mobile .iphone-btn-vol-down {
+    left: -3px;
+    top: 252px;
+    width: 3px;
+    height: 58px;
+}
+
+.lp-preview-stage.is-mobile .iphone-btn-power {
+    right: -3px;
+    top: 204px;
+    width: 3px;
+    height: 86px;
+}
+
+.lp-preview-stage.is-mobile .lp-device-screen {
+    border-radius: 48px;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+}
+
+.lp-preview-stage.is-mobile .iphone-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 46px;
+    padding: 0 26px;
+    background: #ffffff;
+    color: #111111;
+    font: 600 0.78rem/1 var(--font-sans);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 3;
+}
+
+.lp-preview-stage.is-mobile .iphone-dynamic-island {
+    width: 122px;
+    height: 32px;
+    border-radius: 999px;
+    background: #0a0a0c;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.lp-preview-stage.is-mobile .lp-device-screen iframe {
+    width: 430px;
+    height: 862px;
+    flex: 1;
+    border: 0;
+    display: block;
+}
+
+.lp-preview-stage.is-mobile .iphone-home-indicator {
+    display: grid;
+    place-items: center;
+    height: 24px;
+    background: #ffffff;
+    flex-shrink: 0;
+}
+
+.lp-preview-stage.is-mobile .iphone-home-indicator span {
+    width: 138px;
+    height: 5px;
+    border-radius: 999px;
+    background: #18181b;
+    opacity: 0.75;
+}
+
+@media (max-width: 768px) {
+    .lp-viewport-toggle {
+        display: inline-flex;
+    }
+    .lp-preview-tools {
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+    .lp-preview-tools .btn {
+        width: auto;
+        flex: 1;
+    }
+}

@@ -99,7 +99,7 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
                     </div>
                 </aside>
 
-                <div class="lp-preview-shell">
+                <div class="lp-preview-shell" id="lp-preview-shell">
                     <div class="lp-preview-bar">
                         <div class="lp-browser-dots" aria-hidden="true">
                             <span></span><span></span><span></span>
@@ -107,19 +107,34 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
                         <div class="lp-browser-url" id="lp-preview-url"><?= $e($defaultItem['demo_slug']) ?>.invitationcard</div>
                         <div class="lp-preview-tools">
                             <div class="lp-viewport-toggle" role="group" aria-label="Chế độ xem khung hình">
-                                <button type="button" class="is-active" data-lp-viewport="desktop">Máy tính</button>
-                                <button type="button" data-lp-viewport="mobile">Điện thoại</button>
+                                <button type="button" class="is-active" data-lp-viewport="desktop" title="Xem toàn màn hình theo tỉ lệ Desktop">Desktop</button>
+                                <button type="button" data-lp-viewport="mobile" title="Xem mô phỏng iPhone 14 Pro Max (430×932)">Mobile</button>
                             </div>
+                            <button type="button" class="btn btn-outline btn-xs lp-exit-fs-btn" id="lp-exit-fs-btn" hidden>Thu gọn</button>
                             <a href="<?= $e($defaultItem['open_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-xs" id="lp-open-demo-btn">
                                 Mở demo <?= $e($defaultItem['name']) ?>
                             </a>
                         </div>
                     </div>
-                    <div class="lp-preview-stage" id="lp-preview-stage">
-                        <iframe id="lp-preview-iframe"
-                                src="<?= $e($defaultItem['preview_url']) ?>"
-                                title="Xem trước giao diện thiệp cưới trực tiếp"
-                                loading="lazy"></iframe>
+                    <div class="lp-preview-stage is-desktop" id="lp-preview-stage">
+                        <div class="lp-device-frame" id="lp-device-frame">
+                            <span class="iphone-btn iphone-btn-mute" aria-hidden="true"></span>
+                            <span class="iphone-btn iphone-btn-vol-up" aria-hidden="true"></span>
+                            <span class="iphone-btn iphone-btn-vol-down" aria-hidden="true"></span>
+                            <span class="iphone-btn iphone-btn-power" aria-hidden="true"></span>
+                            <div class="lp-device-screen">
+                                <div class="iphone-status-bar" aria-hidden="true">
+                                    <span class="iphone-time">09:41</span>
+                                    <span class="iphone-dynamic-island"></span>
+                                    <span class="iphone-signal">5G &middot; 100%</span>
+                                </div>
+                                <iframe id="lp-preview-iframe"
+                                        src="<?= $e($defaultItem['preview_url']) ?>"
+                                        title="Xem trước giao diện thiệp cưới trực tiếp"
+                                        loading="lazy"></iframe>
+                                <div class="iphone-home-indicator" aria-hidden="true"><span></span></div>
+                            </div>
+                        </div>
                     </div>
                     <div class="lp-preview-foot">
                         <p id="lp-preview-desc"><?= $e($defaultItem['description']) ?></p>
