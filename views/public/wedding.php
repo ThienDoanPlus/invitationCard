@@ -200,12 +200,27 @@ $heroVariant = match ($theme) {
     'tim-hue' => 'hue-bridge',
     'tinh-khoi' => 'pure-minimal',
     'dong-ho' => 'folk-woodblock',
+    // 21-30: Cao cấp Bản online
+    'gatsby' => 'gatsby',
+    'cung-dinh' => 'imperial',
+    'ngoc-trai' => 'pearl',
+    'dien-anh' => 'cinema',
+    'provence' => 'provence',
+    'thien' => 'zen',
+    'hong-nhung' => 'velvet-rose',
+    'pha-le' => 'crystal',
+    'santorini' => 'santorini',
+    'luc-bao' => 'emerald',
     default => 'framed',
 };
 
 $heritageVariants = [
     'lotus', 'spring-scroll', 'hoian', 'ceramic', 'countryside',
     'hanoi-window', 'coastal', 'hue-bridge', 'pure-minimal', 'folk-woodblock',
+];
+$luxuryVariants = [
+    'gatsby', 'imperial', 'pearl', 'cinema', 'provence',
+    'zen', 'velvet-rose', 'crystal', 'santorini', 'emerald',
 ];
 
 $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $showCard, $lang, $e): string {
@@ -230,7 +245,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
     <?php require __DIR__ . '/invite_card.php'; ?>
 <?php endif; ?>
 
-<header class="site-header site-header--editorial <?= $heroVariant === 'cinematic' ? 'site-header--overlay' : '' ?>">
+<header class="site-header site-header--editorial <?= in_array($heroVariant, ['cinematic', 'crystal'], true) ? 'site-header--overlay' : '' ?>">
     <div class="container header-editorial-grid">
         <nav class="site-nav site-nav-left" aria-label="Điều hướng trái">
             <?php if ($isBlockOn('couple') || $editMode): ?>
@@ -708,6 +723,9 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
 
         <?php elseif (in_array($heroVariant, $heritageVariants, true)): ?>
             <?php require __DIR__ . '/partials/hero_heritage.php'; ?>
+
+        <?php elseif (in_array($heroVariant, $luxuryVariants, true)): ?>
+            <?php require __DIR__ . '/partials/hero_luxury.php'; ?>
 
         <?php else: ?>
             <div class="hero-luxury-frame">
