@@ -159,6 +159,53 @@ $uploadQrUrl = $baseUrl . '/gui-anh';
 $shareText = 'Trân trọng kính mời đến chung vui trong lễ thành hôn của ' . $groom . ' và ' . $bride . ' (' . $formattedDate . '). Xem thiệp cưới trực tuyến: ' . $shareUrl;
 $guestPhotosList = $guestPhotos ?? [];
 $primaryEvent = $events[0] ?? null;
+
+$extractInitial = static function (string $fullName, string $fallback): string {
+    $parts = preg_split('/\s+/u', trim($fullName)) ?: [];
+    $word = $parts !== [] ? (string) end($parts) : $fallback;
+    $ch = function_exists('mb_substr') ? mb_substr($word, 0, 1, 'UTF-8') : substr($word, 0, 1);
+    return function_exists('mb_strtoupper') ? mb_strtoupper($ch, 'UTF-8') : strtoupper($ch);
+};
+$groomInit = $extractInitial($groom, 'Đ');
+$brideInit = $extractInitial($bride, 'A');
+
+$slashDate = $dayNum . '/' . $monthNum . '/' . $yearNum;
+$dotDate = $dayNum . '.' . $monthNum . '.' . $yearNum;
+$hasHeroUpload = !empty($heroSlot['url']);
+$heroDisplayUrl = $hasHeroUpload ? (string) $heroSlot['url'] : '/assets/img/demo-wedding-main.jpg';
+$sideLeftUrl = !empty($groomSlot['url'])
+    ? (string) $groomSlot['url']
+    : (!empty($photos[0]) ? ImageService::url((string) $photos[0]['file_key'], 'm', (string) $photos[0]['ext']) : '/assets/img/demo-wedding-left.jpg');
+$sideRightUrl = !empty($brideSlot['url'])
+    ? (string) $brideSlot['url']
+    : (!empty($photos[1]) ? ImageService::url((string) $photos[1]['file_key'], 'm', (string) $photos[1]['ext']) : '/assets/img/demo-wedding-right.jpg');
+
+$heroVariant = match ($theme) {
+    'bac-ha', 'oai-huong', 'hoang-hon' => 'scrapbook',
+    'hoai-co' => 'cinematic',
+    'hoang-kim' => 'gold-split',
+    'song-hy' => 'song-hy',
+    'tap-chi' => 'magazine',
+    'vuon-hoa' => 'botanical',
+    'dem-sao' => 'celestial',
+    'dat-nung' => 'boho',
+    default => 'framed',
+};
+
+$renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $showCard, $lang, $e): string {
+    $html = '<div class="hero-cta-row">';
+    if ($isBlockOn('rsvp_wishes') && ($settings['rsvp_enabled'] ?? '1') === '1') {
+        $html .= '<a href="#xac-nhan" class="btn btn-primary">' . $e($lang->t('hero.rsvp_cta')) . '</a>';
+    }
+    if ($isBlockOn('gift') && $giftAccounts !== []) {
+        $html .= '<a href="#mung-cuoi" class="btn btn-outline">' . $e($lang->t('hero.gift_cta')) . '</a>';
+    }
+    if ($showCard) {
+        $html .= '<button type="button" class="btn btn-ghost" data-reopen-card>' . $e($lang->t('hero.open_card')) . '</button>';
+    }
+    $html .= '</div>';
+    return $html;
+};
 ?>
 
 <canvas id="ic-fx-canvas" class="fx-canvas" data-effect="<?= $e($effect) ?>" aria-hidden="true"></canvas>
@@ -167,7 +214,7 @@ $primaryEvent = $events[0] ?? null;
     <?php require __DIR__ . '/invite_card.php'; ?>
 <?php endif; ?>
 
-<header class="site-header site-header--editorial">
+<header class="site-header site-header--editorial <?= $heroVariant === 'cinematic' ? 'site-header--overlay' : '' ?>">
     <div class="container header-editorial-grid">
         <nav class="site-nav site-nav-left" aria-label="Điều hướng trái">
             <?php if ($isBlockOn('couple') || $editMode): ?>
@@ -180,7 +227,11 @@ $primaryEvent = $events[0] ?? null;
         </nav>
 
         <a href="#dau-trang" class="monogram-crest" aria-label="<?= $e($lang->t('nav.home')) ?>">
-            <span>Đ &amp; A</span>
+            <span class="monogram-crest-inner">
+                <em><?= $e($groomInit) ?></em>
+                <svg class="mono-sep-heart" viewBox="0 0 14 13" width="11" height="10" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M7 11.4 C7 11.4 1.4 7.7 1.4 4.2 C1.4 2.3 2.9 1.1 4.5 1.1 C5.6 1.1 6.5 1.7 7 2.6 C7.5 1.7 8.4 1.1 9.5 1.1 C11.1 1.1 12.6 2.3 12.6 4.2 C12.6 7.7 7 11.4 7 11.4 Z"/></svg>
+                <em><?= $e($brideInit) ?></em>
+            </span>
         </a>
 
         <div class="header-right-cluster">
@@ -195,7 +246,6 @@ $primaryEvent = $events[0] ?? null;
                     <a href="#xac-nhan"><?= $e($lang->t('nav.rsvp')) ?></a>
                     <a href="#loi-chuc"><?= $e($lang->t('nav.wishes')) ?></a>
                 <?php endif; ?>
-                <a href="#am-nhac"><?= $e($lang->t('music.credit')) ?></a>
             </nav>
 
             <div class="header-actions">
@@ -225,68 +275,464 @@ $primaryEvent = $events[0] ?? null;
 
 <main id="dau-trang">
     <?php if ($isBlockOn('hero') || $editMode): ?>
-    <section class="hero-section hero-section--framed <?= !$isBlockOn('hero') ? 'is-section-hidden-guest' : '' ?>" data-block-section="hero">
-        <div class="hero-luxury-frame">
-            <?= $renderCornerBrackets() ?>
-
+    <section class="hero-section hero-section--<?= $e($heroVariant) ?> <?= !$isBlockOn('hero') ? 'is-section-hidden-guest' : '' ?>" data-block-section="hero">
+        <?php if ($heroVariant === 'scrapbook'): ?>
             <div class="container">
                 <?= $renderBlockBar('hero', $blockLabels['hero'] ?? 'Ảnh bìa & Đếm ngược') ?>
+            </div>
+            <div class="hero-scrapbook-stage">
+                <figure class="scrapbook-side is-left" aria-hidden="true">
+                    <img src="<?= $e($sideLeftUrl) ?>" alt="" loading="eager">
+                </figure>
 
-                <div class="slot-frame-wrap hero-portrait-wrap">
-                    <div class="hero-portrait-ring">
-                        <div class="hero-portrait-slot media-slot <?= !empty($heroSlot['url']) ? 'has-image' : '' ?>" data-slot-box="hero" data-zoom="<?= sprintf('%.2f', (float) ($heroSlot['zoom'] ?? 1.0)) ?>">
-                            <?php if (!empty($heroSlot['url'])): ?>
-                                <img src="<?= $e($heroSlot['url']) ?>"
-                                     alt="Ảnh bìa lễ cưới"
-                                     style="<?= $imgStyle($heroSlot) ?>"
-                                     data-slot-img="hero">
-                            <?php else: ?>
-                                <div class="hero-portrait-placeholder" data-slot-placeholder="hero">
-                                    <span class="hero-monogram-big">Đ &amp; A</span>
-                                    <?php if ($editMode): ?>
-                                        <span class="slot-hint">Bấm "Đổi ảnh" bên dưới</span>
-                                    <?php endif; ?>
-                                </div>
-                            <?php endif; ?>
+                <div class="scrapbook-main-wrap">
+                    <div class="scrapbook-main">
+                        <div class="scrapbook-photo-slot media-slot has-image" data-slot-box="hero" data-zoom="<?= sprintf('%.2f', (float) ($heroSlot['zoom'] ?? 1.0)) ?>">
+                            <img src="<?= $e($heroDisplayUrl) ?>" alt="Ảnh bìa lễ cưới" style="<?= $imgStyle($heroSlot) ?>" data-slot-img="hero">
                         </div>
+                        <svg class="scrapbook-sprig" viewBox="0 0 110 220" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 214 C36 160, 48 110, 74 30"/>
+                            <path d="M35 170 C20 164, 12 152, 8 142 C22 142, 34 152, 35 170 Z"/>
+                            <path d="M47 132 C34 114, 34 94, 41 80 C53 94, 56 114, 47 132 Z"/>
+                            <path d="M52 124 C66 112, 74 96, 76 80 C62 88, 52 104, 52 124 Z"/>
+                            <path d="M62 82 C52 66, 54 48, 63 36 C71 50, 71 68, 62 82 Z"/>
+                            <circle cx="80" cy="24" r="7" fill="currentColor" opacity="0.22"/>
+                            <circle cx="80" cy="24" r="3" fill="#ffffff"/>
+                        </svg>
                     </div>
-                    <?= $renderSlotControls('hero', !empty($heroSlot['url']), $heroSlot, true) ?>
+                    <?= $renderSlotControls('hero', $hasHeroUpload, $heroSlot, true) ?>
                 </div>
 
+                <figure class="scrapbook-side is-right" aria-hidden="true">
+                    <img src="<?= $e($sideRightUrl) ?>" alt="" loading="eager">
+                </figure>
+            </div>
+
+            <div class="scrapbook-paper-card">
                 <?php if ($invite !== null): ?>
                     <p class="hero-personalized-tag"><?= $e($displayGreeting ?? $voice['greeting']) ?></p>
                 <?php endif; ?>
-
                 <p class="hero-eyebrow"<?= $editableAttr('hero_subtitle') ?>><?= $e($heroSubtitle) ?></p>
-
                 <h1 class="hero-names">
                     <span class="name-groom"<?= $editableAttr('groom_name') ?>><?= $e($groom) ?></span>
                     <span class="name-amp" aria-hidden="true">&amp;</span>
                     <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
                 </h1>
-
                 <div class="hero-date-block">
-                    <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($formattedDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                    <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                     <?php if ($secondaryDate !== ''): ?>
                         <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
                     <?php endif; ?>
                 </div>
+                <?= $renderHeroCta() ?>
+            </div>
 
-                <?= $renderOrnament() ?>
-
-                <div class="hero-cta-row">
-                    <?php if ($isBlockOn('rsvp_wishes') && ($settings['rsvp_enabled'] ?? '1') === '1'): ?>
-                        <a href="#xac-nhan" class="btn btn-primary"><?= $e($lang->t('hero.rsvp_cta')) ?></a>
-                    <?php endif; ?>
-                    <?php if ($isBlockOn('gift') && $giftAccounts !== []): ?>
-                        <a href="#mung-cuoi" class="btn btn-outline"><?= $e($lang->t('hero.gift_cta')) ?></a>
-                    <?php endif; ?>
-                    <?php if ($showCard): ?>
-                        <button type="button" class="btn btn-ghost" data-reopen-card><?= $e($lang->t('hero.open_card')) ?></button>
+        <?php elseif ($heroVariant === 'cinematic'): ?>
+            <div class="hero-cinematic-bg media-slot has-image" data-slot-box="hero" data-zoom="<?= sprintf('%.2f', (float) ($heroSlot['zoom'] ?? 1.0)) ?>">
+                <img src="<?= $e($heroDisplayUrl) ?>" alt="Ảnh bìa lễ cưới" style="<?= $imgStyle($heroSlot) ?>" data-slot-img="hero">
+            </div>
+            <div class="hero-cinematic-scrim" aria-hidden="true"></div>
+            <div class="container hero-cinematic-inner">
+                <?= $renderBlockBar('hero', $blockLabels['hero'] ?? 'Ảnh bìa & Đếm ngược') ?>
+                <?= $renderSlotControls('hero', $hasHeroUpload, $heroSlot, true) ?>
+                <?php if ($invite !== null): ?>
+                    <p class="hero-personalized-tag"><?= $e($displayGreeting ?? $voice['greeting']) ?></p>
+                <?php endif; ?>
+                <p class="hero-eyebrow hero-eyebrow--lined">
+                    <i aria-hidden="true"></i>
+                    <span<?= $editableAttr('hero_subtitle') ?>><?= $e($heroSubtitle) ?></span>
+                    <i aria-hidden="true"></i>
+                </p>
+                <h1 class="hero-names">
+                    <span class="name-groom"<?= $editableAttr('groom_name') ?>><?= $e($groom) ?></span>
+                    <span class="name-amp" aria-hidden="true">&amp;</span>
+                    <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
+                </h1>
+                <div class="hero-date-block">
+                    <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                    <?php if ($secondaryDate !== ''): ?>
+                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
                     <?php endif; ?>
                 </div>
+                <?= $renderHeroCta() ?>
             </div>
-        </div>
+
+        <?php elseif ($heroVariant === 'gold-split'): ?>
+            <div class="gold-outer-frame">
+                <div class="container">
+                    <?= $renderBlockBar('hero', $blockLabels['hero'] ?? 'Ảnh bìa & Đếm ngược') ?>
+                    <div class="gold-split-grid">
+                        <div class="gold-photo-col">
+                            <div class="gold-photo-frame">
+                                <div class="gold-photo-slot media-slot has-image" data-slot-box="hero" data-zoom="<?= sprintf('%.2f', (float) ($heroSlot['zoom'] ?? 1.0)) ?>">
+                                    <img src="<?= $e($heroDisplayUrl) ?>" alt="Ảnh bìa lễ cưới" style="<?= $imgStyle($heroSlot) ?>" data-slot-img="hero">
+                                </div>
+                                <span class="gold-frame-diamond" aria-hidden="true"></span>
+                            </div>
+                            <?= $renderSlotControls('hero', $hasHeroUpload, $heroSlot, true) ?>
+                        </div>
+
+                        <div class="gold-card-col">
+                            <div class="gold-invite-card">
+                                <div class="gold-laurel-badge" aria-hidden="true">
+                                    <svg viewBox="0 0 140 54" width="132" height="50" fill="none" stroke="currentColor" stroke-width="1.1">
+                                        <path d="M36 48 C18 40, 14 22, 22 6"/>
+                                        <path d="M26 38 C16 36, 12 30, 14 24 M22 28 C14 24, 12 18, 16 12 M26 18 C20 14, 20 8, 25 4 M32 42 C26 36, 26 28, 30 22"/>
+                                        <path d="M104 48 C122 40, 126 22, 118 6"/>
+                                        <path d="M114 38 C124 36, 128 30, 126 24 M118 28 C126 24, 128 18, 124 12 M114 18 C120 14, 120 8, 115 4 M108 42 C114 36, 114 28, 110 22"/>
+                                    </svg>
+                                    <span><?= $e($groomInit) ?> <em>&amp;</em> <?= $e($brideInit) ?></span>
+                                </div>
+                                <?php if ($invite !== null): ?>
+                                    <p class="hero-personalized-tag"><?= $e($displayGreeting ?? $voice['greeting']) ?></p>
+                                <?php endif; ?>
+                                <p class="hero-eyebrow"<?= $editableAttr('hero_subtitle') ?>><?= $e($heroSubtitle) ?></p>
+                                <h1 class="hero-names hero-names--stacked">
+                                    <span class="name-groom"<?= $editableAttr('groom_name') ?>><?= $e($groom) ?></span>
+                                    <span class="name-amp-ruled" aria-hidden="true"><i></i><em>&amp;</em><i></i></span>
+                                    <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
+                                </h1>
+                                <div class="hero-date-block">
+                                    <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                                    <?php if ($secondaryDate !== ''): ?>
+                                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                                    <?php endif; ?>
+                                </div>
+                                <?= $renderHeroCta() ?>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        <?php elseif ($heroVariant === 'song-hy'): ?>
+            <div class="sh-hero-frame">
+                <svg class="sh-corner sh-corner-tl" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 44 V4 H44 M12 36 V12 H36 M20 28 V20 H28"/></svg>
+                <svg class="sh-corner sh-corner-tr" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M44 44 V4 H4 M36 36 V12 H12 M28 28 V20 H20"/></svg>
+                <svg class="sh-corner sh-corner-bl" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4 V44 H44 M12 12 V36 H36 M20 20 V28 H28"/></svg>
+                <svg class="sh-corner sh-corner-br" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M44 4 V44 H4 M36 12 V36 H12 M28 20 V28 H20"/></svg>
+
+                <svg class="sh-lantern sh-lantern-left" viewBox="0 0 64 128" fill="none" aria-hidden="true">
+                    <line x1="32" y1="0" x2="32" y2="12" stroke="#e5be6a" stroke-width="2"/>
+                    <rect x="22" y="10" width="20" height="5" rx="2" fill="#e5be6a"/>
+                    <ellipse cx="32" cy="46" rx="22" ry="32" fill="#cf2c22" stroke="#e5be6a" stroke-width="1.4"/>
+                    <ellipse cx="32" cy="46" rx="12" ry="32" stroke="#e5be6a" stroke-width="0.9" opacity="0.7"/>
+                    <line x1="12" y1="36" x2="52" y2="36" stroke="#e5be6a" stroke-width="0.7" opacity="0.5"/>
+                    <line x1="12" y1="56" x2="52" y2="56" stroke="#e5be6a" stroke-width="0.7" opacity="0.5"/>
+                    <rect x="23" y="77" width="18" height="5" rx="2" fill="#e5be6a"/>
+                    <path d="M28 82 V114 M32 82 V122 M36 82 V114" stroke="#e5be6a" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <svg class="sh-lantern sh-lantern-right" viewBox="0 0 64 128" fill="none" aria-hidden="true">
+                    <line x1="32" y1="0" x2="32" y2="12" stroke="#e5be6a" stroke-width="2"/>
+                    <rect x="22" y="10" width="20" height="5" rx="2" fill="#e5be6a"/>
+                    <ellipse cx="32" cy="46" rx="22" ry="32" fill="#cf2c22" stroke="#e5be6a" stroke-width="1.4"/>
+                    <ellipse cx="32" cy="46" rx="12" ry="32" stroke="#e5be6a" stroke-width="0.9" opacity="0.7"/>
+                    <line x1="12" y1="36" x2="52" y2="36" stroke="#e5be6a" stroke-width="0.7" opacity="0.5"/>
+                    <line x1="12" y1="56" x2="52" y2="56" stroke="#e5be6a" stroke-width="0.7" opacity="0.5"/>
+                    <rect x="23" y="77" width="18" height="5" rx="2" fill="#e5be6a"/>
+                    <path d="M28 82 V114 M32 82 V122 M36 82 V114" stroke="#e5be6a" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+
+                <div class="container">
+                    <?= $renderBlockBar('hero', $blockLabels['hero'] ?? 'Ảnh bìa & Đếm ngược') ?>
+                    <div class="sh-emblem" aria-hidden="true">&#22221;</div>
+
+                    <div class="slot-frame-wrap hero-portrait-wrap">
+                        <div class="hero-portrait-ring sh-portrait-ring">
+                            <div class="hero-portrait-slot media-slot has-image" data-slot-box="hero" data-zoom="<?= sprintf('%.2f', (float) ($heroSlot['zoom'] ?? 1.0)) ?>">
+                                <img src="<?= $e($heroDisplayUrl) ?>" alt="Ảnh bìa lễ cưới" style="<?= $imgStyle($heroSlot) ?>" data-slot-img="hero">
+                            </div>
+                        </div>
+                        <?= $renderSlotControls('hero', $hasHeroUpload, $heroSlot, true) ?>
+                    </div>
+
+                    <?php if ($invite !== null): ?>
+                        <p class="hero-personalized-tag"><?= $e($displayGreeting ?? $voice['greeting']) ?></p>
+                    <?php endif; ?>
+                    <p class="hero-eyebrow"<?= $editableAttr('hero_subtitle') ?>><?= $e($heroSubtitle) ?></p>
+                    <h1 class="hero-names">
+                        <span class="name-groom"<?= $editableAttr('groom_name') ?>><?= $e($groom) ?></span>
+                        <span class="name-amp" aria-hidden="true">&amp;</span>
+                        <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
+                    </h1>
+                    <div class="hero-date-block">
+                        <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                        <?php if ($secondaryDate !== ''): ?>
+                            <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <svg class="sh-coin-divider" viewBox="0 0 180 22" width="150" height="20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+                        <path d="M8 11 H72 M108 11 H172" opacity="0.65"/>
+                        <circle cx="90" cy="11" r="7" fill="currentColor"/>
+                        <rect x="87" y="8" width="6" height="6" fill="#9c1a14"/>
+                    </svg>
+                    <?= $renderHeroCta() ?>
+                </div>
+            </div>
+
+        <?php elseif ($heroVariant === 'magazine'): ?>
+            <div class="mag-masthead">
+                <div class="container mag-masthead-inner">
+                    <span class="mag-issue">SỐ ĐẶC BIỆT</span>
+                    <span class="mag-monogram"><?= $e($groomInit) ?> &amp; <?= $e($brideInit) ?></span>
+                    <span class="mag-date-code"><?= $e($dotDate) ?></span>
+                </div>
+            </div>
+            <div class="container">
+                <?= $renderBlockBar('hero', $blockLabels['hero'] ?? 'Ảnh bìa & Đếm ngược') ?>
+                <div class="mag-grid">
+                    <div class="mag-copy-col">
+                        <div class="mag-kicker-row">
+                            <span class="mag-kicker-rule" aria-hidden="true"></span>
+                            <p class="hero-eyebrow"<?= $editableAttr('hero_subtitle') ?>><?= $e($heroSubtitle) ?></p>
+                        </div>
+
+                        <div class="mag-bottom-copy">
+                            <?php if ($invite !== null): ?>
+                                <p class="hero-personalized-tag"><?= $e($displayGreeting ?? $voice['greeting']) ?></p>
+                            <?php endif; ?>
+                            <h1 class="hero-names hero-names--editorial-left">
+                                <span class="name-groom"<?= $editableAttr('groom_name') ?>><?= $e($groom) ?></span>
+                                <span class="name-amp" aria-hidden="true">&amp;</span>
+                                <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
+                            </h1>
+                            <div class="hero-date-block hero-date-block--left">
+                                <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                                <?php if ($secondaryDate !== ''): ?>
+                                    <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <?= $renderHeroCta() ?>
+                        </div>
+                    </div>
+
+                    <div class="mag-photo-col">
+                        <div class="mag-photo-slot media-slot has-image" data-slot-box="hero" data-zoom="<?= sprintf('%.2f', (float) ($heroSlot['zoom'] ?? 1.0)) ?>">
+                            <img src="<?= $e($heroDisplayUrl) ?>" alt="Ảnh bìa lễ cưới" style="<?= $imgStyle($heroSlot) ?>" data-slot-img="hero">
+                        </div>
+                        <?= $renderSlotControls('hero', $hasHeroUpload, $heroSlot, true) ?>
+                    </div>
+                </div>
+            </div>
+
+        <?php elseif ($heroVariant === 'botanical'): ?>
+            <div class="container">
+                <?= $renderBlockBar('hero', $blockLabels['hero'] ?? 'Ảnh bìa & Đếm ngược') ?>
+
+                <div class="botanical-arch-stage">
+                    <svg class="botanical-branch botanical-branch-left" viewBox="0 0 110 230" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M98 224 C66 178, 52 126, 62 32"/>
+                        <path d="M75 184 C54 188, 36 180, 26 168 C46 164, 64 170, 75 184 Z"/>
+                        <path d="M62 140 C42 134, 30 118, 28 100 C46 106, 58 120, 62 140 Z"/>
+                        <path d="M58 96 C44 82, 42 64, 48 48 C60 60, 64 78, 58 96 Z"/>
+                        <path d="M62 108 C76 96, 86 80, 88 64 C74 72, 64 88, 62 108 Z"/>
+                        <circle cx="38" cy="144" r="6"/>
+                        <path d="M32 136 C26 132, 24 140, 30 144 M44 138 C50 134, 52 142, 46 146 M38 152 C34 158, 42 160, 44 154"/>
+                        <circle cx="30" cy="70" r="2" fill="currentColor"/>
+                        <circle cx="88" cy="128" r="2" fill="currentColor"/>
+                    </svg>
+
+                    <div class="botanical-arch-wrap">
+                        <div class="botanical-arch-frame">
+                            <div class="botanical-arch-slot media-slot has-image" data-slot-box="hero" data-zoom="<?= sprintf('%.2f', (float) ($heroSlot['zoom'] ?? 1.0)) ?>">
+                                <img src="<?= $e($heroDisplayUrl) ?>" alt="Ảnh bìa lễ cưới" style="<?= $imgStyle($heroSlot) ?>" data-slot-img="hero">
+                            </div>
+                        </div>
+                        <?= $renderSlotControls('hero', $hasHeroUpload, $heroSlot, true) ?>
+                    </div>
+
+                    <svg class="botanical-branch botanical-branch-right" viewBox="0 0 110 230" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 224 C44 178, 58 126, 48 32"/>
+                        <path d="M35 184 C56 188, 74 180, 84 168 C64 164, 46 170, 35 184 Z"/>
+                        <path d="M48 140 C68 134, 80 118, 82 100 C64 106, 52 120, 48 140 Z"/>
+                        <path d="M52 96 C66 82, 68 64, 62 48 C50 60, 46 78, 52 96 Z"/>
+                        <path d="M48 108 C34 96, 24 80, 22 64 C36 72, 46 88, 48 108 Z"/>
+                        <circle cx="72" cy="144" r="6"/>
+                        <path d="M78 136 C84 132, 86 140, 80 144 M66 138 C60 134, 58 142, 64 146 M72 152 C76 158, 68 160, 66 154"/>
+                        <circle cx="80" cy="70" r="2" fill="currentColor"/>
+                        <circle cx="22" cy="128" r="2" fill="currentColor"/>
+                    </svg>
+                </div>
+
+                <?php if ($invite !== null): ?>
+                    <p class="hero-personalized-tag"><?= $e($displayGreeting ?? $voice['greeting']) ?></p>
+                <?php endif; ?>
+                <p class="hero-eyebrow"<?= $editableAttr('hero_subtitle') ?>><?= $e($heroSubtitle) ?></p>
+                <h1 class="hero-names">
+                    <span class="name-groom"<?= $editableAttr('groom_name') ?>><?= $e($groom) ?></span>
+                    <span class="name-amp" aria-hidden="true">&amp;</span>
+                    <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
+                </h1>
+                <div class="hero-date-block">
+                    <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                    <?php if ($secondaryDate !== ''): ?>
+                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                    <?php endif; ?>
+                </div>
+                <svg class="botanical-divider" viewBox="0 0 180 20" width="144" height="16" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">
+                    <path d="M10 10 H72 M108 10 H170" opacity="0.45"/>
+                    <path d="M90 10 C84 4, 76 6, 74 10 C80 12, 86 12, 90 10 Z" fill="currentColor"/>
+                    <path d="M90 10 C96 4, 104 6, 106 10 C100 12, 94 12, 90 10 Z" fill="currentColor"/>
+                </svg>
+                <?= $renderHeroCta() ?>
+            </div>
+
+        <?php elseif ($heroVariant === 'celestial'): ?>
+            <div class="celestial-sky" aria-hidden="true">
+                <svg class="celestial-moon" viewBox="0 0 80 80" width="68" height="68" fill="none">
+                    <path d="M52 14 C34 16, 22 30, 24 48 C26 64, 42 74, 58 68 C42 66, 34 52, 36 38 C38 26, 44 18, 52 14 Z" fill="#f7e7aa"/>
+                </svg>
+                <svg class="celestial-meteor" viewBox="0 0 140 80" width="130" height="74" fill="none">
+                    <defs>
+                        <linearGradient id="icMeteorGrad" x1="0" y1="1" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+                    <line x1="12" y1="68" x2="128" y2="10" stroke="url(#icMeteorGrad)" stroke-width="1.8" stroke-linecap="round"/>
+                    <circle cx="12" cy="68" r="2.2" fill="#ffffff"/>
+                </svg>
+            </div>
+            <div class="container celestial-inner">
+                <?= $renderBlockBar('hero', $blockLabels['hero'] ?? 'Ảnh bìa & Đếm ngược') ?>
+
+                <div class="slot-frame-wrap hero-portrait-wrap">
+                    <div class="celestial-orbit-ring">
+                        <span class="celestial-orbit-star" aria-hidden="true"></span>
+                        <div class="hero-portrait-slot media-slot has-image" data-slot-box="hero" data-zoom="<?= sprintf('%.2f', (float) ($heroSlot['zoom'] ?? 1.0)) ?>">
+                            <img src="<?= $e($heroDisplayUrl) ?>" alt="Ảnh bìa lễ cưới" style="<?= $imgStyle($heroSlot) ?>" data-slot-img="hero">
+                        </div>
+                    </div>
+                    <?= $renderSlotControls('hero', $hasHeroUpload, $heroSlot, true) ?>
+                </div>
+
+                <?php if ($invite !== null): ?>
+                    <p class="hero-personalized-tag"><?= $e($displayGreeting ?? $voice['greeting']) ?></p>
+                <?php endif; ?>
+                <p class="hero-eyebrow"<?= $editableAttr('hero_subtitle') ?>><?= $e($heroSubtitle) ?></p>
+                <h1 class="hero-names hero-names--stacked">
+                    <span class="name-groom"<?= $editableAttr('groom_name') ?>><?= $e($groom) ?></span>
+                    <span class="name-amp" aria-hidden="true">&amp;</span>
+                    <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
+                </h1>
+                <div class="hero-date-block">
+                    <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                    <?php if ($secondaryDate !== ''): ?>
+                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                    <?php endif; ?>
+                </div>
+                <svg class="celestial-star-divider" viewBox="0 0 180 24" width="150" height="20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+                    <path d="M12 12 H74 M106 12 H168" opacity="0.55"/>
+                    <path d="M90 3 L92.4 9.6 L99 12 L92.4 14.4 L90 21 L87.6 14.4 L81 12 L87.6 9.6 Z" fill="currentColor"/>
+                </svg>
+                <?= $renderHeroCta() ?>
+            </div>
+
+        <?php elseif ($heroVariant === 'boho'): ?>
+            <div class="container">
+                <?= $renderBlockBar('hero', $blockLabels['hero'] ?? 'Ảnh bìa & Đếm ngược') ?>
+                <div class="boho-grid">
+                    <div class="boho-copy-col">
+                        <?php if ($invite !== null): ?>
+                            <p class="hero-personalized-tag"><?= $e($displayGreeting ?? $voice['greeting']) ?></p>
+                        <?php endif; ?>
+                        <p class="hero-eyebrow"<?= $editableAttr('hero_subtitle') ?>><?= $e($heroSubtitle) ?></p>
+                        <h1 class="hero-names hero-names--editorial-left">
+                            <span class="name-groom"<?= $editableAttr('groom_name') ?>><?= $e($groom) ?></span>
+                            <span class="name-amp" aria-hidden="true">&amp;</span>
+                            <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
+                        </h1>
+                        <div class="hero-date-block hero-date-block--left">
+                            <span class="hero-date-main boho-date-pill"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                            <?php if ($secondaryDate !== ''): ?>
+                                <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                            <?php endif; ?>
+                        </div>
+                        <?= $renderHeroCta() ?>
+                    </div>
+
+                    <div class="boho-visual-col">
+                        <div class="boho-arch-stage">
+                            <svg class="boho-sun" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+                                <circle cx="120" cy="120" r="64" fill="#d99546"/>
+                                <g stroke="#d99546" stroke-width="6" stroke-linecap="round" opacity="0.72">
+                                    <line x1="120" y1="12" x2="120" y2="38"/>
+                                    <line x1="120" y1="202" x2="120" y2="228"/>
+                                    <line x1="12" y1="120" x2="38" y2="120"/>
+                                    <line x1="202" y1="120" x2="228" y2="120"/>
+                                    <line x1="44" y1="44" x2="62" y2="62"/>
+                                    <line x1="178" y1="178" x2="196" y2="196"/>
+                                    <line x1="196" y1="44" x2="178" y2="62"/>
+                                    <line x1="62" y1="178" x2="44" y2="196"/>
+                                    <line x1="78" y1="20" x2="88" y2="44"/>
+                                    <line x1="152" y1="196" x2="162" y2="220"/>
+                                    <line x1="162" y1="20" x2="152" y2="44"/>
+                                    <line x1="88" y1="196" x2="78" y2="220"/>
+                                    <line x1="20" y1="78" x2="44" y2="88"/>
+                                    <line x1="196" y1="152" x2="220" y2="162"/>
+                                    <line x1="220" y1="78" x2="196" y2="88"/>
+                                    <line x1="44" y1="152" x2="20" y2="162"/>
+                                </g>
+                            </svg>
+
+                            <div class="boho-arch-slot media-slot has-image" data-slot-box="hero" data-zoom="<?= sprintf('%.2f', (float) ($heroSlot['zoom'] ?? 1.0)) ?>">
+                                <img src="<?= $e($heroDisplayUrl) ?>" alt="Ảnh bìa lễ cưới" style="<?= $imgStyle($heroSlot) ?>" data-slot-img="hero">
+                            </div>
+
+                            <svg class="boho-rainbow" viewBox="0 0 180 100" fill="none" aria-hidden="true">
+                                <path d="M14 96 A76 76 0 0 1 166 96" stroke="#b84f32" stroke-width="14" stroke-linecap="butt"/>
+                                <path d="M36 96 A54 54 0 0 1 144 96" stroke="#d89346" stroke-width="14" stroke-linecap="butt"/>
+                                <path d="M58 96 A32 32 0 0 1 122 96" stroke="#e6b99c" stroke-width="14" stroke-linecap="butt"/>
+                            </svg>
+                        </div>
+                        <?= $renderSlotControls('hero', $hasHeroUpload, $heroSlot, true) ?>
+                    </div>
+                </div>
+            </div>
+
+        <?php else: ?>
+            <div class="hero-luxury-frame">
+                <?= $renderCornerBrackets() ?>
+
+                <div class="container">
+                    <?= $renderBlockBar('hero', $blockLabels['hero'] ?? 'Ảnh bìa & Đếm ngược') ?>
+
+                    <div class="slot-frame-wrap hero-portrait-wrap">
+                        <div class="hero-portrait-ring">
+                            <div class="hero-portrait-slot media-slot has-image" data-slot-box="hero" data-zoom="<?= sprintf('%.2f', (float) ($heroSlot['zoom'] ?? 1.0)) ?>">
+                                <img src="<?= $e($heroDisplayUrl) ?>"
+                                     alt="Ảnh bìa lễ cưới"
+                                     style="<?= $imgStyle($heroSlot) ?>"
+                                     data-slot-img="hero">
+                            </div>
+                        </div>
+                        <?= $renderSlotControls('hero', $hasHeroUpload, $heroSlot, true) ?>
+                    </div>
+
+                    <?php if ($invite !== null): ?>
+                        <p class="hero-personalized-tag"><?= $e($displayGreeting ?? $voice['greeting']) ?></p>
+                    <?php endif; ?>
+
+                    <p class="hero-eyebrow"<?= $editableAttr('hero_subtitle') ?>><?= $e($heroSubtitle) ?></p>
+
+                    <h1 class="hero-names">
+                        <span class="name-groom"<?= $editableAttr('groom_name') ?>><?= $e($groom) ?></span>
+                        <span class="name-amp" aria-hidden="true">&amp;</span>
+                        <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
+                    </h1>
+
+                    <div class="hero-date-block">
+                        <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                        <?php if ($secondaryDate !== ''): ?>
+                            <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                        <?php endif; ?>
+                    </div>
+
+                    <?= $renderOrnament() ?>
+                    <?= $renderHeroCta() ?>
+                </div>
+            </div>
+        <?php endif; ?>
     </section>
     <?php endif; ?>
 

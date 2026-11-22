@@ -444,18 +444,24 @@ final class HomeController extends Controller
         $onboardingChecklist = $editMode ? $siteConfig->onboardingChecklist() : null;
         $hasUnpublishedChanges = $editMode ? $siteConfig->hasUnpublishedChanges() : false;
 
+        $themesConfig = $this->app->config('themes', []);
+        $requestedTheme = $this->request->query('theme');
+        $effectiveEffect = ($requestedTheme !== '' && isset($themesConfig[$requestedTheme]['default_effect']))
+            ? (string) $themesConfig[$requestedTheme]['default_effect']
+            : (string) ($siteContent['effect'] ?? 'gold');
+
         $this->view('public/wedding', [
             'title' => $groomName . ' & ' . $brideName,
             'siteContent' => $siteContent,
             'blocks' => $blocks,
             'blockLabels' => SiteConfigService::STANDARD_BLOCKS,
             'theme' => $theme,
-            'themes' => $this->app->config('themes', []),
+            'themes' => $themesConfig,
             'cardStyle' => $cardStyle,
             'cardStyles' => $cardStyles,
             'musicPresets' => $this->app->config('music_presets', []),
             'musicPreset' => (string) ($siteContent['music_preset'] ?? $this->settings->get('music_preset', 'piano-canon')),
-            'effect' => (string) ($siteContent['effect'] ?? 'gold'),
+            'effect' => $effectiveEffect,
             'storyEnabled' => (bool) ($blocks['story'] ?? true),
             'slotImages' => $slotImages,
             'checklistSummary' => $checklistSummary,
