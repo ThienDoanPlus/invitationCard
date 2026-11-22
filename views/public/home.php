@@ -13,7 +13,7 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
             <span class="lp-brand-text">invitationCard</span>
         </a>
         <nav class="lp-nav" aria-label="Điều hướng trang giới thiệu">
-            <a href="#mau-thiep">40 Mẫu thiệp</a>
+            <a href="#mau-thiep">Mẫu thiệp</a>
             <a href="#tinh-nang">Tính năng</a>
             <a href="#cach-dung">Cách dùng</a>
             <a href="#tai-ve">Triển khai</a>
@@ -27,7 +27,7 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
         </div>
     </div>
     <nav class="lp-mobile-nav" id="lp-mobile-nav" hidden aria-label="Điều hướng di động">
-        <a href="#mau-thiep">40 Mẫu thiệp</a>
+        <a href="#mau-thiep">Mẫu thiệp</a>
         <a href="#tinh-nang">Tính năng</a>
         <a href="#cach-dung">Cách dùng</a>
         <a href="#tai-ve">Triển khai</a>
@@ -46,67 +46,87 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
                 30 mẫu giao diện đẹp &middot; 10 mẫu thiệp mở đầu 3D VIP &middot; thiệp mời riêng từng khách có xác nhận tham dự &middot; QR mừng cưới VietQR &middot; khách gửi ảnh qua QR. Chọn mẫu bên dưới để xem demo thật.
             </p>
 
-            <div class="lp-filter-bar" role="tablist" aria-label="Lọc danh mục mẫu thiệp">
-                <button type="button" class="lp-filter-btn is-active" data-lp-filter="all">Tất cả (40)</button>
-                <button type="button" class="lp-filter-btn" data-lp-filter="classic">Cổ điển &amp; Hiện đại (01–10)</button>
-                <button type="button" class="lp-filter-btn" data-lp-filter="vn">Di sản Việt Nam (11–20)</button>
-                <button type="button" class="lp-filter-btn" data-lp-filter="online">Cao cấp Bản online (21–30)</button>
-                <button type="button" class="lp-filter-btn" data-lp-filter="vip-card">Thiệp mở đầu VIP (31–40)</button>
-            </div>
-
-            <div class="lp-showcase-grid" id="lp-showcase-grid">
-                <?php foreach ($showcaseItems as $item): ?>
-                    <?php
-                    $numInt = (int) $item['num'];
-                    $group = $numInt <= 10 ? 'classic' : ($numInt <= 20 ? 'vn' : ($numInt <= 30 ? 'online' : 'vip-card'));
-                    $isDefault = $item['key'] === $defaultItem['key'];
-                    ?>
-                    <button type="button"
-                            class="lp-sample-pill <?= $isDefault ? 'is-active' : '' ?>"
-                            data-lp-item
-                            data-lp-group="<?= $e($group) ?>"
-                            data-lp-name="<?= $e($item['name']) ?>"
-                            data-lp-slug="<?= $e($item['demo_slug']) ?>"
-                            data-lp-preview="<?= $e($item['preview_url']) ?>"
-                            data-lp-open="<?= $e($item['open_url']) ?>"
-                            data-lp-desc="<?= $e($item['description']) ?>">
-                        <span class="lp-sample-num"><?= $e($item['num']) ?></span>
-                        <span class="lp-sample-dot" style="background: <?= $e($item['accent']) ?>"></span>
-                        <span class="lp-sample-name"><?= $e($item['name']) ?></span>
-                        <?php if ($item['badge'] !== ''): ?>
-                            <span class="lp-sample-badge"><?= $e($item['badge']) ?></span>
-                        <?php endif; ?>
-                    </button>
-                <?php endforeach; ?>
-            </div>
-
-            <div class="lp-preview-shell">
-                <div class="lp-preview-bar">
-                    <div class="lp-browser-dots" aria-hidden="true">
-                        <span></span><span></span><span></span>
-                    </div>
-                    <div class="lp-browser-url" id="lp-preview-url"><?= $e($defaultItem['demo_slug']) ?>.invitationcard</div>
-                    <div class="lp-preview-tools">
-                        <div class="lp-viewport-toggle" role="group" aria-label="Chế độ xem khung hình">
-                            <button type="button" class="is-active" data-lp-viewport="desktop">Máy tính</button>
-                            <button type="button" data-lp-viewport="mobile">Điện thoại</button>
+            <div class="lp-showcase-split">
+                <aside class="lp-showcase-sidebar" aria-label="Danh sách 40 mẫu giao diện và thiệp VIP">
+                    <div class="lp-sidebar-head">
+                        <select id="lp-filter-select" class="lp-sidebar-filter" data-dropdown aria-label="Lọc danh mục mẫu thiệp">
+                            <option value="all">Tất cả (40 mẫu)</option>
+                            <option value="classic">Cổ điển &amp; Hiện đại (01–10)</option>
+                            <option value="vn">Di sản Việt Nam (11–20)</option>
+                            <option value="online">Cao cấp Bản online (21–30)</option>
+                            <option value="vip-card">Thiệp mở đầu VIP (31–40)</option>
+                        </select>
+                        <div class="lp-mobile-picker-wrap">
+                            <select id="lp-mobile-sample-select" data-dropdown aria-label="Chọn mẫu thiệp xem demo">
+                                <?php foreach ($showcaseItems as $item): ?>
+                                    <option value="<?= $e($item['key']) ?>" <?= $item['key'] === $defaultItem['key'] ? 'selected' : '' ?>>
+                                        <?= $e($item['num'] . ' — ' . $item['name'] . ($item['badge'] !== '' ? ' (' . $item['badge'] . ')' : '')) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
                         </div>
-                        <a href="<?= $e($defaultItem['open_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-xs" id="lp-open-demo-btn">
-                            Mở demo <?= $e($defaultItem['name']) ?>
-                        </a>
                     </div>
-                </div>
-                <div class="lp-preview-stage" id="lp-preview-stage">
-                    <iframe id="lp-preview-iframe"
-                            src="<?= $e($defaultItem['preview_url']) ?>"
-                            title="Xem trước giao diện thiệp cưới trực tiếp"
-                            loading="lazy"></iframe>
-                </div>
-                <div class="lp-preview-foot">
-                    <p id="lp-preview-desc"><?= $e($defaultItem['description']) ?></p>
-                    <p class="lp-preview-note">
-                        Mỗi giao diện và thiệp VIP ở trên đều chạy trên trang cưới thật, dữ liệu thật. Trải nghiệm chỉnh sửa trực tiếp tại <a href="/admin">Trang quản trị</a> hoặc mở <a href="/thiep-cuoi">Trang cưới đầy đủ</a>.
-                    </p>
+
+                    <div class="lp-sample-listbox" id="lp-showcase-grid" role="listbox" aria-label="Chọn mẫu thiệp">
+                        <?php foreach ($showcaseItems as $item): ?>
+                            <?php
+                            $numInt = (int) $item['num'];
+                            $group = $numInt <= 10 ? 'classic' : ($numInt <= 20 ? 'vn' : ($numInt <= 30 ? 'online' : 'vip-card'));
+                            $isDefault = $item['key'] === $defaultItem['key'];
+                            ?>
+                            <button type="button"
+                                    role="option"
+                                    aria-selected="<?= $isDefault ? 'true' : 'false' ?>"
+                                    class="lp-sample-row <?= $isDefault ? 'is-active' : '' ?>"
+                                    style="--item-accent: <?= $e($item['accent']) ?>"
+                                    data-lp-item
+                                    data-lp-key="<?= $e($item['key']) ?>"
+                                    data-lp-group="<?= $e($group) ?>"
+                                    data-lp-name="<?= $e($item['name']) ?>"
+                                    data-lp-slug="<?= $e($item['demo_slug']) ?>"
+                                    data-lp-preview="<?= $e($item['preview_url']) ?>"
+                                    data-lp-open="<?= $e($item['open_url']) ?>"
+                                    data-lp-desc="<?= $e($item['description']) ?>">
+                                <span class="lp-row-num"><?= $e($item['num']) ?></span>
+                                <span class="lp-row-main">
+                                    <span class="lp-row-name"><?= $e($item['name']) ?></span>
+                                    <?php if ($item['badge'] !== ''): ?>
+                                        <span class="lp-row-badge <?= $item['badge'] === 'Mới' ? 'is-new' : '' ?>"><?= $e($item['badge']) ?></span>
+                                    <?php endif; ?>
+                                </span>
+                            </button>
+                        <?php endforeach; ?>
+                    </div>
+                </aside>
+
+                <div class="lp-preview-shell">
+                    <div class="lp-preview-bar">
+                        <div class="lp-browser-dots" aria-hidden="true">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <div class="lp-browser-url" id="lp-preview-url"><?= $e($defaultItem['demo_slug']) ?>.invitationcard</div>
+                        <div class="lp-preview-tools">
+                            <div class="lp-viewport-toggle" role="group" aria-label="Chế độ xem khung hình">
+                                <button type="button" class="is-active" data-lp-viewport="desktop">Máy tính</button>
+                                <button type="button" data-lp-viewport="mobile">Điện thoại</button>
+                            </div>
+                            <a href="<?= $e($defaultItem['open_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-xs" id="lp-open-demo-btn">
+                                Mở demo <?= $e($defaultItem['name']) ?>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="lp-preview-stage" id="lp-preview-stage">
+                        <iframe id="lp-preview-iframe"
+                                src="<?= $e($defaultItem['preview_url']) ?>"
+                                title="Xem trước giao diện thiệp cưới trực tiếp"
+                                loading="lazy"></iframe>
+                    </div>
+                    <div class="lp-preview-foot">
+                        <p id="lp-preview-desc"><?= $e($defaultItem['description']) ?></p>
+                        <p class="lp-preview-note">
+                            Mỗi giao diện và thiệp VIP ở trên đều chạy trên trang cưới thật, dữ liệu thật. Trải nghiệm chỉnh sửa trực tiếp tại <a href="/admin">Trang quản trị</a> hoặc mở <a href="/thiep-cuoi">Thiệp cưới mẫu</a>.
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>
