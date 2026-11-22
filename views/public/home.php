@@ -107,10 +107,9 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
                         <div class="lp-browser-url" id="lp-preview-url"><?= $e($defaultItem['demo_slug']) ?>.invitationcard</div>
                         <div class="lp-preview-tools">
                             <div class="lp-viewport-toggle" role="group" aria-label="Chế độ xem khung hình">
-                                <button type="button" class="is-active" data-lp-viewport="desktop" title="Xem toàn màn hình theo tỉ lệ Desktop">Desktop</button>
+                                <button type="button" class="is-active" data-lp-viewport="desktop" title="Xem theo tỉ lệ Desktop (1440×900)">Desktop</button>
                                 <button type="button" data-lp-viewport="mobile" title="Xem mô phỏng iPhone 14 Pro Max (430×932)">Mobile</button>
                             </div>
-                            <button type="button" class="btn btn-outline btn-xs lp-exit-fs-btn" id="lp-exit-fs-btn" hidden>Thu gọn</button>
                             <a href="<?= $e($defaultItem['open_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-xs" id="lp-open-demo-btn">
                                 Mở demo <?= $e($defaultItem['name']) ?>
                             </a>

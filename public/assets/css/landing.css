@@ -961,7 +961,7 @@
 }
 
 
-/* Chế độ Demo Desktop toàn màn hình theo tỉ lệ 16:10 (1440x900) và mô hình iPhone 14 Pro Max (430x932) */
+/* Chế độ Demo Desktop tỉ lệ 16:10 (1440x900) và mô hình iPhone 14 Pro Max (430x932) */
 .lp-preview-stage {
     position: relative;
     background: linear-gradient(180deg, #ebe5d8, #e0d8c8);
@@ -969,7 +969,7 @@
     justify-content: center;
     align-items: center;
     overflow: hidden;
-    min-height: 540px;
+    min-height: 0;
 }
 
 .lp-device-frame {
@@ -991,12 +991,12 @@
     display: none;
 }
 
-/* Chế độ Desktop nhúng: hiển thị đúng viewport Desktop 1440x900 co tỉ lệ mượt */
+/* Chế độ Desktop: luôn hiển thị thu gọn đúng viewport Desktop 1440x900 co tỉ lệ mượt */
 .lp-preview-stage.is-desktop {
     padding: 0;
     align-items: flex-start;
     height: calc(900px * var(--desktop-scale, 0.6));
-    min-height: 420px;
+    min-height: 0;
 }
 
 .lp-preview-stage.is-desktop .lp-device-frame {
@@ -1012,76 +1012,6 @@
     height: 900px;
     border: 0;
     display: block;
-}
-
-/* Chế độ Desktop toàn màn hình khi bấm nút Desktop */
-.lp-preview-shell.is-fullscreen {
-    position: fixed;
-    inset: 0;
-    z-index: 450;
-    border-radius: 0;
-    border: 0;
-    display: flex;
-    flex-direction: column;
-    background: #141210;
-}
-
-.lp-preview-shell.is-fullscreen .lp-preview-bar {
-    flex-shrink: 0;
-    background: #1d1a16;
-    border-bottom-color: rgba(255, 255, 255, 0.12);
-}
-
-.lp-preview-shell.is-fullscreen .lp-browser-url {
-    background: #2b2620;
-    border-color: rgba(255, 255, 255, 0.14);
-    color: #efe5d4;
-}
-
-.lp-preview-shell.is-fullscreen .lp-viewport-toggle {
-    background: #2b2620;
-    border-color: rgba(255, 255, 255, 0.18);
-}
-
-.lp-preview-shell.is-fullscreen .lp-viewport-toggle button {
-    color: #d8cebe;
-}
-
-.lp-preview-shell.is-fullscreen .lp-viewport-toggle button.is-active {
-    background: #e2b865;
-    color: #1c1610;
-}
-
-.lp-preview-shell.is-fullscreen .lp-exit-fs-btn {
-    border-color: rgba(255, 255, 255, 0.28);
-    color: #f5ecdc;
-}
-
-.lp-preview-shell.is-fullscreen .lp-preview-stage.is-desktop {
-    flex: 1;
-    height: auto;
-    min-height: 0;
-    padding: 12px;
-    align-items: center;
-    background: #141210;
-}
-
-.lp-preview-shell.is-fullscreen .lp-preview-stage.is-desktop .lp-device-frame {
-    width: min(100%, calc((100dvh - 116px) * 16 / 10));
-    height: min(100%, calc((100vw - 24px) * 10 / 16));
-    transform: none;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
-}
-
-.lp-preview-shell.is-fullscreen .lp-preview-stage.is-desktop .lp-device-screen iframe {
-    width: 100%;
-    height: 100%;
-}
-
-.lp-preview-shell.is-fullscreen .lp-preview-foot {
-    display: none;
 }
 
 /* Chế độ mô phỏng thiết bị iPhone 14 Pro Max (430 x 932) */
