@@ -7,13 +7,13 @@
 <header class="lp-header">
     <div class="container lp-header-inner">
         <a href="/" class="lp-brand">
-            <span class="lp-brand-mark">Đ &amp; A</span>
+            <span class="lp-brand-mark">IC</span>
             <span class="lp-brand-text">invitationCard</span>
         </a>
         <nav class="lp-nav">
             <a href="/">Trang chủ</a>
             <a href="/cam-nang">Cẩm nang cưới</a>
-            <a href="/thiep-cuoi">Trang cưới</a>
+            <a href="/thiep-cuoi">Thiệp mẫu</a>
         </nav>
         <div class="lp-header-actions">
             <a href="/admin" class="btn btn-primary btn-sm">Quản trị</a>

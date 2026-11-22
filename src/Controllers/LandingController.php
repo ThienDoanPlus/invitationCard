@@ -6,7 +6,6 @@ namespace InvitationCard\Controllers;
 
 use InvitationCard\Core\Controller;
 use InvitationCard\Core\Response;
-use InvitationCard\Services\SiteConfigService;
 
 /**
  * Điều khiển trang chủ giới thiệu sản phẩm (40 mẫu giao diện & thiệp VIP, cẩm nang cưới, hỏi đáp) theo chuẩn thiệp cưới hiện đại.
@@ -33,7 +32,7 @@ final class LandingController extends Controller
             'read_time' => '4 phút đọc',
             'sections' => [
                 ['heading' => '1. Cách chủ nhà đặt Hộp mừng cưới thật tinh tế', 'body' => 'Đặt mục Hộp mừng cưới ở phần cuối trang cưới, đi kèm lời nhắn nhã nhặn nhấn mạnh sự hiện diện của khách mới là món quà lớn nhất. Có thể ẩn/hiện khối này bất cứ lúc nào trong trình chỉnh sửa.'],
-                ['heading' => '2. Mẫu nội dung chuyển khoản ngắn gọn, rõ người gửi', 'body' => 'Gợi ý: "Minh Anh chuc mung hanh phuc Doan & Tuyet Anh", "Gia dinh anh Nam chuc tram nam hanh phuc", "Team Marketing chuc mung le cuoi". Nên ghi rõ tên để gia chủ dễ cảm ơn sau tiệc.'],
+                ['heading' => '2. Mẫu nội dung chuyển khoản ngắn gọn, rõ người gửi', 'body' => 'Gợi ý: "Minh Anh chuc mung hanh phuc hai ban", "Gia dinh anh Nam chuc tram nam hanh phuc", "Team Marketing chuc mung le cuoi". Nên ghi rõ tên để gia chủ dễ cảm ơn sau tiệc.'],
             ],
         ],
         'xem-ngay-cuoi' => [
@@ -82,7 +81,6 @@ final class LandingController extends Controller
     {
         $themes = $this->app->config('themes', []);
         $cardStyles = $this->app->config('card_styles', []);
-        $defaultQr = $this->app->config('default_qr', []);
 
         // Xây dựng danh sách đầy đủ 40 mục: 01-30 giao diện + 31-40 thiệp VIP bản online
         $showcaseItems = [];
@@ -135,10 +133,6 @@ final class LandingController extends Controller
             ];
         }
 
-        $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
-        $published = $siteConfig->published();
-        $coupleName = (string) ($published['groom_name'] ?? 'Nguyễn Thiện Đoan') . ' & ' . (string) ($published['bride_name'] ?? 'Nguyễn Thị Tuyết Anh');
-
         $faqs = [
             ['q' => 'Có mất phí không?', 'a' => 'Mã nguồn invitationCard hoàn toàn miễn phí và mở 100% không mã hóa. Bạn có thể tự cài trên máy tính cá nhân, NAS hoặc bất kỳ máy chủ PHP 8 nào mà không bị giới hạn tính năng.'],
             ['q' => 'Ảnh cưới của tôi lưu ở đâu?', 'a' => 'Toàn bộ ảnh cưới, ảnh khách mời gửi lên và cơ sở dữ liệu SQLite được lưu trực tiếp trong thư mục storage/ trên máy chủ của chính bạn — đảm bảo toàn quyền kiểm soát và riêng tư tuyệt đối.'],
@@ -152,11 +146,10 @@ final class LandingController extends Controller
 
         $this->view('public/home', [
             'title' => 'invitationCard — Thiệp cưới online miễn phí cho riêng hai bạn',
-            'coupleName' => $coupleName,
+            'metaDescription' => 'Nền tảng thiệp cưới online miễn phí mã nguồn mở với 30 mẫu giao diện, 10 mẫu thiệp 3D VIP, xác nhận tham dự RSVP và VietQR.',
             'showcaseItems' => $showcaseItems,
             'guides' => self::GUIDES,
             'faqs' => $faqs,
-            'defaultQr' => $defaultQr,
         ], 'public');
     }
 
@@ -164,6 +157,7 @@ final class LandingController extends Controller
     {
         $this->view('public/guide', [
             'title' => 'Cẩm nang cưới — Kinh nghiệm cưới hỏi cho cô dâu chú rể',
+            'metaDescription' => 'Tổng hợp kinh nghiệm cưới hỏi, lập kế hoạch ngân sách, danh sách khách mời và mừng cưới trực tuyến.',
             'guides' => self::GUIDES,
             'article' => null,
             'articleSlug' => '',
@@ -181,6 +175,7 @@ final class LandingController extends Controller
         $article = self::GUIDES[$slug];
         $this->view('public/guide', [
             'title' => $article['title'] . ' — Cẩm nang cưới',
+            'metaDescription' => $article['excerpt'],
             'guides' => self::GUIDES,
             'article' => $article,
             'articleSlug' => $slug,

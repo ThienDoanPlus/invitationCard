@@ -1,9 +1,7 @@
 <?php
-/** @var string $coupleName */
 /** @var array<int, array<string, string>> $showcaseItems */
 /** @var array<string, array<string, mixed>> $guides */
 /** @var array<int, array{q: string, a: string}> $faqs */
-/** @var array<string, string> $defaultQr */
 /** @var callable $e */
 
 $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
@@ -11,7 +9,7 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
 <header class="lp-header">
     <div class="container lp-header-inner">
         <a href="/" class="lp-brand">
-            <span class="lp-brand-mark">Đ &amp; A</span>
+            <span class="lp-brand-mark">IC</span>
             <span class="lp-brand-text">invitationCard</span>
         </a>
         <nav class="lp-nav" aria-label="Điều hướng trang giới thiệu">
@@ -23,7 +21,7 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
             <a href="#hoi-dap">Hỏi đáp</a>
         </nav>
         <div class="lp-header-actions">
-            <a href="/thiep-cuoi" class="btn btn-outline btn-sm lp-hide-xs">Xem trang cưới</a>
+            <a href="/thiep-cuoi" class="btn btn-outline btn-sm lp-hide-xs">Xem thiệp mẫu</a>
             <a href="/admin" class="btn btn-primary btn-sm">Quản trị</a>
             <button type="button" class="lp-menu-toggle" data-lp-menu-toggle aria-expanded="false" aria-controls="lp-mobile-nav">Menu</button>
         </div>
@@ -35,14 +33,14 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
         <a href="#tai-ve">Triển khai</a>
         <a href="#cam-nang">Cẩm nang</a>
         <a href="#hoi-dap">Hỏi đáp</a>
-        <a href="/thiep-cuoi">Xem trang cưới</a>
+        <a href="/thiep-cuoi">Xem thiệp mẫu</a>
     </nav>
 </header>
 
 <main class="lp-main">
     <section id="mau-thiep" class="lp-hero">
         <div class="container">
-            <p class="lp-eyebrow">NỀN TẢNG THIỆP CƯỚI MÃ NGUỒN MỞ — <?= $e($coupleName) ?></p>
+            <p class="lp-eyebrow">NỀN TẢNG THIỆP CƯỚI TRỰC TUYẾN MÃ NGUỒN MỞ</p>
             <h1 class="lp-hero-title">Thiệp cưới online miễn phí — website cưới của riêng hai bạn</h1>
             <p class="lp-hero-sub">
                 30 mẫu giao diện đẹp &middot; 10 mẫu thiệp mở đầu 3D VIP &middot; thiệp mời riêng từng khách có xác nhận tham dự &middot; QR mừng cưới VietQR &middot; khách gửi ảnh qua QR. Chọn mẫu bên dưới để xem demo thật.
@@ -130,7 +128,7 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
                 </div>
                 <div class="lp-feature-visual lp-card">
                     <p class="lp-mock-tag">Chế độ chỉnh sửa trực tiếp</p>
-                    <div class="lp-mock-editable">Nguyễn Thiện Đoan &amp; Nguyễn Thị Tuyết Anh</div>
+                    <div class="lp-mock-editable">Tên Chú Rể &amp; Tên Cô Dâu</div>
                     <div class="lp-mock-steps">
                         <span>[Xong] Tên cặp đôi</span>
                         <span>[Xong] Ngày cưới &amp; Âm lịch</span>
@@ -181,7 +179,7 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
                     <p>
                         Trang chạy trên máy tính cá nhân sẽ chỉ mở được khi máy đang bật và có kết nối Internet — máy ngủ, tắt nguồn hoặc mất mạng thì khách mời sẽ không truy cập được. Hãy cắm sạc và tắt chế độ ngủ trong thời gian gửi thiệp, hoặc triển khai bằng <strong>Docker</strong> lên máy chủ trực tuyến 24/24.
                     </p>
-                    <div class="lp-url-preview">https://doan-tuyetanh.example.vn/co-chu-lan-hung</div>
+                    <div class="lp-url-preview">https://minh-lan.example.vn/co-chu-lan-hung</div>
                 </div>
             </div>
         </div>
@@ -296,14 +294,14 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
         <div class="container">
             <div class="lp-section-head">
                 <p class="lp-kicker">Ủng hộ &amp; Liên hệ</p>
-                <h2>Cần hỗ trợ? Hoặc gửi lời chúc tới cặp đôi?</h2>
+                <h2>Cần giúp đỡ? Muốn ủng hộ dự án?</h2>
             </div>
 
             <div class="lp-support-grid">
                 <article class="lp-card lp-support-card">
                     <h3>Hộp mừng cưới VietQR</h3>
-                    <p>Tích hợp sẵn mã VietQR chuẩn Napas 247 cho tài khoản <?= $e($defaultQr['bank_name'] ?? 'Vietcombank') ?> — <?= $e($defaultQr['account_holder'] ?? 'NGUYEN THIEN DOAN') ?> (<?= $e($defaultQr['account_number'] ?? '1027210627') ?>).</p>
-                    <a href="/thiep-cuoi#mung-cuoi" class="btn btn-outline btn-sm">Xem mã VietQR</a>
+                    <p>Tích hợp sẵn bộ sinh mã VietQR chuẩn Napas 247 hoàn toàn ngoại tuyến, hỗ trợ cả mã tĩnh lẫn mã động theo số tiền và lời chúc.</p>
+                    <a href="/thiep-cuoi#mung-cuoi" class="btn btn-outline btn-sm">Xem mẫu VietQR</a>
                 </article>
                 <article class="lp-card lp-support-card">
                     <h3>Thử thiệp cá nhân hóa</h3>
@@ -322,9 +320,9 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
 
 <footer class="lp-footer">
     <div class="container lp-footer-inner">
-        <p><strong>invitationCard</strong> &mdash; <?= $e($coupleName) ?> &middot; Nền tảng thiệp cưới trực tuyến mã nguồn mở.</p>
+        <p><strong>invitationCard</strong> &mdash; Nền tảng thiệp cưới trực tuyến mã nguồn mở, miễn phí cho mọi cặp đôi.</p>
         <div class="lp-footer-links">
-            <a href="/thiep-cuoi">Trang cưới</a>
+            <a href="/thiep-cuoi">Thiệp cưới mẫu</a>
             <a href="/gui-anh">Gửi ảnh kỷ niệm</a>
             <a href="/trinh-chieu">Màn hình trình chiếu</a>
             <a href="/cam-nang">Cẩm nang cưới</a>
