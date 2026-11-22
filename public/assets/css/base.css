@@ -345,6 +345,36 @@ body {
     font-size: 0.78rem;
 }
 
+.ic-dd--flag .ic-dd-trigger {
+    min-height: 34px;
+    padding: 5px 9px;
+    gap: 5px;
+    border-radius: 999px;
+}
+
+.ic-dd--flag .ic-dd-label {
+    display: inline-flex;
+    align-items: center;
+}
+
+.ic-dd--flag .ic-dd-menu {
+    min-width: 168px;
+}
+
+.ic-flag-svg {
+    display: block;
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14);
+    flex-shrink: 0;
+}
+
+.ic-dd-opt--flag {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
 .ic-dd--dark .ic-dd-trigger {
     background: #27272a;
     color: #f4f4f5;

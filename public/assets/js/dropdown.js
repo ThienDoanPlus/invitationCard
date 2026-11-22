@@ -5,6 +5,16 @@
     const t = (key, fallback) => (window.IC_I18N && window.IC_I18N[key]) || fallback;
     let openInstance = null;
 
+    /* Biểu tượng lá cờ vector SVG cho 6 ngôn ngữ hỗ trợ */
+    const LANG_FLAGS = {
+        vi: '<svg class="ic-flag-svg" viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><rect width="24" height="16" fill="#DA251D"/><polygon points="12,3.4 13.25,7.2 17.2,7.2 14,9.55 15.2,13.3 12,11 8.8,13.3 10,9.55 6.8,7.2 10.75,7.2" fill="#FFCD00"/></svg>',
+        en: '<svg class="ic-flag-svg" viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><rect width="24" height="16" fill="#012169"/><path d="M0 0 L24 16 M24 0 L0 16" stroke="#FFFFFF" stroke-width="3.2"/><path d="M0 0 L24 16 M24 0 L0 16" stroke="#C8102E" stroke-width="1.6"/><path d="M12 0 V16 M0 8 H24" stroke="#FFFFFF" stroke-width="4.6"/><path d="M12 0 V16 M0 8 H24" stroke="#C8102E" stroke-width="2.6"/></svg>',
+        zh: '<svg class="ic-flag-svg" viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><rect width="24" height="16" fill="#DE2910"/><polygon points="5.2,2.4 5.9,4.5 8.1,4.5 6.3,5.8 7,7.9 5.2,6.6 3.4,7.9 4.1,5.8 2.3,4.5 4.5,4.5" fill="#FFDE00"/><circle cx="10.2" cy="2.6" r="0.7" fill="#FFDE00"/><circle cx="11.6" cy="4.2" r="0.7" fill="#FFDE00"/><circle cx="11.6" cy="6.4" r="0.7" fill="#FFDE00"/><circle cx="10.2" cy="8" r="0.7" fill="#FFDE00"/></svg>',
+        th: '<svg class="ic-flag-svg" viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><rect width="24" height="16" fill="#A51931"/><rect y="2.67" width="24" height="10.66" fill="#FFFFFF"/><rect y="5.33" width="24" height="5.34" fill="#2D2A4A"/></svg>',
+        lo: '<svg class="ic-flag-svg" viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><rect width="24" height="16" fill="#CE1126"/><rect y="4" width="24" height="8" fill="#002868"/><circle cx="12" cy="8" r="3" fill="#FFFFFF"/></svg>',
+        fr: '<svg class="ic-flag-svg" viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><rect width="8" height="16" fill="#002395"/><rect x="8" width="8" height="16" fill="#FFFFFF"/><rect x="16" width="8" height="16" fill="#ED2939"/></svg>',
+    };
+
     function closeAll() {
         if (!openInstance) return;
         openInstance.wrap.classList.remove('is-open');
@@ -16,8 +26,10 @@
     function enhanceSelect(select) {
         if (select.dataset.icDropdownInit === '1' || select.multiple) return;
         const optCount = select.options ? select.options.length : 0;
+        const isLangSelect = select.classList.contains('lang-select') || select.hasAttribute('data-lang-select');
         const force = select.hasAttribute('data-dropdown')
-            || select.closest('.header-actions, .editor-dock, .filter-bar, .dock-select');
+            || isLangSelect
+            || select.closest('.header-actions, .lp-header-actions, .editor-dock, .filter-bar, .dock-select');
         if (!force && optCount < 5) return;
 
         select.dataset.icDropdownInit = '1';
@@ -25,8 +37,11 @@
 
         const wrap = document.createElement('div');
         wrap.className = 'ic-dd';
-        if (select.closest('.editor-dock, .header-actions')) {
+        if (select.closest('.editor-dock, .header-actions, .lp-header-actions')) {
             wrap.classList.add('ic-dd--compact');
+        }
+        if (isLangSelect) {
+            wrap.classList.add('ic-dd--flag');
         }
         if (select.closest('.editor-dock')) {
             wrap.classList.add('ic-dd--dark', 'is-dropup');
@@ -80,7 +95,14 @@
 
         const syncLabel = () => {
             const selOpt = select.options[select.selectedIndex];
-            labelSpan.textContent = selOpt ? selOpt.textContent.trim() : '';
+            const txt = selOpt ? selOpt.textContent.trim() : '';
+            if (isLangSelect && selOpt && LANG_FLAGS[selOpt.value]) {
+                labelSpan.innerHTML = LANG_FLAGS[selOpt.value];
+                trigger.title = txt;
+                trigger.setAttribute('aria-label', txt);
+            } else {
+                labelSpan.textContent = txt;
+            }
             list.querySelectorAll('.ic-dd-opt').forEach((btn) => {
                 const active = btn.dataset.value === select.value;
                 btn.classList.toggle('is-selected', active);
@@ -101,7 +123,13 @@
                 btn.className = 'ic-dd-opt';
                 btn.setAttribute('role', 'option');
                 btn.dataset.value = opt.value;
-                btn.textContent = txt;
+                if (isLangSelect && LANG_FLAGS[opt.value]) {
+                    btn.classList.add('ic-dd-opt--flag');
+                    btn.innerHTML = LANG_FLAGS[opt.value] + '<span></span>';
+                    btn.querySelector('span').textContent = txt;
+                } else {
+                    btn.textContent = txt;
+                }
                 if (opt.value === select.value) {
                     btn.classList.add('is-selected');
                     btn.setAttribute('aria-selected', 'true');

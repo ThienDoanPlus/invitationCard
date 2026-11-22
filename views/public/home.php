@@ -21,8 +21,13 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
             <a href="#hoi-dap">Hỏi đáp</a>
         </nav>
         <div class="lp-header-actions">
+            <select class="lang-select" data-dropdown data-lang-select aria-label="Chọn ngôn ngữ" onchange="if(this.value){var u=new URL(window.location.href);u.searchParams.set('lang',this.value);window.location.href=u.toString();}">
+                <?php foreach ($supportedLangs as $lCode => $lLabel): ?>
+                    <option value="<?= $e($lCode) ?>" <?= $lang->code() === $lCode ? 'selected' : '' ?>><?= $e($lLabel) ?></option>
+                <?php endforeach; ?>
+            </select>
             <a href="/thiep-cuoi" class="btn btn-outline btn-sm lp-hide-xs">Xem thiệp mẫu</a>
-            <a href="/admin" class="btn btn-primary btn-sm">Quản trị</a>
+            <a href="/admin/login" class="btn btn-primary btn-sm">Đăng nhập</a>
             <button type="button" class="lp-menu-toggle" data-lp-menu-toggle aria-expanded="false" aria-controls="lp-mobile-nav">Menu</button>
         </div>
     </div>

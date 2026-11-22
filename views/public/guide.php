@@ -16,7 +16,12 @@
             <a href="/thiep-cuoi">Thiệp mẫu</a>
         </nav>
         <div class="lp-header-actions">
-            <a href="/admin" class="btn btn-primary btn-sm">Quản trị</a>
+            <select class="lang-select" data-dropdown data-lang-select aria-label="Chọn ngôn ngữ" onchange="if(this.value){var u=new URL(window.location.href);u.searchParams.set('lang',this.value);window.location.href=u.toString();}">
+                <?php foreach ($supportedLangs as $lCode => $lLabel): ?>
+                    <option value="<?= $e($lCode) ?>" <?= $lang->code() === $lCode ? 'selected' : '' ?>><?= $e($lLabel) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <a href="/admin/login" class="btn btn-primary btn-sm">Đăng nhập</a>
         </div>
     </div>
 </header>

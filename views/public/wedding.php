@@ -280,9 +280,9 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
             </nav>
 
             <div class="header-actions">
-                <select class="lang-select" data-dropdown aria-label="Language" onchange="if(this.value) window.location.search='?lang='+this.value">
+                <select class="lang-select" data-dropdown data-lang-select aria-label="Language" onchange="if(this.value){var u=new URL(window.location.href);u.searchParams.set('lang',this.value);window.location.href=u.toString();}">
                     <?php foreach ($supportedLangs as $lCode => $lLabel): ?>
-                        <option value="<?= $e($lCode) ?>" <?= $lang->code() === $lCode ? 'selected' : '' ?>><?= $e(strtoupper($lCode) . ' - ' . $lLabel) ?></option>
+                        <option value="<?= $e($lCode) ?>" <?= $lang->code() === $lCode ? 'selected' : '' ?>><?= $e($lLabel) ?></option>
                     <?php endforeach; ?>
                 </select>
                 <?php if (!empty($adminUser)): ?>

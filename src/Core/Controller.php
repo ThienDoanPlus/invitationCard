@@ -93,6 +93,7 @@ abstract class Controller
             'flash' => $this->app->session()->pullFlash(),
             'adminUser' => $this->currentAdmin(),
             'lang' => $this->lang,
+            'supportedLangs' => Localization::SUPPORTED,
             'currentPath' => $this->request->path(),
             'baseUrl' => $this->request->baseUrl(),
         ];

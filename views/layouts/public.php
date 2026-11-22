@@ -16,6 +16,8 @@ $activeTheme = $theme ?? ($settings['theme'] ?? 'hoang-kim');
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="<?= $e($csrfToken()) ?>">
     <title><?= $e($title) ?></title>
+    <link rel="icon" type="image/svg+xml" href="<?= $e($asset('favicon.svg')) ?>">
+    <link rel="shortcut icon" href="<?= $e($asset('favicon.svg')) ?>">
     <meta name="description" content="<?= $e($metaDescription ?? ('Thiệp cưới trực tuyến - ' . ($settings['groom_name'] ?? '') . ' & ' . ($settings['bride_name'] ?? ''))) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
