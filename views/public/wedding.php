@@ -123,21 +123,8 @@ $renderSlotControls = static function (string $slot, bool $hasImage, ?array $met
         . '</div>';
 };
 
-$renderBlockBar = static function (string $blockKey, string $label) use ($editMode, $isBlockOn, $e): string {
-    if (!$editMode) {
-        return '';
-    }
-    $on = $isBlockOn($blockKey);
-    return '<div class="inline-section-bar">'
-        . '<label class="inline-toggle-label">'
-        . '<input type="checkbox" data-block-toggle="' . $e($blockKey) . '"' . ($on ? ' checked' : '') . '>'
-        . '<span>Hiển thị khối: ' . $e($label) . '</span>'
-        . '</label>'
-        . '<span class="inline-toggle-hint" data-block-hint="' . $e($blockKey) . '">'
-        . ($on ? 'Khối đang bật trong bản nháp.' : 'Khối đang tắt — khách mời sẽ không thấy sau khi xuất bản.')
-        . '</span>'
-        . '</div>';
-};
+// Thanh bật/tắt khối đã được gom gọn vào nút "Khối hiển thị" trên thanh công cụ đáy màn hình
+$renderBlockBar = static fn (string $blockKey, string $label): string => '';
 
 $renderOrnament = static fn (): string => '<svg class="section-ornament" viewBox="0 0 180 22" width="148" height="18" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">'
     . '<path d="M4 11 H66 M114 11 H176" opacity="0.45"/>'
@@ -1126,11 +1113,6 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
 
     <?php if ($isBlockOn('rsvp_wishes') || $editMode): ?>
     <div data-block-section="rsvp_wishes" class="<?= !$isBlockOn('rsvp_wishes') ? 'is-section-hidden-guest' : '' ?>">
-        <?php if ($editMode): ?>
-            <div class="container" style="padding-top:24px">
-                <?= $renderBlockBar('rsvp_wishes', $blockLabels['rsvp_wishes'] ?? 'Xác nhận tham dự & Sổ lời chúc') ?>
-            </div>
-        <?php endif; ?>
 
         <?php if (($settings['rsvp_enabled'] ?? '1') === '1'): ?>
         <section id="xac-nhan" class="section rsvp-section reveal">
@@ -1558,6 +1540,17 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                     <?php endforeach; ?>
                 </select>
             </label>
+            <div class="dock-blocks-anchor">
+                <button type="button" class="dock-pill-link" data-blocks-popover-toggle aria-expanded="false" style="background:transparent;cursor:pointer">Khối hiển thị</button>
+                <div class="dock-blocks-popover" data-blocks-popover hidden role="menu" aria-label="Bật hoặc tắt các khối trên trang cưới">
+                    <?php foreach ($blockLabels as $bKey => $bLabel): ?>
+                        <label class="dock-block-opt">
+                            <input type="checkbox" data-block-toggle="<?= $e($bKey) ?>" <?= $isBlockOn((string) $bKey) ? 'checked' : '' ?>>
+                            <span><?= $e($bLabel) ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            </div>
             <button type="button" class="dock-pill-link" id="editor-music-upload-btn" style="background:transparent;cursor:pointer">Tải MP3</button>
             <label class="dock-select">
                 <span>Màu chữ</span>

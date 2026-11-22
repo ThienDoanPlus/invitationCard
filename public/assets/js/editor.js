@@ -184,7 +184,24 @@
         });
     }
 
-    // 5. Bật/Tắt 8 khối nội dung chuẩn (FR-02)
+    // 5. Bật/Tắt 8 khối nội dung chuẩn (FR-02) từ hộp chọn gọn trên thanh công cụ đáy
+    const blocksToggle = document.querySelector('[data-blocks-popover-toggle]');
+    const blocksPopover = document.querySelector('[data-blocks-popover]');
+    if (blocksToggle && blocksPopover) {
+        blocksToggle.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const nextHidden = !blocksPopover.hidden;
+            blocksPopover.hidden = nextHidden;
+            blocksToggle.setAttribute('aria-expanded', nextHidden ? 'false' : 'true');
+        });
+        document.addEventListener('click', (event) => {
+            if (!blocksPopover.hidden && !event.target.closest('.dock-blocks-anchor')) {
+                blocksPopover.hidden = true;
+                blocksToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+
     document.querySelectorAll('[data-block-toggle]').forEach((checkbox) => {
         checkbox.addEventListener('change', async () => {
             const block = checkbox.getAttribute('data-block-toggle') || '';

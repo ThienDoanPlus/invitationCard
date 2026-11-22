@@ -1125,6 +1125,48 @@
     text-decoration: none;
 }
 
+.dock-blocks-anchor {
+    position: relative;
+}
+
+.dock-blocks-popover[hidden] {
+    display: none !important;
+}
+
+.dock-blocks-popover {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 10px);
+    width: 264px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #1c1e26;
+    color: #f4f4f5;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+    display: grid;
+    gap: 6px;
+    z-index: 260;
+}
+
+.dock-block-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 6px;
+    border-radius: 7px;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
+.dock-block-opt:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.dock-block-opt input {
+    accent-color: var(--accent);
+}
+
 .dock-select {
     display: inline-flex;
     align-items: center;
