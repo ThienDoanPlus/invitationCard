@@ -55,19 +55,20 @@ $weddingTime = (string) ($sc['wedding_time'] ?? $settings['wedding_time'] ?? '11
 $cardColor = (string) ($sc['card_text_color'] ?? '#2A241B');
 $cardSize = (int) ($sc['card_font_size'] ?? 18);
 
-$musicPresetsList = $musicPresets ?? [
-    'piano-canon' => 'Canon in D (Piano dịu nhẹ)',
-    'musicbox-romance' => 'Hộp nhạc lãng mạn (Music Box)',
-    'harp-garden' => 'Đàn hạc vườn hoa (Harp)',
-    'guitar-sunset' => 'Guitar hoàng hôn (Acoustic)',
-    'off' => 'Tắt nhạc nền mặc định',
+$musicPresetsList = $musicPresets ?? \InvitationCard\Services\MusicCatalogService::presetLabels();
+$builtinTracksList = $builtinTracks ?? \InvitationCard\Services\MusicCatalogService::BUILTIN_TRACKS;
+$popularTracksList = $popularTracks ?? \InvitationCard\Services\MusicCatalogService::popularTracks();
+$uploadedTracksList = $uploadedTracks ?? [];
+$activeTrackInfo = $activeTrack ?? [
+    'mode' => 'builtin',
+    'key' => \InvitationCard\Services\MusicCatalogService::normalizeKey((string) ($musicPreset ?? 'canon-in-d')),
+    'title' => 'Canon in D — Pachelbel',
+    'url' => '',
+    'upload_id' => '',
 ];
-$activeMusicPreset = $musicPreset ?? 'piano-canon';
-$customMusicFile = (string) ($settings['music_file'] ?? '');
-$customMusicUrl = $customMusicFile !== '' ? '/media/audio/' . rawurlencode($customMusicFile) : '';
-$activeMusicTitle = $customMusicFile !== ''
-    ? (string) ($settings['music_title'] ?: 'Nhạc nền tùy chỉnh')
-    : (string) ($musicPresetsList[$activeMusicPreset] ?? 'Canon in D (Piano dịu nhẹ)');
+$activeMusicPreset = $activeTrackInfo['key'];
+$customMusicUrl = $activeTrackInfo['url'];
+$activeMusicTitle = $activeTrackInfo['title'];
 
 $dateTs = $weddingDate !== '' ? strtotime($weddingDate) : false;
 $dayNum = $dateTs ? date('d', $dateTs) : '20';
@@ -1433,22 +1434,20 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                 </div>
 
                 <div class="music-controls-row">
-                    <label class="field music-track-field">
-                        <span><?= $e($lang->t('music.choose_track')) ?></span>
-                        <select data-music-track-select data-dropdown>
-                            <?php if ($customMusicUrl !== ''): ?>
-                                <option value="custom" selected><?= $e($settings['music_title'] ?: 'Nhạc nền đã tải lên') ?></option>
-                            <?php endif; ?>
-                            <?php foreach ($musicPresetsList as $mKey => $mLabel): ?>
-                                <option value="<?= $e($mKey) ?>" <?= ($customMusicUrl === '' && $activeMusicPreset === $mKey) ? 'selected' : '' ?>><?= $e($mLabel) ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </label>
-                    <label class="field music-vol-field">
+                    <label class="field music-vol-field" style="grid-column: 1 / -1">
                         <span><?= $e($lang->t('music.volume')) ?></span>
                         <input type="range" min="0" max="1" step="0.05" value="0.65" data-music-volume>
                     </label>
                 </div>
+
+                <?php
+                $builtinTracks = $builtinTracksList;
+                $popularTracks = $popularTracksList;
+                $uploadedTracks = $uploadedTracksList;
+                $activeTrack = $activeTrackInfo;
+                $canManageMusic = $editMode;
+                require __DIR__ . '/partials/music_library.php';
+                ?>
             </div>
         </div>
     </section>

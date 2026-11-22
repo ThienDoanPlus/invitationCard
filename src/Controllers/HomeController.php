@@ -16,6 +16,7 @@ use InvitationCard\Services\IcsGenerator;
 use InvitationCard\Services\ImageService;
 use InvitationCard\Services\Localization;
 use InvitationCard\Services\LunarCalendar;
+use InvitationCard\Services\MusicCatalogService;
 use InvitationCard\Services\RateLimiter;
 use InvitationCard\Services\SiteConfigService;
 use InvitationCard\Services\VietQrService;
@@ -450,6 +451,15 @@ final class HomeController extends Controller
             ? (string) $themesConfig[$requestedTheme]['default_effect']
             : (string) ($siteContent['effect'] ?? 'gold');
 
+        $uploadedTracks = MusicCatalogService::uploadedTracks($this->settings);
+        $rawMusicPreset = (string) ($siteContent['music_preset'] ?? $this->settings->get('music_preset', 'canon-in-d'));
+        $activeTrack = MusicCatalogService::resolveActive(
+            $rawMusicPreset,
+            $this->settings->get('music_file'),
+            $this->settings->get('music_title'),
+            $uploadedTracks
+        );
+
         $this->view('public/wedding', [
             'title' => $groomName . ' & ' . $brideName,
             'siteContent' => $siteContent,
@@ -459,8 +469,12 @@ final class HomeController extends Controller
             'themes' => $themesConfig,
             'cardStyle' => $cardStyle,
             'cardStyles' => $cardStyles,
-            'musicPresets' => $this->app->config('music_presets', []),
-            'musicPreset' => (string) ($siteContent['music_preset'] ?? $this->settings->get('music_preset', 'piano-canon')),
+            'musicPresets' => MusicCatalogService::presetLabels(),
+            'musicPreset' => $activeTrack['key'],
+            'builtinTracks' => MusicCatalogService::BUILTIN_TRACKS,
+            'popularTracks' => MusicCatalogService::popularTracks(),
+            'uploadedTracks' => $uploadedTracks,
+            'activeTrack' => $activeTrack,
             'effect' => $effectiveEffect,
             'storyEnabled' => (bool) ($blocks['story'] ?? true),
             'slotImages' => $slotImages,

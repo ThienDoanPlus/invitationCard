@@ -9,6 +9,7 @@ use InvitationCard\Core\Response;
 use InvitationCard\Models\AlbumModel;
 use InvitationCard\Models\PhotoModel;
 use InvitationCard\Services\ImageService;
+use InvitationCard\Services\MusicCatalogService;
 use InvitationCard\Services\SanitizerService;
 use InvitationCard\Services\SiteConfigService;
 
@@ -274,10 +275,87 @@ final class ContentController extends Controller
         $this->requireAdmin();
         $this->requireCsrf();
 
-        $presets = $this->app->config('music_presets', []);
+        $presets = MusicCatalogService::presetLabels();
         $preset = $this->request->input('music_preset');
+        $uploadId = $this->request->input('upload_id');
+        $deleteUploadId = $this->request->input('delete_upload_id');
         $file = $this->request->file('music');
+        $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
+        $uploaded = MusicCatalogService::uploadedTracks($this->settings);
+        $mediaDir = $this->app->basePath('storage/uploads/media');
 
+        // 1. Xóa một bài hát người dùng đã tải lên
+        if ($deleteUploadId !== '') {
+            $removed = null;
+            $remaining = [];
+            foreach ($uploaded as $item) {
+                if ($item['id'] === $deleteUploadId && $removed === null) {
+                    $removed = $item;
+                } else {
+                    $remaining[] = $item;
+                }
+            }
+            if ($removed === null) {
+                Response::json(['ok' => false, 'error' => 'Không tìm thấy bài hát cần xóa.'], 404);
+            }
+            @unlink($mediaDir . '/' . basename($removed['file']));
+            MusicCatalogService::saveUploadedTracks($this->settings, $remaining);
+
+            $wasActive = basename($this->settings->get('music_file')) === basename($removed['file'])
+                || ((string) ($siteConfig->draft()['music_preset'] ?? '')) === 'upload:' . $removed['id'];
+            if ($wasActive) {
+                $this->settings->setMany([
+                    'music_file' => '',
+                    'music_title' => '',
+                    'music_preset' => 'canon-in-d',
+                ]);
+                $siteConfig->patchDraft(['music_preset' => 'canon-in-d']);
+            }
+
+            Response::json([
+                'ok' => true,
+                'deleted_id' => $removed['id'],
+                'popular_slug' => $removed['popular_slug'],
+                'was_active' => $wasActive,
+                'fallback_preset' => 'canon-in-d',
+                'fallback_title' => $presets['canon-in-d'],
+                'unpublished' => $siteConfig->hasUnpublishedChanges(),
+                'message' => 'Đã xóa bài hát khỏi danh sách tải lên.',
+            ]);
+        }
+
+        // 2. Chọn phát một bài hát người dùng đã tải lên
+        if ($uploadId !== '') {
+            $found = null;
+            foreach ($uploaded as $item) {
+                if ($item['id'] === $uploadId) {
+                    $found = $item;
+                    break;
+                }
+            }
+            if ($found === null) {
+                Response::json(['ok' => false, 'error' => 'Không tìm thấy bài hát đã tải lên.'], 404);
+            }
+            $presetKey = 'upload:' . $found['id'];
+            $this->settings->setMany([
+                'music_file' => $found['file'],
+                'music_title' => $found['title'],
+                'music_preset' => $presetKey,
+            ]);
+            $siteConfig->patchDraft(['music_preset' => $presetKey]);
+
+            Response::json([
+                'ok' => true,
+                'track' => $found,
+                'url' => $found['url'],
+                'title' => $found['title'],
+                'music_preset' => $presetKey,
+                'unpublished' => $siteConfig->hasUnpublishedChanges(),
+                'message' => 'Đã chọn bài hát: ' . $found['title'],
+            ]);
+        }
+
+        // 3. Tải lên tệp MP3 / M4A / OGG mới (tùy chọn gắn kèm bài hát cưới phổ biến)
         if ($file !== null && (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
             if ((int) ($file['size'] ?? 0) > 20 * 1024 * 1024) {
                 Response::json(['ok' => false, 'error' => 'Tệp nhạc vượt quá giới hạn 20 MB.'], 413);
@@ -286,42 +364,75 @@ final class ContentController extends Controller
             if (!in_array($ext, ['mp3', 'm4a', 'ogg'], true)) {
                 Response::json(['ok' => false, 'error' => 'Chỉ hỗ trợ tệp âm thanh MP3, M4A hoặc OGG.'], 400);
             }
-            $dir = $this->app->basePath('storage/uploads/media');
-            if (!is_dir($dir)) {
-                mkdir($dir, 0775, true);
+            if (!is_dir($mediaDir)) {
+                mkdir($mediaDir, 0775, true);
             }
             $fileName = bin2hex(random_bytes(16)) . '.' . $ext;
-            if (!move_uploaded_file((string) $file['tmp_name'], $dir . '/' . $fileName)) {
+            if (!move_uploaded_file((string) $file['tmp_name'], $mediaDir . '/' . $fileName)) {
                 Response::json(['ok' => false, 'error' => 'Không thể lưu tệp nhạc lên máy chủ.'], 500);
             }
-            $old = $this->settings->get('music_file');
-            if ($old !== '') {
-                @unlink($dir . '/' . basename($old));
+
+            $popularSlug = preg_replace('/[^a-z0-9-]/', '', strtolower($this->request->input('popular_slug'))) ?? '';
+            $title = SanitizerService::cleanText($this->request->rawInput('music_title'), 100)
+                ?: SanitizerService::cleanText(pathinfo((string) $file['name'], PATHINFO_FILENAME), 100);
+            $newId = substr($fileName, 0, 12);
+            $newTrack = [
+                'id' => $newId,
+                'file' => $fileName,
+                'title' => $title,
+                'popular_slug' => $popularSlug,
+                'url' => '/media/audio/' . rawurlencode($fileName),
+            ];
+
+            // Nếu tải lại cho cùng 1 bài hát phổ biến thì thay tệp cũ gọn gàng
+            $filtered = [];
+            foreach ($uploaded as $existing) {
+                if ($popularSlug !== '' && $existing['popular_slug'] === $popularSlug) {
+                    @unlink($mediaDir . '/' . basename($existing['file']));
+                    continue;
+                }
+                $filtered[] = $existing;
             }
-            $title = SanitizerService::cleanText($this->request->rawInput('music_title'), 80)
-                ?: SanitizerService::cleanText(pathinfo((string) $file['name'], PATHINFO_FILENAME), 80);
+            $filtered[] = $newTrack;
+            MusicCatalogService::saveUploadedTracks($this->settings, $filtered);
+
+            $presetKey = 'upload:' . $newId;
             $this->settings->setMany([
                 'music_file' => $fileName,
                 'music_title' => $title,
+                'music_preset' => $presetKey,
             ]);
+            $siteConfig->patchDraft(['music_preset' => $presetKey]);
+
             Response::json([
                 'ok' => true,
-                'url' => '/media/audio/' . rawurlencode($fileName),
+                'track' => $newTrack,
+                'url' => $newTrack['url'],
                 'title' => $title,
-                'message' => 'Đã tải lên bản nhạc nền mới.',
+                'music_preset' => $presetKey,
+                'unpublished' => $siteConfig->hasUnpublishedChanges(),
+                'message' => 'Đã tải lên và kích hoạt: ' . $title,
             ]);
         }
 
-        if ($preset !== '' && isset($presets[$preset])) {
-            $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
-            $siteConfig->patchDraft(['music_preset' => $preset]);
-            $this->settings->set('music_preset', $preset);
-            Response::json([
-                'ok' => true,
-                'music_preset' => $preset,
-                'title' => (string) $presets[$preset],
-                'unpublished' => $siteConfig->hasUnpublishedChanges(),
-            ]);
+        // 4. Chọn 1 trong 12 bản nhạc bản quyền tự do có sẵn hoặc tắt nhạc
+        if ($preset !== '') {
+            $normalized = MusicCatalogService::normalizeKey($preset);
+            if (isset($presets[$normalized])) {
+                $siteConfig->patchDraft(['music_preset' => $normalized]);
+                $this->settings->setMany([
+                    'music_preset' => $normalized,
+                    'music_file' => '',
+                    'music_title' => '',
+                ]);
+                Response::json([
+                    'ok' => true,
+                    'music_preset' => $normalized,
+                    'title' => (string) $presets[$normalized],
+                    'unpublished' => $siteConfig->hasUnpublishedChanges(),
+                    'message' => 'Đã chọn nhạc nền: ' . $presets[$normalized],
+                ]);
+            }
         }
 
         Response::json(['ok' => false, 'error' => 'Vui lòng chọn bản nhạc hoặc tệp âm thanh hợp lệ.'], 422);

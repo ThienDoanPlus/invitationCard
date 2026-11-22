@@ -8,6 +8,7 @@ use InvitationCard\Core\Controller;
 use InvitationCard\Core\Response;
 use InvitationCard\Models\UserModel;
 use InvitationCard\Services\Localization;
+use InvitationCard\Services\MusicCatalogService;
 use InvitationCard\Services\SanitizerService;
 use InvitationCard\Services\SiteConfigService;
 
@@ -22,6 +23,15 @@ final class SettingsController extends Controller
         $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
         $draft = $siteConfig->draft();
 
+        $uploadedTracks = MusicCatalogService::uploadedTracks($this->settings);
+        $rawMusicPreset = (string) ($draft['music_preset'] ?? $this->settings->get('music_preset', 'canon-in-d'));
+        $activeTrack = MusicCatalogService::resolveActive(
+            $rawMusicPreset,
+            $this->settings->get('music_file'),
+            $this->settings->get('music_title'),
+            $uploadedTracks
+        );
+
         $this->view('admin/settings', [
             'title' => 'Cài đặt hệ thống',
             'activeNav' => 'settings',
@@ -31,6 +41,10 @@ final class SettingsController extends Controller
             'events' => (array) ($draft['events'] ?? []),
             'stories' => (array) ($draft['stories'] ?? []),
             'supportedLangs' => Localization::SUPPORTED,
+            'builtinTracks' => MusicCatalogService::BUILTIN_TRACKS,
+            'popularTracks' => MusicCatalogService::popularTracks(),
+            'uploadedTracks' => $uploadedTracks,
+            'activeTrack' => $activeTrack,
         ], 'admin');
     }
 
@@ -161,17 +175,25 @@ final class SettingsController extends Controller
             Response::redirect('/admin/settings#nhac-nen');
         }
 
-        $old = $this->settings->get('music_file');
-        if ($old !== '') {
-            @unlink($dir . '/' . basename($old));
-        }
-
-        $title = SanitizerService::cleanText($this->request->rawInput('music_title'), 80)
-            ?: SanitizerService::cleanText(pathinfo((string) $file['name'], PATHINFO_FILENAME), 80);
+        $title = SanitizerService::cleanText($this->request->rawInput('music_title'), 100)
+            ?: SanitizerService::cleanText(pathinfo((string) $file['name'], PATHINFO_FILENAME), 100);
+        $uploaded = MusicCatalogService::uploadedTracks($this->settings);
+        $newId = substr($fileName, 0, 12);
+        $uploaded[] = [
+            'id' => $newId,
+            'file' => $fileName,
+            'title' => $title,
+            'popular_slug' => '',
+        ];
+        MusicCatalogService::saveUploadedTracks($this->settings, $uploaded);
+        $presetKey = 'upload:' . $newId;
         $this->settings->setMany([
             'music_file' => $fileName,
             'music_title' => $title,
+            'music_preset' => $presetKey,
         ]);
+        $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
+        $siteConfig->patchDraft(['music_preset' => $presetKey]);
 
         $this->app->session()->flash('success', 'Đã tải lên và kích hoạt nhạc nền mới.');
         Response::redirect('/admin/settings#nhac-nen');

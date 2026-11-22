@@ -259,24 +259,15 @@
     <section id="nhac-nen" class="panel">
         <div class="panel-head">
             <h2>Nhạc nền trang cưới</h2>
+            <span class="badge-soft" data-music-track-title><?= $e($activeTrack['title'] ?? 'Canon in D — Pachelbel') ?></span>
         </div>
-        <form method="post" action="/admin/settings/music" enctype="multipart/form-data" class="stack-form">
-            <?= $csrf() ?>
-            <label class="field">
-                <span>Tên bài hát hiển thị</span>
-                <input type="text" name="music_title" value="<?= $e($settings['music_title'] ?? '') ?>">
-            </label>
-            <label class="field">
-                <span>Tải tệp nhạc (MP3, M4A, OGG - tối đa 20 MB)</span>
-                <input type="file" name="music" accept=".mp3,.m4a,.ogg,audio/*">
-            </label>
-            <div class="row-actions">
-                <button type="submit" class="btn btn-primary btn-sm">Tải nhạc lên</button>
-                <?php if (!empty($settings['music_file'])): ?>
-                    <button type="submit" name="remove_music" value="1" class="btn btn-danger btn-sm">Gỡ nhạc hiện tại</button>
-                <?php endif; ?>
-            </div>
-        </form>
+        <audio id="wedding-audio" loop preload="none" <?= !empty($activeTrack['url']) ? 'src="' . $e($activeTrack['url']) . '" data-custom-src="' . $e($activeTrack['url']) . '"' : '' ?>></audio>
+        <div data-music-player data-music-preset="<?= $e($activeTrack['key'] ?? 'canon-in-d') ?>">
+            <?php
+            $canManageMusic = true;
+            require dirname(__DIR__) . '/public/partials/music_library.php';
+            ?>
+        </div>
     </section>
 
     <section id="bao-mat" class="panel">

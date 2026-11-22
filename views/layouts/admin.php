@@ -89,6 +89,7 @@ $navItems = [
 
     <script src="<?= $e($asset('assets/js/core.js')) ?>" defer></script>
     <script src="<?= $e($asset('assets/js/dropdown.js')) ?>" defer></script>
+    <script src="<?= $e($asset('assets/js/music.js')) ?>" defer></script>
     <script src="<?= $e($asset('assets/js/qr.js')) ?>" defer></script>
     <script src="<?= $e($asset('assets/js/admin.js')) ?>" defer></script>
 </body>

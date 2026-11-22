@@ -687,6 +687,11 @@
     const musicFileInput = document.getElementById('editor-music-input');
     if (musicUploadBtn && musicFileInput) {
         musicUploadBtn.addEventListener('click', () => {
+            const libTrigger = document.querySelector('[data-music-upload-trigger]');
+            if (libTrigger) {
+                libTrigger.click();
+                return;
+            }
             musicFileInput.value = '';
             musicFileInput.click();
         });
@@ -699,7 +704,7 @@
             musicFileInput.value = '';
             if (res.ok && res.url) {
                 if (window.ICMusic) {
-                    window.ICMusic.setCustomSource(res.url, res.title || 'Nhạc nền');
+                    window.ICMusic.setCustomSource(res.url, res.title || 'Nhạc nền', res.music_preset || '');
                     window.ICMusic.start();
                 }
                 window.IC.showToast(res.message || 'Đã kích hoạt tệp nhạc nền mới.');
