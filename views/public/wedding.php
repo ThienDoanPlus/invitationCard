@@ -189,8 +189,24 @@ $heroVariant = match ($theme) {
     'vuon-hoa' => 'botanical',
     'dem-sao' => 'celestial',
     'dat-nung' => 'boho',
+    // 11-20: Di sản & Phong cảnh Việt Nam
+    'sen-hong' => 'lotus',
+    'mai-dao' => 'spring-scroll',
+    'pho-hoi' => 'hoian',
+    'men-lam' => 'ceramic',
+    'dong-que' => 'countryside',
+    'hoa-sua' => 'hanoi-window',
+    'bien-xanh' => 'coastal',
+    'tim-hue' => 'hue-bridge',
+    'tinh-khoi' => 'pure-minimal',
+    'dong-ho' => 'folk-woodblock',
     default => 'framed',
 };
+
+$heritageVariants = [
+    'lotus', 'spring-scroll', 'hoian', 'ceramic', 'countryside',
+    'hanoi-window', 'coastal', 'hue-bridge', 'pure-minimal', 'folk-woodblock',
+];
 
 $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $showCard, $lang, $e): string {
     $html = '<div class="hero-cta-row">';
@@ -689,6 +705,9 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                     </div>
                 </div>
             </div>
+
+        <?php elseif (in_array($heroVariant, $heritageVariants, true)): ?>
+            <?php require __DIR__ . '/partials/hero_heritage.php'; ?>
 
         <?php else: ?>
             <div class="hero-luxury-frame">
