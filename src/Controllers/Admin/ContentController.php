@@ -28,7 +28,7 @@ final class ContentController extends Controller
         'ceremony_month_prefix', 'cd_label_days', 'cd_label_hours', 'cd_label_minutes', 'cd_label_seconds',
     ];
 
-    private const ALLOWED_SLOTS = ['hero', 'groom', 'bride', 'event', 'quote'];
+    private const ALLOWED_SLOTS = ['hero', 'hero_left', 'hero_right', 'groom', 'bride', 'event', 'quote'];
 
     private const ALLOWED_EFFECTS = ['none', 'petals', 'lotus', 'lanterns', 'gold', 'snow', 'stars', 'leaves', 'bubbles'];
 

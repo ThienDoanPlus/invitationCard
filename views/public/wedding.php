@@ -164,6 +164,8 @@ $renderCornerBrackets = static fn (): string => '<span class="corner-bracket cb-
     . '<span class="corner-bracket cb-br" aria-hidden="true"></span>';
 
 $heroSlot = $slotImages['hero'] ?? null;
+$heroLeftSlot = $slotImages['hero_left'] ?? null;
+$heroRightSlot = $slotImages['hero_right'] ?? null;
 $groomSlot = $slotImages['groom'] ?? null;
 $brideSlot = $slotImages['bride'] ?? null;
 $eventSlot = $slotImages['event'] ?? null;
@@ -180,13 +182,19 @@ $brideInit = SanitizerService::extractInitial($bride, 'A');
 $slashDate = $dayNum . '/' . $monthNum . '/' . $yearNum;
 $dotDate = $dayNum . '.' . $monthNum . '.' . $yearNum;
 $hasHeroUpload = !empty($heroSlot['url']);
+$hasHeroLeftUpload = !empty($heroLeftSlot['url']);
+$hasHeroRightUpload = !empty($heroRightSlot['url']);
 $heroDisplayUrl = $hasHeroUpload ? (string) $heroSlot['url'] : '/assets/img/demo-wedding-main.jpg';
-$sideLeftUrl = !empty($groomSlot['url'])
-    ? (string) $groomSlot['url']
-    : (!empty($photos[0]) ? ImageService::url((string) $photos[0]['file_key'], 'm', (string) $photos[0]['ext']) : '/assets/img/demo-wedding-left.jpg');
-$sideRightUrl = !empty($brideSlot['url'])
-    ? (string) $brideSlot['url']
-    : (!empty($photos[1]) ? ImageService::url((string) $photos[1]['file_key'], 'm', (string) $photos[1]['ext']) : '/assets/img/demo-wedding-right.jpg');
+$sideLeftUrl = $hasHeroLeftUpload
+    ? (string) $heroLeftSlot['url']
+    : (!empty($groomSlot['url'])
+        ? (string) $groomSlot['url']
+        : (!empty($photos[0]) ? ImageService::url((string) $photos[0]['file_key'], 'm', (string) $photos[0]['ext']) : '/assets/img/demo-wedding-left.jpg'));
+$sideRightUrl = $hasHeroRightUpload
+    ? (string) $heroRightSlot['url']
+    : (!empty($brideSlot['url'])
+        ? (string) $brideSlot['url']
+        : (!empty($photos[1]) ? ImageService::url((string) $photos[1]['file_key'], 'm', (string) $photos[1]['ext']) : '/assets/img/demo-wedding-right.jpg'));
 
 $heroVariant = match ($theme) {
     'bac-ha', 'oai-huong', 'hoang-hon' => 'scrapbook',
@@ -322,8 +330,11 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                 <?= $renderBlockBar('hero', $blockLabels['hero'] ?? 'Ảnh bìa & Đếm ngược') ?>
             </div>
             <div class="hero-scrapbook-stage">
-                <figure class="scrapbook-side is-left" aria-hidden="true">
-                    <img src="<?= $e($sideLeftUrl) ?>" alt="" loading="eager">
+                <figure class="scrapbook-side is-left">
+                    <div class="scrapbook-side-slot media-slot has-image" data-slot-box="hero_left" data-zoom="<?= sprintf('%.2f', (float) ($heroLeftSlot['zoom'] ?? 1.0)) ?>">
+                        <img src="<?= $e($sideLeftUrl) ?>" alt="Ảnh phụ bên trái" style="<?= $imgStyle($heroLeftSlot) ?>" data-slot-img="hero_left" loading="eager">
+                    </div>
+                    <?= $renderSlotControls('hero_left', $hasHeroLeftUpload, $heroLeftSlot, false) ?>
                 </figure>
 
                 <div class="scrapbook-main-wrap">
@@ -344,8 +355,11 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                     <?= $renderSlotControls('hero', $hasHeroUpload, $heroSlot, true) ?>
                 </div>
 
-                <figure class="scrapbook-side is-right" aria-hidden="true">
-                    <img src="<?= $e($sideRightUrl) ?>" alt="" loading="eager">
+                <figure class="scrapbook-side is-right">
+                    <div class="scrapbook-side-slot media-slot has-image" data-slot-box="hero_right" data-zoom="<?= sprintf('%.2f', (float) ($heroRightSlot['zoom'] ?? 1.0)) ?>">
+                        <img src="<?= $e($sideRightUrl) ?>" alt="Ảnh phụ bên phải" style="<?= $imgStyle($heroRightSlot) ?>" data-slot-img="hero_right" loading="eager">
+                    </div>
+                    <?= $renderSlotControls('hero_right', $hasHeroRightUpload, $heroRightSlot, false) ?>
                 </figure>
             </div>
 
@@ -1515,7 +1529,16 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
             <ul class="rtp-todo-list">
                 <?php foreach ($onboardingChecklist['steps'] as $step): ?>
                     <li class="<?= $step['done'] ? 'is-done' : '' ?>">
-                        <span><?= $step['done'] ? '[Xong]' : '[Chờ]' ?> <?= $e($step['label']) ?></span>
+                        <span class="rtp-todo-label">
+                            <?php if ($step['done']): ?>
+                                <span class="rtp-todo-ic rtp-todo-ic--done" aria-label="Đã hoàn thành">
+                                    <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4 L6.4 11.4 L12.8 4.8"/></svg>
+                                </span>
+                            <?php else: ?>
+                                <span class="rtp-todo-ic rtp-todo-ic--pending" aria-label="Chưa hoàn thành"></span>
+                            <?php endif; ?>
+                            <span><?= $e($step['label']) ?></span>
+                        </span>
                         <a href="<?= $e($step['target']) ?>">Mở</a>
                     </li>
                 <?php endforeach; ?>
@@ -1533,9 +1556,15 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                 aria-expanded="false"
                 aria-label="<?= $e($lang->t('fx.button')) ?>"
                 data-tooltip="<?= $e($lang->t('fx.button')) ?>">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3 L13.8 8.2 L19 10 L13.8 11.8 L12 17 L10.2 11.8 L5 10 L10.2 8.2 Z"/>
-                <path d="M18.5 15 L19.4 17.6 L22 18.5 L19.4 19.4 L18.5 22 L17.6 19.4 L15 18.5 L17.6 17.6 Z"/>
+            <!-- Biểu tượng cánh hoa bay theo làn gió riêng biệt cho hiệu ứng trang cưới -->
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M13.6 4.2 C16.8 5.2, 18.8 8.2, 17.5 11.4 C14.5 12.2, 11.5 10.2, 11.2 6.8 C11.1 5.6, 12.2 4.6, 13.6 4.2 Z"/>
+                <path d="M12.2 6.6 C14.2 7.8, 15.8 9.2, 17.1 10.8" opacity="0.65"/>
+                <path d="M6.4 12.8 C8.8 12.2, 11.2 13.8, 11.5 16.4 C9.1 17.6, 6.4 16.4, 5.6 14.2 C5.4 13.5, 5.8 13, 6.4 12.8 Z"/>
+                <path d="M4.2 8.2 C6.4 7.4, 8.6 8.2, 9.8 9.6"/>
+                <path d="M13.2 17.6 C15.2 16.8, 17.6 17.2, 19.6 15.8"/>
+                <circle cx="19.2" cy="19.2" r="1.2" fill="currentColor" stroke="none"/>
+                <circle cx="6.2" cy="5.4" r="1" fill="currentColor" stroke="none"/>
             </svg>
             <span class="fab-status-dot" data-fx-status-dot <?= $effect === 'none' ? 'hidden' : '' ?>></span>
         </button>

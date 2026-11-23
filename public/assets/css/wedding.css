@@ -2457,12 +2457,39 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 4px 0;
+    padding: 5px 0;
     border-bottom: 1px dashed var(--border);
 }
 
 .rtp-todo-list li:last-child {
     border-bottom: 0;
+}
+
+.rtp-todo-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.rtp-todo-ic {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-grid;
+    place-items: center;
+}
+
+.rtp-todo-ic--done {
+    background: #16a34a;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(22, 163, 74, 0.28);
+}
+
+.rtp-todo-ic--pending {
+    border: 1.5px dashed color-mix(in srgb, var(--text-muted) 65%, transparent);
+    background: transparent;
 }
 
 .rtp-todo-list li.is-done {
