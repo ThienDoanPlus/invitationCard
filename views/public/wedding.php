@@ -37,6 +37,7 @@
 use InvitationCard\Services\ImageService;
 use InvitationCard\Services\SanitizerService;
 use InvitationCard\Services\ThemeIconService;
+use InvitationCard\Services\ThemeSectionMotifService;
 
 $sc = $siteContent ?? [];
 $groom = (string) ($sc['groom_name'] ?? $settings['groom_name'] ?? 'Nguyễn Thiện Đoan');
@@ -150,13 +151,9 @@ $renderSlotControls = static function (string $slot, bool $hasImage, ?array $met
 // Thanh bật/tắt khối đã được gom gọn vào nút "Khối hiển thị" trên thanh công cụ đáy màn hình
 $renderBlockBar = static fn (string $blockKey, string $label): string => '';
 
-$renderOrnament = static fn (): string => '<svg class="section-ornament" viewBox="0 0 180 22" width="148" height="18" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">'
-    . '<path d="M4 11 H66 M114 11 H176" opacity="0.45"/>'
-    . '<polygon points="90,3 98,11 90,19 82,11"/>'
-    . '<circle cx="90" cy="11" r="2.2" fill="currentColor"/>'
-    . '<circle cx="72" cy="11" r="1.6" fill="currentColor" opacity="0.65"/>'
-    . '<circle cx="108" cy="11" r="1.6" fill="currentColor" opacity="0.65"/>'
-    . '</svg>';
+$themeFamily = ThemeSectionMotifService::family((string) $theme);
+$themeOrnamentSvg = ThemeSectionMotifService::ornament((string) $theme);
+$renderOrnament = static fn (): string => $themeOrnamentSvg;
 
 $renderCornerBrackets = static fn (): string => '<span class="corner-bracket cb-tl" aria-hidden="true"></span>'
     . '<span class="corner-bracket cb-tr" aria-hidden="true"></span>'
@@ -321,7 +318,8 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
 </header>
 
 <main id="dau-trang"
-      class="<?= $customTextColor !== '' ? 'has-custom-text-color' : '' ?> <?= $cardSize !== 18 ? 'has-custom-font-size' : '' ?>"
+      data-theme-family="<?= $e($themeFamily) ?>"
+      class="theme-sections--<?= $e($themeFamily) ?> <?= $customTextColor !== '' ? 'has-custom-text-color' : '' ?> <?= $cardSize !== 18 ? 'has-custom-font-size' : '' ?>"
       style="--user-font-scale: <?= $userFontScale ?>; <?= $customTextColor !== '' ? '--user-text-color: ' . $e($customTextColor) . ';' : '' ?>">
     <?php if ($isBlockOn('hero') || $editMode): ?>
     <section class="hero-section hero-section--<?= $e($heroVariant) ?> <?= !$isBlockOn('hero') ? 'is-section-hidden-guest' : '' ?>" data-block-section="hero">

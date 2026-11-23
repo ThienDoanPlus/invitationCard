@@ -25,6 +25,7 @@ $activeTheme = $theme ?? ($settings['theme'] ?? 'hoang-kim');
     <link rel="stylesheet" href="<?= $e($asset('assets/css/base.css')) ?>">
     <link rel="stylesheet" href="<?= $e($asset('assets/css/wedding.css')) ?>">
     <link rel="stylesheet" href="<?= $e($asset('assets/css/themes.css')) ?>">
+    <link rel="stylesheet" href="<?= $e($asset('assets/css/theme-sections.css')) ?>">
     <link rel="stylesheet" href="<?= $e($asset('assets/css/invite-card.css')) ?>">
     <link rel="stylesheet" href="<?= $e($asset('assets/css/landing.css')) ?>">
 </head>
