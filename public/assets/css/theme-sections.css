@@ -1,10 +1,11 @@
 /* ==========================================================================
-   HỆ THỐNG KIẾN TRÚC ĐA CHỦ ĐỀ CHO 7 MỤC NỘI DUNG TRANG CƯỚI:
+   HỆ THỐNG KIẾN TRÚC & BỐ CỤC ĐA CHỦ ĐỀ CHO 7 MỤC NỘI DUNG TRANG CƯỚI:
    [Cặp đôi] [Lễ cưới] [Địa điểm] [Album] [Gửi ảnh] [Xác nhận] [Lời chúc]
-   Đồng bộ ngôn ngữ thiết kế của 30 mẫu giao diện & 10 mẫu thiệp VIP
+   Mỗi họ chủ đề có cách tổ chức bố cục (Grid, hướng sắp xếp, tỷ lệ, thứ tự)
+   và ngôn ngữ trang trí riêng biệt, đồng bộ với 30 mẫu giao diện & 10 mẫu VIP.
    ========================================================================== */
 
-/* Chuyển động micro-interaction mượt mà dùng chung cho cả 7 mục */
+/* Chuyển động micro-interaction mượt mà dùng chung */
 .person-card--editorial,
 .ceremony-showcase-card,
 .venue-bundle,
@@ -27,13 +28,22 @@
     opacity: 0.92;
 }
 
-.photo-item:hover img {
-    transform: scale(1.045);
-    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+.photo-item > a {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
 }
 
 .photo-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.photo-item:hover img {
+    transform: scale(1.045);
 }
 
 .cd-env-tile:hover {
@@ -42,6 +52,8 @@
 
 /* ==========================================================================
    1. HỌ SCRAPBOOK POLAROID PASTEL (01 Bạc hà · 02 Oải hương · 03 Hoàng hôn)
+   Bố cục: Sổ tay xếp tầng so le, Lễ cưới chồng lớp dọc, Địa điểm ngang,
+   Album Collage Polaroid bất đối xứng, RSVP 2 cột, Lời chúc 3 cột bên dưới form.
    ========================================================================== */
 [data-theme-family="scrapbook"] .section-head h2 {
     font-family: 'Playfair Display', Georgia, serif;
@@ -49,17 +61,24 @@
     font-weight: 700;
 }
 
-/* Cặp đôi: thẻ giấy dán băng dính washi nghiêng nhẹ + khung ảnh Polaroid */
+/* [Cặp đôi] — 2 thẻ lệch cao-thấp so le như trang nhật ký dán băng dính */
+[data-theme-family="scrapbook"] .couple-split-layout {
+    align-items: start;
+    gap: 24px;
+}
+
 [data-theme-family="scrapbook"] .person-card--editorial {
     position: relative;
     background: #fffdf9;
     border: 1px solid color-mix(in srgb, var(--accent) 26%, #e7dfd4);
     border-radius: 6px;
     box-shadow: 0 16px 38px rgba(45, 36, 28, 0.09);
+    text-align: left;
     transform: rotate(-1.1deg);
 }
 
 [data-theme-family="scrapbook"] .person-card--editorial:last-child {
+    margin-top: 48px;
     transform: rotate(1.1deg);
 }
 
@@ -69,7 +88,7 @@
     top: -11px;
     left: 50%;
     transform: translateX(-50%) rotate(-2deg);
-    width: 78px;
+    width: 82px;
     height: 22px;
     background: color-mix(in srgb, var(--accent) 26%, rgba(255, 255, 255, 0.85));
     border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
@@ -94,34 +113,63 @@
     border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
-/* Lễ cưới: trang nhật ký đôi & 4 ô đếm ngược dạng mảnh giấy pastel */
+/* [Lễ cưới] — Bố cục dọc xếp tầng chồng lớp (Ảnh lớn ngang trên -> Thẻ thông tin chồng lên dưới) */
 [data-theme-family="scrapbook"] .ceremony-showcase-card {
-    background: #fffdf9;
-    border-radius: 10px;
-    padding: 16px;
-    border: 1px solid color-mix(in srgb, var(--accent) 25%, #e5dcd2);
-    box-shadow: 8px 8px 0 color-mix(in srgb, var(--accent) 18%, transparent), 0 20px 44px rgba(45, 36, 28, 0.09);
+    max-width: 860px;
+    grid-template-columns: 1fr;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+}
+
+[data-theme-family="scrapbook"] .ceremony-arch-col {
+    background: color-mix(in srgb, var(--accent) 18%, #ffffff);
+    border-radius: 14px;
+    padding: 20px 20px 68px;
 }
 
 [data-theme-family="scrapbook"] .ceremony-arch-window {
-    border-radius: 14px;
-    border: 7px solid #ffffff;
-    box-shadow: 0 12px 28px rgba(45, 36, 28, 0.14);
+    width: min(640px, 100%);
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    border: 8px solid #ffffff;
+    box-shadow: 0 16px 34px rgba(45, 36, 28, 0.16);
+}
+
+[data-theme-family="scrapbook"] .ceremony-info-col {
+    position: relative;
+    z-index: 3;
+    width: min(740px, calc(100% - 32px));
+    margin: -56px auto 0;
+    background: #fffdf9;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, #e5dcd2);
+    box-shadow: 8px 8px 0 color-mix(in srgb, var(--accent) 18%, transparent), 0 20px 44px rgba(45, 36, 28, 0.1);
 }
 
 [data-theme-family="scrapbook"] .cd-env-tile {
     background: color-mix(in srgb, var(--accent) 12%, #ffffff);
     border: 1.5px dashed color-mix(in srgb, var(--accent) 48%, transparent);
     border-radius: 12px;
-    box-shadow: 0 6px 14px rgba(45, 36, 28, 0.06);
 }
 
-/* Địa điểm: tấm bưu thiếp pastel dán góc */
+/* [Địa điểm] — 1 cột ngang rộng: Thông tin trái 56% | Bản đồ phải 44% */
+[data-theme-family="scrapbook"] .events-grid {
+    grid-template-columns: 1fr;
+    max-width: 980px;
+    margin: 0 auto;
+    gap: 26px;
+}
+
 [data-theme-family="scrapbook"] .venue-bundle {
-    border-radius: 10px;
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 14px 32px rgba(45, 36, 28, 0.09);
     border: 1px solid color-mix(in srgb, var(--accent) 28%, #e6dfd5);
+    background: #fffdf9;
 }
 
 [data-theme-family="scrapbook"] .venue-bundle:hover {
@@ -129,10 +177,26 @@
 }
 
 [data-theme-family="scrapbook"] .venue-card-top {
-    border-top: 6px solid var(--accent);
+    border-top: 0;
+    border-left: 6px solid var(--accent);
 }
 
-/* Album: bộ ảnh Polaroid viền trắng dày xoay xen kẽ đầy sống động */
+[data-theme-family="scrapbook"] .venue-map-strip {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 230px;
+    border-top: 0;
+    border-left: 1px dashed var(--border);
+}
+
+/* [Album] — Collage Polaroid 4 cột bất đối xứng (Ảnh 1 chiếm 2x2) */
+[data-theme-family="scrapbook"] .photo-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: 18px;
+}
+
 [data-theme-family="scrapbook"] .photo-item {
     background: #ffffff;
     padding: 8px 8px 26px;
@@ -141,34 +205,83 @@
     overflow: visible;
 }
 
-[data-theme-family="scrapbook"] .photo-item a {
-    display: block;
-    overflow: hidden;
-    border-radius: 2px;
+[data-theme-family="scrapbook"] .photo-item:first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+    aspect-ratio: auto;
 }
 
-[data-theme-family="scrapbook"] .photo-item:nth-child(odd) {
-    transform: rotate(-1.3deg);
-}
-
-[data-theme-family="scrapbook"] .photo-item:nth-child(even) {
-    transform: rotate(1.3deg);
-}
-
+[data-theme-family="scrapbook"] .photo-item:nth-child(odd) { transform: rotate(-1.2deg); }
+[data-theme-family="scrapbook"] .photo-item:nth-child(even) { transform: rotate(1.2deg); }
 [data-theme-family="scrapbook"] .photo-item:hover {
     transform: translateY(-6px) rotate(0deg) scale(1.02);
     z-index: 4;
-    box-shadow: 0 20px 38px rgba(45, 36, 28, 0.19);
 }
 
-/* Gửi ảnh, Xác nhận & Lời chúc: lưu bút dán ghim pastel */
-[data-theme-family="scrapbook"] .guest-upload-cta-box,
+/* [Gửi ảnh] — Bố cục dọc căn giữa */
+[data-theme-family="scrapbook"] .guest-upload-cta-box {
+    max-width: 680px;
+    margin: 0 auto;
+    grid-template-columns: 1fr;
+    text-align: center;
+    justify-items: center;
+    background: #fffdf9;
+    border-radius: 12px;
+    border: 1.5px dashed color-mix(in srgb, var(--accent) 44%, transparent);
+    box-shadow: 7px 7px 0 color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+[data-theme-family="scrapbook"] .guest-upload-cta-box .row-actions {
+    justify-content: center;
+}
+
+/* [Xác nhận] — Bố cục 2 cột ngang: Tiêu đề trái (sticky) + Form RSVP phải */
+[data-theme-family="scrapbook"] .rsvp-section .container-narrow {
+    max-width: 1060px;
+    display: grid;
+    grid-template-columns: 0.78fr 1.22fr;
+    gap: clamp(24px, 4vw, 48px);
+    align-items: start;
+}
+
+[data-theme-family="scrapbook"] .rsvp-section .section-head {
+    text-align: left;
+    margin-bottom: 0;
+    position: sticky;
+    top: 96px;
+}
+
+[data-theme-family="scrapbook"] .rsvp-section .section-ornament {
+    margin-left: 0;
+}
+
+[data-theme-family="scrapbook"] .rsvp-section .rsvp-status-banner {
+    grid-column: 1 / -1;
+}
+
 [data-theme-family="scrapbook"] .rsvp-form,
 [data-theme-family="scrapbook"] .wish-form {
     background: #fffdf9;
     border-radius: 10px;
     border: 1.5px dashed color-mix(in srgb, var(--accent) 42%, transparent);
     box-shadow: 7px 7px 0 color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+/* [Lời chúc] — Xếp dọc: Form rộng ngang ở trên, 3 cột thẻ ghi chú đính ghim bên dưới */
+[data-theme-family="scrapbook"] .wishes-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+}
+
+[data-theme-family="scrapbook"] .wish-form {
+    max-width: 760px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+[data-theme-family="scrapbook"] .wishes-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
 }
 
 [data-theme-family="scrapbook"] .wish-card--editorial {
@@ -190,23 +303,16 @@
     height: 10px;
     border-radius: 50%;
     background: var(--accent);
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
 }
 
-[data-theme-family="scrapbook"] .wish-card--editorial:nth-child(odd) {
-    transform: rotate(-0.8deg);
-}
-
-[data-theme-family="scrapbook"] .wish-card--editorial:nth-child(even) {
-    transform: rotate(0.8deg);
-}
-
-[data-theme-family="scrapbook"] .wish-card--editorial:hover {
-    transform: translateY(-4px) rotate(0deg);
-}
+[data-theme-family="scrapbook"] .wish-card--editorial:nth-child(odd) { transform: rotate(-0.8deg); }
+[data-theme-family="scrapbook"] .wish-card--editorial:nth-child(even) { transform: rotate(0.8deg); }
+[data-theme-family="scrapbook"] .wish-card--editorial:hover { transform: translateY(-4px) rotate(0deg); }
 
 /* ==========================================================================
    2. HỌ ĐIỆN ẢNH & HOÀI CỔ (04 Hoài cổ · 24 Điện ảnh)
+   Bố cục: Cặp đôi 2 hàng ngang kiểu Cast đảo chiều, Lễ cưới đảo (Chữ trái - Ảnh phải),
+   Album cuộn phim Widescreen 21:9, Gửi ảnh đảo QR sang phải, Lời chúc đảo cột.
    ========================================================================== */
 [data-theme-family="cinema"] .section-head h2 {
     letter-spacing: 0.08em;
@@ -220,11 +326,59 @@
     font-size: clamp(2.1rem, 4vw, 3rem);
 }
 
-/* Cặp đôi: khung áp phích phim / tiểu thuyết cổ điển */
+/* [Cặp đôi] — 2 băng ngang rộng xếp dọc (hàng 1 ảnh trái, hàng 2 ảnh phải) */
+[data-theme-family="cinema"] .couple-split-layout {
+    grid-template-columns: 1fr;
+    max-width: 960px;
+    margin: 0 auto;
+    gap: 22px;
+}
+
+[data-theme-family="cinema"] .couple-center-divider {
+    flex-direction: row;
+    padding: 4px 0;
+}
+
+[data-theme-family="cinema"] .couple-center-line {
+    width: auto;
+    min-height: 1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 58%, transparent), transparent);
+}
+
 [data-theme-family="cinema"] .person-card--editorial {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    column-gap: 32px;
+    row-gap: 6px;
+    align-items: center;
+    text-align: left;
     border-radius: 4px;
     border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
     box-shadow: inset 0 0 0 5px var(--surface), inset 0 0 0 6px color-mix(in srgb, var(--accent) 28%, transparent), 0 16px 38px rgba(0, 0, 0, 0.16);
+}
+
+[data-theme-family="cinema"] .person-card--editorial .person-photo-wrap {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    margin: 0;
+}
+
+[data-theme-family="cinema"] .person-card--editorial > :not(.person-photo-wrap) {
+    grid-column: 2;
+}
+
+[data-theme-family="cinema"] .person-card--editorial:last-child {
+    grid-template-columns: minmax(0, 1fr) 230px;
+    text-align: right;
+}
+
+[data-theme-family="cinema"] .person-card--editorial:last-child .person-photo-wrap {
+    grid-column: 2;
+}
+
+[data-theme-family="cinema"] .person-card--editorial:last-child > :not(.person-photo-wrap) {
+    grid-column: 1;
 }
 
 [data-theme-family="cinema"] .person-photo-slot {
@@ -241,10 +395,24 @@
         repeating-linear-gradient(180deg, rgba(201, 150, 59, 0.22) 0 8px, transparent 8px 18px) left 6px top 10px / 7px calc(100% - 20px) no-repeat,
         repeating-linear-gradient(180deg, rgba(201, 150, 59, 0.22) 0 8px, transparent 8px 18px) right 6px top 10px / 7px calc(100% - 20px) no-repeat,
         var(--surface);
-    padding-inline: clamp(22px, 3vw, 34px);
+    padding-inline: clamp(26px, 3.2vw, 38px);
 }
 
-/* Lễ cưới: bảng timecode đếm ngược điện ảnh */
+/* [Lễ cưới] — Đảo vị trí: Bảng lịch & Timecode bên trái 58% | Ảnh dọc bên phải 42% */
+[data-theme-family="cinema"] .ceremony-showcase-card {
+    grid-template-columns: 1.24fr 0.86fr;
+}
+
+[data-theme-family="cinema"] .ceremony-info-col {
+    order: 1;
+    align-items: flex-start;
+    text-align: left;
+}
+
+[data-theme-family="cinema"] .ceremony-arch-col {
+    order: 2;
+}
+
 [data-theme-family="cinema"] .ceremony-arch-window {
     border-radius: 4px;
     border: 2px solid color-mix(in srgb, var(--accent) 50%, transparent);
@@ -260,10 +428,9 @@
 [data-theme="dien-anh"] .cd-env-tile strong {
     font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
     color: var(--accent);
-    letter-spacing: 0.08em;
 }
 
-/* Địa điểm: vé mời rạp chiếu phim khía hai bên hông */
+/* [Địa điểm] — Vé công chiếu 2 cột khía răng cưa hai bên hông */
 [data-theme-family="cinema"] .venue-bundle {
     position: relative;
     border-radius: 4px;
@@ -274,7 +441,7 @@
 [data-theme="dien-anh"] .venue-bundle::after {
     content: '';
     position: absolute;
-    top: 52%;
+    top: 54%;
     width: 18px;
     height: 18px;
     border-radius: 50%;
@@ -286,10 +453,16 @@
 [data-theme="dien-anh"] .venue-bundle::before { left: -10px; }
 [data-theme="dien-anh"] .venue-bundle::after { right: -10px; }
 
-/* Album: dải cuộn phim 35mm với lỗ đục trên & dưới */
+/* [Album] — Màn ảnh rộng Cinema: ảnh 1 và ảnh 5 trải ngang 21:9 toàn hàng */
+[data-theme-family="cinema"] .photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
 [data-theme-family="cinema"] .photo-item {
     border-radius: 2px;
     padding: 14px 6px;
+    aspect-ratio: 16 / 10;
     background: color-mix(in srgb, var(--surface-soft) 75%, #111111 25%);
     border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
     background-image:
@@ -300,33 +473,50 @@
     background-repeat: no-repeat;
 }
 
-[data-theme-family="cinema"] .photo-item:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.28);
+[data-theme-family="cinema"] .photo-item:nth-child(4n + 1) {
+    grid-column: 1 / -1;
+    aspect-ratio: 21 / 9;
 }
 
-/* Lời chúc: khung trích dẫn khung ngắm góc */
+/* [Gửi ảnh] — Đảo chiều: Chữ & nút căn trái bên trái, QR bên phải */
+[data-theme-family="cinema"] .guest-upload-cta-box {
+    grid-template-columns: 1fr auto;
+    text-align: left;
+}
+
+[data-theme-family="cinema"] .guest-upload-qr { order: 2; }
+[data-theme-family="cinema"] .guest-upload-copy { order: 1; }
+
+/* [Lời chúc] — Đảo cột: Tường lời chúc 2 cột bên trái (62%), Form dính bên phải (38%) */
+[data-theme-family="cinema"] .wishes-layout {
+    grid-template-columns: 1.45fr 0.85fr;
+    align-items: start;
+}
+
+[data-theme-family="cinema"] .wishes-grid-wrap { order: 1; }
+[data-theme-family="cinema"] .wish-form {
+    order: 2;
+    position: sticky;
+    top: 92px;
+}
+
 [data-theme-family="cinema"] .wish-card--editorial {
     border-radius: 3px;
     border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
     border-left: 3px solid var(--accent);
 }
 
-[data-theme-family="cinema"] .wish-card--editorial:hover {
-    transform: translateY(-3px);
-    border-color: var(--accent);
-}
-
 /* ==========================================================================
    3. HỌ HOÀNG GIA, ART DECO & ĐÊM SAO
    (05 Hoàng kim · 09 Đêm sao · 21 Gatsby · 27 Hồng nhung · 30 Lục bảo)
+   Bố cục: Đối xứng cung điện, Lễ cưới 3 tầng trang trọng, Album bảo tàng
+   có tranh trung tâm cao gấp đôi, Sổ lời chúc 1 cột trang thư lớn bên phải.
    ========================================================================== */
 [data-theme-family="royal"] .section-head h2 {
     font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
     letter-spacing: 0.04em;
 }
 
-/* Cặp đôi: khung mạ vàng kép lấp lánh, dáng ảnh riêng theo từng chủ đề */
 [data-theme-family="royal"] .person-card--editorial {
     border: 1px solid color-mix(in srgb, var(--accent) 56%, transparent);
     box-shadow:
@@ -369,39 +559,51 @@
     box-shadow: 0 0 0 6px rgba(212, 175, 106, 0.12), 0 0 28px rgba(212, 175, 106, 0.2);
 }
 
-[data-theme-family="royal"] .couple-center-crest {
-    border: 1.5px solid var(--accent);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
-}
-
-/* Lễ cưới: tỏa sáng trung tâm & ô đếm ngược viền vàng kim */
+/* [Lễ cưới] — Đối xứng cung điện 1 cột rộng trang trọng (Ảnh vòm đỉnh -> Bảng lịch & đếm ngược lớn) */
 [data-theme-family="royal"] .ceremony-showcase-card {
+    max-width: 820px;
+    grid-template-columns: 1fr;
     background:
-        radial-gradient(circle at 72% 28%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%),
+        radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 62%),
         var(--surface);
     border: 1.5px solid color-mix(in srgb, var(--accent) 52%, transparent);
     box-shadow: inset 0 0 0 6px var(--surface), inset 0 0 0 7px color-mix(in srgb, var(--accent) 28%, transparent), 0 24px 54px rgba(0, 0, 0, 0.16);
 }
 
+[data-theme-family="royal"] .ceremony-arch-col {
+    background: transparent;
+    padding: 36px 28px 8px;
+}
+
+[data-theme-family="royal"] .ceremony-arch-window {
+    width: min(290px, 100%);
+    aspect-ratio: 3 / 3.7;
+}
+
+[data-theme-family="royal"] .ceremony-info-col {
+    padding: 20px 36px 40px;
+    background: transparent;
+}
+
+[data-theme-family="royal"] .countdown-envelopes {
+    max-width: 520px;
+    width: 100%;
+}
+
 [data-theme-family="royal"] .cd-env-tile {
     border: 1px solid color-mix(in srgb, var(--accent) 58%, transparent);
     background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, var(--surface)), var(--surface-soft));
-    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 40%, #ffffff);
 }
 
 [data-theme-family="royal"] .cd-env-tile strong {
     color: var(--accent);
 }
 
-/* Địa điểm & Album: phòng tranh khung vàng sang trọng */
-[data-theme-family="royal"] .venue-bundle {
-    border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
-    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.14);
-}
-
-[data-theme-family="royal"] .venue-bundle:hover {
-    transform: translateY(-4px);
-    border-color: var(--accent);
+/* [Album] — Bảo tàng đối xứng 3 cột, bức ảnh số 2 trung tâm cao gấp đôi */
+[data-theme-family="royal"] .photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: 18px;
 }
 
 [data-theme-family="royal"] .photo-item {
@@ -411,13 +613,27 @@
     box-shadow: 0 12px 26px rgba(0, 0, 0, 0.16);
 }
 
-[data-theme-family="royal"] .photo-item:hover {
-    transform: translateY(-5px);
-    border-color: var(--accent);
-    box-shadow: 0 18px 36px color-mix(in srgb, var(--accent) 26%, rgba(0, 0, 0, 0.25));
+[data-theme-family="royal"] .photo-item:nth-child(2) {
+    grid-row: span 2;
+    aspect-ratio: auto;
 }
 
-/* Gửi ảnh, Xác nhận & Lời chúc: thiếp nhũ vàng quý phái */
+/* [Lời chúc] — Form cố định bên trái + Sổ lưu bút 1 cột trang thư lớn bên phải */
+[data-theme-family="royal"] .wishes-layout {
+    grid-template-columns: 0.84fr 1.36fr;
+    align-items: start;
+}
+
+[data-theme-family="royal"] .wish-form {
+    position: sticky;
+    top: 92px;
+}
+
+[data-theme-family="royal"] .wishes-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+}
+
 [data-theme-family="royal"] .guest-upload-cta-box,
 [data-theme-family="royal"] .rsvp-form,
 [data-theme-family="royal"] .wish-form {
@@ -426,26 +642,23 @@
 }
 
 [data-theme-family="royal"] .wish-card--editorial {
+    padding: 24px 28px;
     border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
     border-top: 3px solid var(--accent);
     background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, var(--surface)), var(--surface));
 }
 
-[data-theme-family="royal"] .wish-card--editorial:hover {
-    transform: translateY(-4px);
-    border-color: var(--accent);
-}
-
 /* ==========================================================================
    4. HỌ DI SẢN TRUYỀN THỐNG & CUNG ĐÌNH
    (06 Song hỷ · 12 Mai đào · 13 Phố Hội · 20 Đông Hồ · 22 Cung đình)
+   Bố cục: Lễ cưới đảo sắc phong (Chữ trái - Tranh cuộn phải), Địa điểm ngang
+   từng nhà trai/gái, Album Tứ bình 4 cột, Gửi ảnh QR phải, Lời chúc 3 cột ngang.
    ========================================================================== */
 [data-theme-family="heritage"] .section-head h2 {
     font-family: 'Playfair Display', Georgia, serif;
     font-weight: 700;
 }
 
-/* Cặp đôi: khung tranh cuộn gỗ / sơn mài có thanh nẹp trên-dưới */
 [data-theme-family="heritage"] .person-card--editorial {
     position: relative;
     border-radius: 6px;
@@ -455,14 +668,9 @@
     box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px color-mix(in srgb, var(--accent) 32%, transparent), 0 16px 36px rgba(60, 22, 12, 0.14);
 }
 
-[data-theme-family="heritage"] .person-card--editorial:hover {
-    transform: translateY(-4px);
-}
-
 [data-theme-family="heritage"] .person-photo-slot {
     border-radius: 8px;
     border: 3px solid var(--accent);
-    box-shadow: 0 8px 20px rgba(60, 22, 12, 0.16);
 }
 
 [data-theme="dong-ho"] .person-card--editorial,
@@ -476,77 +684,137 @@
     box-shadow: 6px 6px 0 color-mix(in srgb, var(--accent) 85%, #a62b22);
 }
 
-/* Lễ cưới: thẻ sắc phong / hoành phi báo hỷ */
+/* [Lễ cưới] — Đảo vị trí Sắc phong: Thông tin bên trái 56% | Khung tranh cuộn bên phải 44% */
 [data-theme-family="heritage"] .ceremony-showcase-card {
+    grid-template-columns: 1.15fr 0.85fr;
     border-radius: 8px;
     border: 2px solid var(--accent);
     box-shadow: inset 0 0 0 6px var(--surface), inset 0 0 0 7px color-mix(in srgb, var(--accent) 42%, transparent), 0 22px 46px rgba(60, 22, 12, 0.15);
 }
 
+[data-theme-family="heritage"] .ceremony-info-col { order: 1; }
+[data-theme-family="heritage"] .ceremony-arch-col { order: 2; }
+
 [data-theme-family="heritage"] .cd-env-tile {
     border-radius: 6px;
     border: 1.5px solid var(--accent);
     background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-    box-shadow: inset 0 0 0 2px var(--surface);
 }
 
-/* Địa điểm: biển gỗ phố cổ / chiếu chỉ hoàng cung */
+/* [Địa điểm] — Hoành phi ngang toàn chiều rộng cho từng buổi lễ */
+[data-theme-family="heritage"] .events-grid {
+    grid-template-columns: 1fr;
+    max-width: 980px;
+    margin: 0 auto;
+    gap: 24px;
+}
+
 [data-theme-family="heritage"] .venue-bundle {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
     border-radius: 8px;
     border: 1.5px solid var(--accent);
     overflow: hidden;
 }
 
-[data-theme-family="heritage"] .venue-bundle:hover {
-    transform: translateY(-4px);
+[data-theme-family="heritage"] .venue-map-strip {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-top: 0;
+    border-left: 1.5px dashed color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
-/* Album: khung tranh gỗ / triện đỏ vàng */
+/* [Album] — Tranh Tứ bình 4 cột cân đối */
+[data-theme-family="heritage"] .photo-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
 [data-theme-family="heritage"] .photo-item {
     padding: 7px;
     border-radius: 4px;
+    aspect-ratio: 3 / 4;
     background: var(--surface);
     border: 2px solid color-mix(in srgb, var(--accent) 62%, transparent);
-    box-shadow: 0 10px 24px rgba(60, 22, 12, 0.14);
 }
 
-[data-theme-family="heritage"] .photo-item:hover {
-    transform: translateY(-4px);
-    border-color: var(--accent);
+/* [Gửi ảnh] — Khung ấn triện: Lời mời trái, QR phải */
+[data-theme-family="heritage"] .guest-upload-cta-box {
+    grid-template-columns: 1fr auto;
+    text-align: left;
+    border-radius: 8px;
+    border: 2px solid color-mix(in srgb, var(--accent) 62%, transparent);
 }
 
-/* Gửi ảnh, Xác nhận & Lời chúc: thẻ bài thư pháp */
-[data-theme-family="heritage"] .guest-upload-cta-box,
+[data-theme-family="heritage"] .guest-upload-qr { order: 2; }
+[data-theme-family="heritage"] .guest-upload-copy { order: 1; }
+
+/* [Xác nhận] — 2 cột ngang: Nghi lễ trái + Form xác nhận phải */
+[data-theme-family="heritage"] .rsvp-section .container-narrow {
+    max-width: 1040px;
+    display: grid;
+    grid-template-columns: 0.76fr 1.24fr;
+    gap: 40px;
+    align-items: start;
+}
+
+[data-theme-family="heritage"] .rsvp-section .section-head {
+    text-align: left;
+    margin-bottom: 0;
+}
+
+[data-theme-family="heritage"] .rsvp-section .section-ornament { margin-left: 0; }
+[data-theme-family="heritage"] .rsvp-section .rsvp-status-banner { grid-column: 1 / -1; }
+
 [data-theme-family="heritage"] .rsvp-form,
 [data-theme-family="heritage"] .wish-form {
     border-radius: 8px;
     border: 2px solid color-mix(in srgb, var(--accent) 62%, transparent);
-    box-shadow: inset 0 0 0 5px var(--surface), inset 0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* [Lời chúc] — Form gọn ở trên + 3 cột thẻ câu chúc treo bên dưới */
+[data-theme-family="heritage"] .wishes-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+}
+
+[data-theme-family="heritage"] .wish-form {
+    max-width: 740px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+[data-theme-family="heritage"] .wishes-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 [data-theme-family="heritage"] .wish-card--editorial {
     border-radius: 6px;
     border: 1.5px solid color-mix(in srgb, var(--accent) 46%, transparent);
     border-top: 5px solid var(--accent);
-    box-shadow: 0 10px 24px rgba(60, 22, 12, 0.09);
-}
-
-[data-theme-family="heritage"] .wish-card--editorial:hover {
-    transform: translateY(-3px);
 }
 
 /* ==========================================================================
    5. HỌ GỐM MEN LAM & BIỂN ĐỊA TRUNG HẢI (14 Men lam · 17 Biển xanh · 29 Santorini)
+   Bố cục: Cặp đôi avatar nổi trên mép thẻ, Địa điểm đảo bản đồ lên trên,
+   Album 3 cột nhịp sóng biển, Xác nhận đảo (Form trái - Tiêu đề phải), Lời chúc đảo cột.
    ========================================================================== */
+[data-theme-family="coastal"] .couple-split-layout {
+    padding-top: 42px;
+}
+
 [data-theme-family="coastal"] .person-card--editorial {
+    overflow: visible;
+    padding-top: 18px;
     border-radius: 26px 26px 14px 14px;
     border: 1.5px solid color-mix(in srgb, var(--accent) 36%, transparent);
     border-top: 6px solid var(--accent);
     box-shadow: 0 16px 38px color-mix(in srgb, var(--accent) 14%, rgba(0, 0, 0, 0.06));
 }
 
-[data-theme-family="coastal"] .person-card--editorial:hover {
-    transform: translateY(-5px);
+[data-theme-family="coastal"] .person-card--editorial .person-photo-wrap {
+    margin-top: -66px;
 }
 
 [data-theme="men-lam"] .person-photo-slot {
@@ -572,31 +840,35 @@
     border-radius: 24px;
     border: 1.5px solid color-mix(in srgb, var(--accent) 35%, transparent);
     background: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--accent) 6%, #ffffff) 100%);
-    box-shadow: 0 20px 48px color-mix(in srgb, var(--accent) 14%, rgba(0, 0, 0, 0.06));
 }
 
 [data-theme-family="coastal"] .cd-env-tile {
     border-radius: 18px 18px 8px 8px;
     border: 1.5px solid color-mix(in srgb, var(--accent) 38%, transparent);
     background: #ffffff;
-    box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
+/* [Địa điểm] — Đảo dọc: Bản đồ lên trên, thẻ thông tin bên dưới */
 [data-theme-family="coastal"] .venue-bundle {
+    display: flex;
+    flex-direction: column;
     border-radius: 22px 22px 14px 14px;
     border: 1.5px solid color-mix(in srgb, var(--accent) 34%, transparent);
     overflow: hidden;
     box-shadow: 0 14px 34px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
-[data-theme-family="coastal"] .venue-card-top {
-    border-top: 6px solid var(--accent);
+[data-theme-family="coastal"] .venue-map-strip {
+    order: -1;
+    border-top: 0;
+    border-bottom: 1px dashed var(--border);
 }
 
-/* Album: khung vòm Địa Trung Hải / viền gốm lam */
-[data-theme="santorini"] .photo-item,
-[data-theme="santorini"] .photo-item a {
-    border-radius: 110px 110px 10px 10px;
+/* [Album] — 3 cột nhịp sóng biển (cột giữa đẩy xuống tạo gợn sóng) */
+[data-theme-family="coastal"] .photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    padding-bottom: 26px;
 }
 
 [data-theme-family="coastal"] .photo-item {
@@ -606,17 +878,71 @@
     box-shadow: 0 12px 28px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
-[data-theme-family="coastal"] .photo-item:hover {
-    transform: translateY(-5px);
-    border-color: var(--accent);
+[data-theme-family="coastal"] .photo-item:nth-child(3n + 2) {
+    transform: translateY(24px);
 }
 
-[data-theme-family="coastal"] .guest-upload-cta-box,
-[data-theme-family="coastal"] .rsvp-form,
-[data-theme-family="coastal"] .wish-form {
+[data-theme-family="coastal"] .photo-item:nth-child(3n + 2):hover {
+    transform: translateY(18px);
+}
+
+[data-theme="santorini"] .photo-item,
+[data-theme="santorini"] .photo-item > a {
+    border-radius: 110px 110px 10px 10px;
+}
+
+/* [Gửi ảnh] — Dọc căn giữa thoáng mở */
+[data-theme-family="coastal"] .guest-upload-cta-box {
+    max-width: 660px;
+    margin: 0 auto;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    border-radius: 26px;
+    border: 1.5px solid color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+[data-theme-family="coastal"] .guest-upload-cta-box .row-actions { justify-content: center; }
+
+/* [Xác nhận] — Đảo 2 cột: Form bên trái 60%, Tiêu đề bên phải 40% */
+[data-theme-family="coastal"] .rsvp-section .container-narrow {
+    max-width: 1060px;
+    display: grid;
+    grid-template-columns: 1.22fr 0.78fr;
+    gap: 44px;
+    align-items: start;
+}
+
+[data-theme-family="coastal"] .rsvp-section .rsvp-form {
+    order: 1;
     border-radius: 22px;
     border: 1.5px solid color-mix(in srgb, var(--accent) 34%, transparent);
-    box-shadow: 0 16px 38px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+[data-theme-family="coastal"] .rsvp-section .section-head {
+    order: 2;
+    text-align: left;
+    margin-bottom: 0;
+    position: sticky;
+    top: 96px;
+}
+
+[data-theme-family="coastal"] .rsvp-section .section-ornament { margin-left: 0; }
+[data-theme-family="coastal"] .rsvp-section .rsvp-status-banner { grid-column: 1 / -1; }
+
+/* [Lời chúc] — Đảo cột: Danh sách 2 cột bên trái + Form bên phải */
+[data-theme-family="coastal"] .wishes-layout {
+    grid-template-columns: 1.4fr 0.85fr;
+    align-items: start;
+}
+
+[data-theme-family="coastal"] .wishes-grid-wrap { order: 1; }
+[data-theme-family="coastal"] .wish-form {
+    order: 2;
+    position: sticky;
+    top: 92px;
+    border-radius: 22px;
+    border: 1.5px solid color-mix(in srgb, var(--accent) 34%, transparent);
 }
 
 [data-theme-family="coastal"] .wish-card--editorial {
@@ -626,13 +952,11 @@
     background: #ffffff;
 }
 
-[data-theme-family="coastal"] .wish-card--editorial:hover {
-    transform: translateY(-4px);
-}
-
 /* ==========================================================================
    6. HỌ THƠ MỘNG THẢO MỘC & CẢNH SẮC VIỆT NAM
    (08 Vườn hoa · 11 Sen hồng · 15 Đồng quê · 16 Hoa sữa · 18 Tím Huế)
+   Bố cục: Cặp đôi Zig-zag đối thoại lệch trái/phải, Địa điểm so le nhẹ,
+   Album Masonry dọc nghệ thuật, Lời chúc 2 cột so le thơ mộng.
    ========================================================================== */
 [data-theme-family="poetic"] .section-head h2 {
     font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
@@ -641,16 +965,54 @@
     font-size: clamp(2rem, 3.6vw, 2.85rem);
 }
 
+/* [Cặp đôi] — 2 thẻ lệch Zig-zag đối thoại (Chú rể lệch trái, Cô dâu lệch phải) */
+[data-theme-family="poetic"] .couple-split-layout {
+    grid-template-columns: 1fr;
+    max-width: 960px;
+    margin: 0 auto;
+    gap: 24px;
+}
+
+[data-theme-family="poetic"] .couple-center-divider {
+    display: none;
+}
+
 [data-theme-family="poetic"] .person-card--editorial {
-    border-radius: 120px 120px 18px 18px;
-    padding-top: 34px;
+    width: min(760px, 90%);
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    column-gap: 28px;
+    row-gap: 6px;
+    align-items: center;
+    text-align: left;
+    border-radius: 26px;
     border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
     background: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--accent) 6%, #ffffff) 100%);
     box-shadow: 0 16px 38px color-mix(in srgb, var(--accent) 12%, rgba(0, 0, 0, 0.05));
 }
 
-[data-theme-family="poetic"] .person-card--editorial:hover {
-    transform: translateY(-5px);
+[data-theme-family="poetic"] .person-card--editorial .person-photo-wrap {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    margin: 0;
+}
+
+[data-theme-family="poetic"] .person-card--editorial > :not(.person-photo-wrap) {
+    grid-column: 2;
+}
+
+[data-theme-family="poetic"] .person-card--editorial:last-child {
+    margin-left: auto;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    text-align: right;
+}
+
+[data-theme-family="poetic"] .person-card--editorial:last-child .person-photo-wrap {
+    grid-column: 2;
+}
+
+[data-theme-family="poetic"] .person-card--editorial:last-child > :not(.person-photo-wrap) {
+    grid-column: 1;
 }
 
 [data-theme-family="poetic"] .person-photo-slot {
@@ -659,21 +1021,12 @@
     box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 44%, transparent), 0 12px 26px color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
-[data-theme="hoa-sua"] .person-photo-slot {
-    border-radius: 8px;
-    border: 5px solid #2e6045;
-}
-
-[data-theme="dong-que"] .person-photo-slot {
-    border-radius: 18px;
-    border: 4px double #b68438;
-}
+[data-theme="hoa-sua"] .person-photo-slot { border-radius: 8px; border: 5px solid #2e6045; }
+[data-theme="dong-que"] .person-photo-slot { border-radius: 18px; border: 4px double #b68438; }
 
 [data-theme-family="poetic"] .ceremony-showcase-card {
     border-radius: 26px;
     border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-    background: radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 55%), var(--surface);
-    box-shadow: 0 20px 46px color-mix(in srgb, var(--accent) 12%, rgba(0, 0, 0, 0.06));
 }
 
 [data-theme-family="poetic"] .cd-env-tile {
@@ -682,14 +1035,26 @@
     background: color-mix(in srgb, var(--accent) 8%, #ffffff);
 }
 
+/* [Địa điểm] — 2 cột so le thơ mộng */
+[data-theme-family="poetic"] .events-grid {
+    align-items: start;
+    padding-bottom: 24px;
+}
+
 [data-theme-family="poetic"] .venue-bundle {
     border-radius: 22px;
     border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-    box-shadow: 0 14px 32px color-mix(in srgb, var(--accent) 10%, rgba(0, 0, 0, 0.05));
 }
 
-[data-theme-family="poetic"] .venue-bundle:hover {
-    transform: translateY(-4px);
+[data-theme-family="poetic"] .venue-bundle:nth-child(even) {
+    transform: translateY(28px);
+}
+
+/* [Album] — Masonry 3 cột (ảnh 1 và ảnh 4 cao gấp đôi) */
+[data-theme-family="poetic"] .photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: 18px;
 }
 
 [data-theme-family="poetic"] .photo-item {
@@ -697,17 +1062,14 @@
     padding: 5px;
     background: #ffffff;
     border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
-    box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 10%, rgba(0, 0, 0, 0.06));
 }
 
-[data-theme-family="poetic"] .photo-item a {
-    display: block;
-    border-radius: 13px;
-    overflow: hidden;
-}
+[data-theme-family="poetic"] .photo-item > a { border-radius: 13px; }
 
-[data-theme-family="poetic"] .photo-item:hover {
-    transform: translateY(-5px);
+[data-theme-family="poetic"] .photo-item:nth-child(5n + 1),
+[data-theme-family="poetic"] .photo-item:nth-child(5n + 4) {
+    grid-row: span 2;
+    aspect-ratio: auto;
 }
 
 [data-theme-family="poetic"] .guest-upload-cta-box,
@@ -723,14 +1085,145 @@
     background: linear-gradient(145deg, #ffffff 0%, color-mix(in srgb, var(--accent) 7%, #ffffff) 100%);
 }
 
-[data-theme-family="poetic"] .wish-card--editorial:hover {
-    transform: translateY(-4px);
+[data-theme-family="poetic"] .wish-card--editorial:nth-child(even) {
+    transform: translateY(16px);
 }
 
 /* ==========================================================================
    7. HỌ BIÊN TẬP TẠP CHÍ, NGỌC TRAI, TINH KHÔI & THIỀN
    (07 Tạp chí · 19 Tinh khôi · 23 Ngọc trai · 26 Thiền)
+   Bố cục: Tiêu đề căn trái toàn bộ như tạp chí, Cặp đôi 2 thẻ chia ngang sát mép,
+   Lễ cưới tỷ lệ vàng 1.28:0.72, Địa điểm dạng bảng ngang, Album Lookbook 4 cột,
+   Xác nhận 2 cột biên tập, Lời chúc 3 cột trích dẫn dưới form ngang.
    ========================================================================== */
+[data-theme-family="editorial"] .section-head {
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+[data-theme-family="editorial"] .section-ornament {
+    margin: 10px 0 0;
+}
+
+/* [Cặp đôi] — 2 cột sát nhau không đường chia giữa, mỗi thẻ ảnh trái - chữ phải */
+[data-theme-family="editorial"] .couple-split-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+[data-theme-family="editorial"] .couple-center-divider { display: none; }
+
+[data-theme-family="editorial"] .person-card--editorial {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    column-gap: 22px;
+    row-gap: 4px;
+    align-items: start;
+    text-align: left;
+}
+
+[data-theme-family="editorial"] .person-card--editorial .person-photo-wrap {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    margin: 0;
+}
+
+[data-theme-family="editorial"] .person-card--editorial > :not(.person-photo-wrap) {
+    grid-column: 2;
+}
+
+/* [Lễ cưới] — Tỷ lệ vàng biên tập: Thông tin căn trái 62% | Ảnh dọc phải 38% */
+[data-theme-family="editorial"] .ceremony-showcase-card {
+    max-width: 1120px;
+    grid-template-columns: 1.28fr 0.72fr;
+}
+
+[data-theme-family="editorial"] .ceremony-info-col {
+    order: 1;
+    align-items: flex-start;
+    text-align: left;
+}
+
+[data-theme-family="editorial"] .ceremony-arch-col { order: 2; }
+
+/* [Địa điểm] — Danh sách hàng ngang biên tập */
+[data-theme-family="editorial"] .events-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+}
+
+[data-theme-family="editorial"] .venue-bundle {
+    display: grid;
+    grid-template-columns: 1.35fr 0.65fr;
+}
+
+[data-theme-family="editorial"] .venue-map-strip {
+    border-top: 0;
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* [Album] — Lookbook 4 cột (ảnh 1 chiếm 2x2) */
+[data-theme-family="editorial"] .photo-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: 14px;
+}
+
+[data-theme-family="editorial"] .photo-item:first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+    aspect-ratio: auto;
+}
+
+/* [Gửi ảnh] — Chia đôi 50/50 biên tập */
+[data-theme-family="editorial"] .guest-upload-cta-box {
+    grid-template-columns: 1fr auto;
+    text-align: left;
+}
+
+[data-theme-family="editorial"] .guest-upload-qr { order: 2; }
+[data-theme-family="editorial"] .guest-upload-copy { order: 1; }
+
+/* [Xác nhận] — 2 cột biên tập */
+[data-theme-family="editorial"] .rsvp-section .container-narrow {
+    max-width: 1120px;
+    display: grid;
+    grid-template-columns: 0.76fr 1.24fr;
+    gap: 44px;
+    align-items: start;
+}
+
+[data-theme-family="editorial"] .rsvp-section .section-head {
+    margin-bottom: 0;
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+[data-theme-family="editorial"] .rsvp-section .rsvp-status-banner { grid-column: 1 / -1; }
+
+/* [Lời chúc] — Form rộng ở trên, 3 cột trích dẫn bên dưới */
+[data-theme-family="editorial"] .wishes-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+}
+
+[data-theme-family="editorial"] .wish-form {
+    max-width: 780px;
+    width: 100%;
+}
+
+[data-theme-family="editorial"] .wishes-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Bản sắc trang trí riêng của 4 mẫu trong họ Editorial */
 [data-theme="tap-chi"] .section-head h2 {
     text-transform: uppercase;
     letter-spacing: 0.14em;
@@ -751,14 +1244,8 @@
     box-shadow: none;
 }
 
-[data-theme="tap-chi"] .person-card--editorial {
-    border-top: 4px solid #141414;
-}
-
-[data-theme="tap-chi"] .person-photo-slot {
-    border-radius: 0;
-    border: 1px solid #141414;
-}
+[data-theme="tap-chi"] .person-card--editorial { border-top: 4px solid #141414; }
+[data-theme="tap-chi"] .person-photo-slot { border-radius: 0; border: 1px solid #141414; }
 
 [data-theme="tap-chi"] .wish-card--editorial {
     position: relative;
@@ -776,7 +1263,6 @@
     color: rgba(20, 20, 20, 0.16);
 }
 
-/* 23. Ngọc trai — viền chuỗi hạt chấm ngọc và ánh xà cừ thanh tao */
 [data-theme="ngoc-trai"] .person-card--editorial,
 [data-theme="ngoc-trai"] .ceremony-showcase-card,
 [data-theme="ngoc-trai"] .venue-bundle,
@@ -803,7 +1289,6 @@
     background: #ffffff;
 }
 
-/* 26. Thiền Wabi-Sabi — giấy washi kẻ mực & dấu triện đỏ hanko */
 [data-theme="thien"] .person-card--editorial,
 [data-theme="thien"] .ceremony-showcase-card,
 [data-theme="thien"] .venue-bundle,
@@ -817,6 +1302,9 @@
     box-shadow: 0 10px 26px rgba(36, 30, 24, 0.06);
 }
 
+[data-theme="thien"] .person-card--editorial,
+[data-theme="thien"] .wish-card--editorial { position: relative; }
+
 [data-theme="thien"] .person-card--editorial::after,
 [data-theme="thien"] .wish-card--editorial::after {
     content: '';
@@ -829,18 +1317,12 @@
     opacity: 0.78;
 }
 
-[data-theme="thien"] .person-card--editorial,
-[data-theme="thien"] .wish-card--editorial {
-    position: relative;
-}
-
 [data-theme="thien"] .cd-env-tile {
     border-radius: 2px;
     border: 1px solid rgba(44, 41, 37, 0.25);
     border-bottom: 3px solid #c63b2b;
 }
 
-/* 19. Tinh khôi — siêu tối giản trắng tinh khiết, viền mảnh sang trọng */
 [data-theme="tinh-khoi"] .person-card--editorial,
 [data-theme="tinh-khoi"] .ceremony-showcase-card,
 [data-theme="tinh-khoi"] .venue-bundle,
@@ -854,20 +1336,44 @@
     box-shadow: 0 12px 32px rgba(60, 44, 42, 0.04);
 }
 
-[data-theme="tinh-khoi"] .cd-env-tile {
-    border-radius: 12px;
-    border: 1px solid rgba(180, 142, 138, 0.28);
-    background: #fffdfb;
-}
-
 /* ==========================================================================
    8. HỌ BƯU THIẾP PROVENCE (25 Provence)
-   Viền kẻ sọc thư hàng không, răng cưa tem bưu chính & sắc oải hương
+   Bố cục: Cặp đôi 2 bưu thiếp ngang chia đôi có vạch kẻ thư, Album bảng tem
+   có tem chính ngang 2 cột, Gửi ảnh tem QR góc phải, Lời chúc đảo cột.
    ========================================================================== */
 [data-theme-family="postcard"] .section-head h2 {
     font-family: 'Great Vibes', 'Dancing Script', cursive;
     font-weight: 400;
     font-size: clamp(2.35rem, 4.4vw, 3.4rem);
+}
+
+[data-theme-family="postcard"] .couple-split-layout {
+    grid-template-columns: 1fr;
+    max-width: 880px;
+    margin: 0 auto;
+    gap: 24px;
+}
+
+[data-theme-family="postcard"] .couple-center-divider { display: none; }
+
+[data-theme-family="postcard"] .person-card--editorial {
+    display: grid;
+    grid-template-columns: 210px minmax(0, 1fr);
+    column-gap: 32px;
+    align-items: center;
+    text-align: left;
+}
+
+[data-theme-family="postcard"] .person-card--editorial .person-photo-wrap {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    margin: 0;
+    padding-right: 22px;
+    border-right: 1px dashed #c4c9d8;
+}
+
+[data-theme-family="postcard"] .person-card--editorial > :not(.person-photo-wrap) {
+    grid-column: 2;
 }
 
 [data-theme-family="postcard"] .person-card--editorial,
@@ -896,6 +1402,32 @@
     box-shadow: 0 10px 24px rgba(34, 48, 82, 0.12);
 }
 
+[data-theme-family="postcard"] .photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+[data-theme-family="postcard"] .photo-item:first-child {
+    grid-column: span 2;
+    aspect-ratio: 16 / 9;
+}
+
+[data-theme-family="postcard"] .guest-upload-cta-box {
+    grid-template-columns: 1fr auto;
+    text-align: left;
+}
+
+[data-theme-family="postcard"] .guest-upload-qr { order: 2; }
+[data-theme-family="postcard"] .guest-upload-copy { order: 1; }
+
+[data-theme-family="postcard"] .wishes-layout {
+    grid-template-columns: 1.4fr 0.85fr;
+    align-items: start;
+}
+
+[data-theme-family="postcard"] .wishes-grid-wrap { order: 1; }
+[data-theme-family="postcard"] .wish-form { order: 2; position: sticky; top: 92px; }
+
 [data-theme-family="postcard"] .cd-env-tile {
     border-radius: 4px;
     border: 2px dotted #6d7899;
@@ -909,14 +1441,11 @@
     border-top: 4px solid #6d7899;
 }
 
-[data-theme-family="postcard"] .wish-card--editorial:hover,
-[data-theme-family="postcard"] .photo-item:hover {
-    transform: translateY(-4px);
-}
-
 /* ==========================================================================
    9. HỌ BOHO ĐẤT NUNG (10 Đất nung)
-   Vòm nắng sa mạc hữu cơ, bảng màu terracotta - mù tạt - cát ấm
+   Bố cục: Lễ cưới đảo dọc (Lịch & Đếm ngược trên -> Ảnh vòm rộng bên dưới),
+   Địa điểm 1 cột ngang đảo xen kẽ trái/phải, Album 3 cột vòm nâng cao cột giữa,
+   Gửi ảnh cổng vòm dọc, Lời chúc 3 cột dưới form ngang.
    ========================================================================== */
 [data-theme-family="boho"] .person-card--editorial {
     border-radius: 160px 160px 22px 22px;
@@ -931,10 +1460,31 @@
     border: 4px solid #e6b99c;
 }
 
+/* [Lễ cưới] — Đảo dọc độc đáo: Thông tin & Đếm ngược ở trên, Ảnh vòm ngang ở dưới */
 [data-theme-family="boho"] .ceremony-showcase-card {
+    max-width: 860px;
+    grid-template-columns: 1fr;
     border-radius: 32px;
     background: linear-gradient(140deg, #fffaf4 0%, #f5e2cf 100%);
     border: 1.5px solid color-mix(in srgb, var(--accent) 42%, transparent);
+}
+
+[data-theme-family="boho"] .ceremony-info-col {
+    order: 1;
+    background: transparent;
+    padding-bottom: 18px;
+}
+
+[data-theme-family="boho"] .ceremony-arch-col {
+    order: 2;
+    background: transparent;
+    padding: 8px 28px 34px;
+}
+
+[data-theme-family="boho"] .ceremony-arch-window {
+    width: min(620px, 100%);
+    aspect-ratio: 16 / 9;
+    border-radius: 140px 140px 20px 20px;
 }
 
 [data-theme-family="boho"] .cd-env-tile {
@@ -943,8 +1493,57 @@
     border: 1.5px solid #d89346;
 }
 
-[data-theme-family="boho"] .venue-bundle,
-[data-theme-family="boho"] .guest-upload-cta-box,
+/* [Địa điểm] — 1 cột ngang xen kẽ (lẻ: chữ trái - bản đồ phải; chẵn: bản đồ trái - chữ phải) */
+[data-theme-family="boho"] .events-grid {
+    grid-template-columns: 1fr;
+    max-width: 980px;
+    margin: 0 auto;
+    gap: 26px;
+}
+
+[data-theme-family="boho"] .venue-bundle {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    border-radius: 28px;
+    background: #fffaf4;
+    border: 1.5px solid color-mix(in srgb, var(--accent) 34%, transparent);
+    overflow: hidden;
+}
+
+[data-theme-family="boho"] .venue-bundle:nth-child(even) .venue-card-top { order: 2; }
+[data-theme-family="boho"] .venue-bundle:nth-child(even) .venue-map-strip { order: 1; border-left: 0; border-right: 1px dashed var(--border); }
+[data-theme-family="boho"] .venue-map-strip { border-top: 0; border-left: 1px dashed var(--border); display: flex; flex-direction: column; justify-content: center; }
+
+/* [Album] — 3 cột vòm nắng, cột giữa đẩy cao lên tạo hình đồi cát */
+[data-theme-family="boho"] .photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    padding-top: 22px;
+}
+
+[data-theme-family="boho"] .photo-item,
+[data-theme-family="boho"] .photo-item > a {
+    border-radius: 90px 90px 14px 14px;
+}
+
+[data-theme-family="boho"] .photo-item { border: 3px solid #e6b99c; }
+[data-theme-family="boho"] .photo-item:nth-child(3n + 2) { transform: translateY(-20px); }
+
+/* [Gửi ảnh] — Cổng vòm dọc căn giữa */
+[data-theme-family="boho"] .guest-upload-cta-box {
+    max-width: 640px;
+    margin: 0 auto;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    border-radius: 140px 140px 26px 26px;
+    padding-top: 40px;
+    background: #fffaf4;
+    border: 1.5px solid color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+[data-theme-family="boho"] .guest-upload-cta-box .row-actions { justify-content: center; }
+
 [data-theme-family="boho"] .rsvp-form,
 [data-theme-family="boho"] .wish-form {
     border-radius: 28px;
@@ -952,14 +1551,13 @@
     border: 1.5px solid color-mix(in srgb, var(--accent) 34%, transparent);
 }
 
-[data-theme-family="boho"] .photo-item,
-[data-theme-family="boho"] .photo-item a {
-    border-radius: 90px 90px 14px 14px;
+[data-theme-family="boho"] .wishes-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
 }
 
-[data-theme-family="boho"] .photo-item {
-    border: 3px solid #e6b99c;
-}
+[data-theme-family="boho"] .wish-form { max-width: 740px; width: 100%; margin: 0 auto; }
+[data-theme-family="boho"] .wishes-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 [data-theme-family="boho"] .wish-card--editorial {
     border-radius: 24px 24px 6px 24px;
@@ -969,7 +1567,9 @@
 
 /* ==========================================================================
    10. HỌ PHA LÊ GLASSMORPHISM (28 Pha lê)
-   Bề mặt kính mờ xuyên sáng, viền tinh thể trắng băng và độ sâu trong suốt
+   Bố cục: Bento Kính hiện đại — Cặp đôi 2 thẻ Bento ngang, Lễ cưới tách khối kính,
+   Địa điểm bản đồ trên + thẻ kính chồng nhẹ, Album Bento 4 cột (2x2 + 2x1),
+   Xác nhận 2 cột kính, Lời chúc đảo cột kính nổi.
    ========================================================================== */
 [data-theme-family="crystal"] .section {
     background-image:
@@ -977,8 +1577,109 @@
         radial-gradient(circle at 86% 76%, rgba(196, 218, 240, 0.24), transparent 48%);
 }
 
+[data-theme-family="crystal"] .couple-split-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+[data-theme-family="crystal"] .couple-center-divider { display: none; }
+
+[data-theme-family="crystal"] .person-card--editorial {
+    display: grid;
+    grid-template-columns: 152px minmax(0, 1fr);
+    column-gap: 22px;
+    align-items: center;
+    text-align: left;
+}
+
+[data-theme-family="crystal"] .person-card--editorial .person-photo-wrap {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    margin: 0;
+}
+
+[data-theme-family="crystal"] .person-card--editorial > :not(.person-photo-wrap) {
+    grid-column: 2;
+}
+
+/* [Lễ cưới] — 2 khối kính tách rời nhau (gap: 20px) thay vì dính chung 1 hộp */
+[data-theme-family="crystal"] .ceremony-showcase-card {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    gap: 20px;
+    overflow: visible;
+}
+
+[data-theme-family="crystal"] .ceremony-arch-col,
+[data-theme-family="crystal"] .ceremony-info-col {
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(18px) saturate(1.25);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 18px 44px rgba(38, 66, 96, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* [Địa điểm] — Bản đồ phía trên, thẻ thông tin kính chồng lên mép dưới */
+[data-theme-family="crystal"] .venue-bundle {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+[data-theme-family="crystal"] .venue-map-strip {
+    order: -1;
+    border-top: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+/* [Album] — Bento Grid 4 cột (ảnh 1: 2x2, ảnh 2: 2x1) */
+[data-theme-family="crystal"] .photo-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: 16px;
+}
+
+[data-theme-family="crystal"] .photo-item:first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+    aspect-ratio: auto;
+}
+
+[data-theme-family="crystal"] .photo-item:nth-child(2) {
+    grid-column: span 2;
+    aspect-ratio: 16 / 9;
+}
+
+/* [Xác nhận] — Chia đôi Bento kính */
+[data-theme-family="crystal"] .rsvp-section .container-narrow {
+    max-width: 1080px;
+    display: grid;
+    grid-template-columns: 0.78fr 1.22fr;
+    gap: 36px;
+    align-items: start;
+}
+
+[data-theme-family="crystal"] .rsvp-section .section-head {
+    text-align: left;
+    margin-bottom: 0;
+}
+
+[data-theme-family="crystal"] .rsvp-section .section-ornament { margin-left: 0; }
+[data-theme-family="crystal"] .rsvp-section .rsvp-status-banner { grid-column: 1 / -1; }
+
+/* [Lời chúc] — Tường lời chúc kính bên trái + Form kính nổi bên phải */
+[data-theme-family="crystal"] .wishes-layout {
+    grid-template-columns: 1.42fr 0.88fr;
+    align-items: start;
+}
+
+[data-theme-family="crystal"] .wishes-grid-wrap { order: 1; }
+[data-theme-family="crystal"] .wish-form { order: 2; position: sticky; top: 92px; }
+
 [data-theme-family="crystal"] .person-card--editorial,
-[data-theme-family="crystal"] .ceremony-showcase-card,
 [data-theme-family="crystal"] .venue-bundle,
 [data-theme-family="crystal"] .guest-upload-cta-box,
 [data-theme-family="crystal"] .rsvp-form,
@@ -989,24 +1690,13 @@
     -webkit-backdrop-filter: blur(18px) saturate(1.25);
     border: 1px solid rgba(255, 255, 255, 0.92);
     border-radius: 22px;
-    box-shadow:
-        0 18px 44px rgba(38, 66, 96, 0.1),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95);
-}
-
-[data-theme-family="crystal"] .person-card--editorial:hover,
-[data-theme-family="crystal"] .venue-bundle:hover,
-[data-theme-family="crystal"] .wish-card--editorial:hover {
-    transform: translateY(-5px);
-    background: rgba(255, 255, 255, 0.82);
-    box-shadow: 0 24px 52px rgba(38, 66, 96, 0.15), inset 0 1px 0 #ffffff;
+    box-shadow: 0 18px 44px rgba(38, 66, 96, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 [data-theme-family="crystal"] .cd-env-tile {
     border-radius: 16px;
     background: rgba(255, 255, 255, 0.78);
     border: 1px solid rgba(255, 255, 255, 0.95);
-    box-shadow: 0 10px 22px rgba(38, 66, 96, 0.08);
 }
 
 [data-theme-family="crystal"] .photo-item {
@@ -1015,32 +1705,122 @@
     background: rgba(255, 255, 255, 0.65);
     border: 1px solid rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(12px);
-    box-shadow: 0 12px 28px rgba(38, 66, 96, 0.1);
 }
 
-[data-theme-family="crystal"] .photo-item a {
-    display: block;
-    border-radius: 12px;
-    overflow: hidden;
-}
+[data-theme-family="crystal"] .photo-item > a { border-radius: 12px; }
 
 /* ==========================================================================
-   RESPONSIVE: Đảm bảo 7 mục luôn gọn đẹp và cân đối trên di động
+   RESPONSIVE TABLET & MOBILE: Tự động chuyển về 1 cột gọn gàng, không vỡ bố cục
    ========================================================================== */
-@media (max-width: 768px) {
-    [data-theme-family="scrapbook"] .person-card--editorial,
-    [data-theme-family="scrapbook"] .person-card--editorial:last-child,
-    [data-theme-family="scrapbook"] .photo-item:nth-child(odd),
-    [data-theme-family="scrapbook"] .photo-item:nth-child(even),
-    [data-theme-family="scrapbook"] .wish-card--editorial:nth-child(odd),
-    [data-theme-family="scrapbook"] .wish-card--editorial:nth-child(even) {
-        transform: none;
+@media (max-width: 900px) {
+    [data-theme-family] .couple-split-layout,
+    [data-theme-family] .ceremony-showcase-card,
+    [data-theme-family] .venue-bundle,
+    [data-theme-family] .rsvp-section .container-narrow,
+    [data-theme-family] .wishes-layout,
+    [data-theme-family] .guest-upload-cta-box {
+        grid-template-columns: 1fr !important;
     }
 
-    [data-theme-family="poetic"] .person-card--editorial,
-    [data-theme-family="boho"] .person-card--editorial {
-        border-radius: 28px;
-        padding-top: 24px;
+    [data-theme-family] .person-card--editorial,
+    [data-theme-family] .person-card--editorial:last-child {
+        width: 100%;
+        margin: 0 !important;
+        grid-template-columns: 1fr !important;
+        text-align: center !important;
+        transform: none !important;
+    }
+
+    [data-theme-family] .person-card--editorial .person-photo-wrap,
+    [data-theme-family] .person-card--editorial:last-child .person-photo-wrap,
+    [data-theme-family] .person-card--editorial > :not(.person-photo-wrap),
+    [data-theme-family] .person-card--editorial:last-child > :not(.person-photo-wrap) {
+        grid-column: 1 !important;
+        grid-row: auto !important;
+        padding-right: 0;
+        border-right: 0;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    [data-theme-family="coastal"] .couple-split-layout { padding-top: 0; }
+    [data-theme-family="coastal"] .person-card--editorial .person-photo-wrap { margin-top: 0; }
+
+    [data-theme-family] .ceremony-info-col {
+        width: 100% !important;
+        margin: 0 !important;
+        align-items: center !important;
+        text-align: center !important;
+    }
+
+    [data-theme-family] .venue-map-strip {
+        border-left: 0 !important;
+        border-right: 0 !important;
+        border-top: 1px dashed var(--border);
+    }
+
+    [data-theme-family] .venue-bundle:nth-child(even) { transform: none !important; }
+    [data-theme-family] .venue-bundle:nth-child(even) .venue-card-top,
+    [data-theme-family] .venue-bundle:nth-child(even) .venue-map-strip { order: initial; }
+
+    [data-theme-family] .photo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    [data-theme-family] .photo-item,
+    [data-theme-family] .photo-item:first-child,
+    [data-theme-family] .photo-item:nth-child(2),
+    [data-theme-family] .photo-item:nth-child(4n + 1),
+    [data-theme-family] .photo-item:nth-child(5n + 1),
+    [data-theme-family] .photo-item:nth-child(5n + 4),
+    [data-theme-family] .photo-item:nth-child(3n + 2) {
+        grid-column: auto !important;
+        grid-row: auto !important;
+        aspect-ratio: 4 / 3 !important;
+        transform: none !important;
+    }
+
+    [data-theme-family] .rsvp-section .section-head,
+    [data-theme-family] .wish-form {
+        position: static !important;
+        order: initial !important;
+        text-align: center !important;
+        align-items: center !important;
+    }
+
+    [data-theme-family] .rsvp-section .section-ornament,
+    [data-theme-family="editorial"] .section-ornament {
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    [data-theme-family="editorial"] .section-head {
+        text-align: center;
+        align-items: center;
+    }
+
+    [data-theme-family] .wishes-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    [data-theme-family] .wish-card--editorial {
+        transform: none !important;
+    }
+
+    [data-theme-family] .guest-upload-cta-box {
+        text-align: center !important;
+        justify-items: center !important;
+    }
+
+    [data-theme-family] .guest-upload-qr,
+    [data-theme-family] .guest-upload-copy {
+        order: initial !important;
+    }
+
+    [data-theme-family] .guest-upload-cta-box .row-actions {
+        justify-content: center;
     }
 
     [data-theme="dien-anh"] .venue-bundle::before,
