@@ -53,7 +53,18 @@ $giftNote = (string) ($sc['gift_note'] ?? $settings['gift_note'] ?? '');
 $weddingDate = (string) ($sc['wedding_date'] ?? $settings['wedding_date'] ?? '2026-12-20');
 $weddingTime = (string) ($sc['wedding_time'] ?? $settings['wedding_time'] ?? '11:00');
 $cardColor = (string) ($sc['card_text_color'] ?? '#2A241B');
-$cardSize = (int) ($sc['card_font_size'] ?? 18);
+$customTextColor = trim((string) ($sc['custom_text_color'] ?? ''));
+$cardSize = max(14, min(32, (int) ($sc['card_font_size'] ?? 18)));
+$userFontScale = round($cardSize / 18, 4);
+
+$ceremonyTitle = trim((string) ($sc['ceremony_title'] ?? '')) ?: $lang->t('ceremony.title');
+$ceremonyAnnounce = trim((string) ($sc['ceremony_announce'] ?? '')) ?: $lang->t('ceremony.announce');
+$ceremonySub = trim((string) ($sc['ceremony_sub'] ?? '')) ?: $lang->t('ceremony.countdown_sub');
+$ceremonyMonthPrefix = trim((string) ($sc['ceremony_month_prefix'] ?? '')) ?: $lang->t('ceremony.month_prefix');
+$cdLabelDays = trim((string) ($sc['cd_label_days'] ?? '')) ?: $lang->t('ceremony.days');
+$cdLabelHours = trim((string) ($sc['cd_label_hours'] ?? '')) ?: $lang->t('ceremony.hours');
+$cdLabelMinutes = trim((string) ($sc['cd_label_minutes'] ?? '')) ?: $lang->t('ceremony.minutes');
+$cdLabelSeconds = trim((string) ($sc['cd_label_seconds'] ?? '')) ?: $lang->t('ceremony.seconds');
 
 $musicPresetsList = $musicPresets ?? \InvitationCard\Services\MusicCatalogService::presetLabels();
 $builtinTracksList = $builtinTracks ?? \InvitationCard\Services\MusicCatalogService::BUILTIN_TRACKS;
@@ -77,13 +88,26 @@ $yearNum = $dateTs ? date('Y', $dateTs) : '2026';
 $weekdayLabel = $lang->weekdayName($dateTs ? (int) date('w', $dateTs) : 0);
 
 $formattedDate = $culturalDate['primary'] ?? ($weddingDate !== '' ? date('d . m . Y', strtotime($weddingDate)) : '');
-$secondaryDate = $culturalDate['secondary'] ?? ($weddingLunar !== null ? 'Nhằm ' . $weddingLunar['formatted'] . ' (Âm lịch)' : '');
+$autoSecondaryDate = $culturalDate['secondary'] ?? ($weddingLunar !== null ? 'Nhằm ' . $weddingLunar['formatted'] . ' (Âm lịch)' : '');
+$customLunarText = trim((string) ($sc['wedding_lunar_text'] ?? ''));
+$secondaryDate = $customLunarText !== '' ? $customLunarText : $autoSecondaryDate;
 
 $isBlockOn = static fn (string $k): bool => (bool) ($blocks[$k] ?? true);
+$activeBlockCount = 0;
+foreach ($blockLabels as $bKey => $_bLbl) {
+    if ($isBlockOn((string) $bKey)) {
+        $activeBlockCount++;
+    }
+}
 $editableAttr = static fn (string $field): string => $editMode
     ? ' data-inline-field="' . htmlspecialchars($field, ENT_QUOTES, 'UTF-8') . '" contenteditable="true" spellcheck="false"'
     : '';
-$showCard = ($settings['invite_card_enabled'] ?? '1') === '1' && (!$editMode || $invite !== null);
+$dtPickAttr = $editMode
+    ? ' data-open-datetime-picker role="button" tabindex="0" title="Bấm để đổi ngày và giờ cưới"'
+    : '';
+$lunarEditAttr = $editableAttr('wedding_lunar_text') . ' data-wedding-lunar-display';
+$showCard = ($settings['invite_card_enabled'] ?? '1') === '1';
+$autoOpenCard = (!$editMode || $invite !== null) && ($autoOpenCard ?? true);
 
 $effectLabels = [
     'petals' => $lang->t('fx.effect_petals'),
@@ -233,11 +257,11 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
     <div class="container header-editorial-grid">
         <nav class="site-nav site-nav-left" aria-label="Điều hướng trái">
             <?php if ($isBlockOn('couple') || $editMode): ?>
-                <a href="#cap-doi"><?= $e($lang->t('nav.couple')) ?></a>
+                <a href="#cap-doi" data-nav-block="couple" class="<?= !$isBlockOn('couple') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.couple')) ?></a>
             <?php endif; ?>
             <?php if ($isBlockOn('events') || $editMode): ?>
-                <a href="#le-cuoi"><?= $e($lang->t('nav.ceremony')) ?></a>
-                <a href="#lich-trinh"><?= $e($lang->t('nav.location')) ?></a>
+                <a href="#le-cuoi" data-nav-block="events" class="<?= !$isBlockOn('events') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.ceremony')) ?></a>
+                <a href="#lich-trinh" data-nav-block="events" class="<?= !$isBlockOn('events') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.location')) ?></a>
             <?php endif; ?>
         </nav>
 
@@ -252,14 +276,14 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
         <div class="header-right-cluster">
             <nav class="site-nav site-nav-right" aria-label="Điều hướng phải">
                 <?php if ($isBlockOn('gallery') || $editMode): ?>
-                    <a href="#album"><?= $e($lang->t('nav.album')) ?></a>
+                    <a href="#album" data-nav-block="gallery" class="<?= !$isBlockOn('gallery') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.album')) ?></a>
                 <?php endif; ?>
                 <?php if (($isBlockOn('guest_photos') && ($settings['guest_upload_enabled'] ?? '1') === '1') || $editMode): ?>
-                    <a href="#anh-khach"><?= $e($lang->t('nav.upload')) ?></a>
+                    <a href="#anh-khach" data-nav-block="guest_photos" class="<?= !$isBlockOn('guest_photos') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.upload')) ?></a>
                 <?php endif; ?>
                 <?php if (($isBlockOn('rsvp_wishes') && ($settings['rsvp_enabled'] ?? '1') === '1') || $editMode): ?>
-                    <a href="#xac-nhan"><?= $e($lang->t('nav.rsvp')) ?></a>
-                    <a href="#loi-chuc"><?= $e($lang->t('nav.wishes')) ?></a>
+                    <a href="#xac-nhan" data-nav-block="rsvp_wishes" class="<?= !$isBlockOn('rsvp_wishes') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.rsvp')) ?></a>
+                    <a href="#loi-chuc" data-nav-block="rsvp_wishes" class="<?= !$isBlockOn('rsvp_wishes') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.wishes')) ?></a>
                 <?php endif; ?>
             </nav>
 
@@ -277,18 +301,20 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
         </div>
     </div>
     <nav class="wd-mobile-nav" id="wd-mobile-nav" hidden aria-label="Mục lục di động">
-        <?php if ($isBlockOn('couple') || $editMode): ?><a href="#cap-doi"><?= $e($lang->t('nav.couple')) ?></a><?php endif; ?>
-        <?php if ($isBlockOn('story') || $editMode): ?><a href="#cau-chuyen"><?= $e($lang->t('nav.story')) ?></a><?php endif; ?>
-        <?php if ($isBlockOn('events') || $editMode): ?><a href="#le-cuoi"><?= $e($lang->t('nav.ceremony')) ?></a><a href="#lich-trinh"><?= $e($lang->t('nav.location')) ?></a><?php endif; ?>
-        <?php if ($isBlockOn('gallery') || $editMode): ?><a href="#album"><?= $e($lang->t('nav.album')) ?></a><?php endif; ?>
-        <?php if (($isBlockOn('guest_photos') && ($settings['guest_upload_enabled'] ?? '1') === '1') || $editMode): ?><a href="#anh-khach"><?= $e($lang->t('nav.upload')) ?></a><?php endif; ?>
-        <?php if (($isBlockOn('rsvp_wishes') && ($settings['rsvp_enabled'] ?? '1') === '1') || $editMode): ?><a href="#xac-nhan"><?= $e($lang->t('nav.rsvp')) ?></a><a href="#loi-chuc"><?= $e($lang->t('nav.wishes')) ?></a><?php endif; ?>
-        <?php if (($isBlockOn('gift') && $giftAccounts !== []) || $editMode): ?><a href="#mung-cuoi"><?= $e($lang->t('nav.gift')) ?></a><?php endif; ?>
+        <?php if ($isBlockOn('couple') || $editMode): ?><a href="#cap-doi" data-nav-block="couple" class="<?= !$isBlockOn('couple') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.couple')) ?></a><?php endif; ?>
+        <?php if ($isBlockOn('story') || $editMode): ?><a href="#cau-chuyen" data-nav-block="story" class="<?= !$isBlockOn('story') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.story')) ?></a><?php endif; ?>
+        <?php if ($isBlockOn('events') || $editMode): ?><a href="#le-cuoi" data-nav-block="events" class="<?= !$isBlockOn('events') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.ceremony')) ?></a><a href="#lich-trinh" data-nav-block="events" class="<?= !$isBlockOn('events') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.location')) ?></a><?php endif; ?>
+        <?php if ($isBlockOn('gallery') || $editMode): ?><a href="#album" data-nav-block="gallery" class="<?= !$isBlockOn('gallery') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.album')) ?></a><?php endif; ?>
+        <?php if (($isBlockOn('guest_photos') && ($settings['guest_upload_enabled'] ?? '1') === '1') || $editMode): ?><a href="#anh-khach" data-nav-block="guest_photos" class="<?= !$isBlockOn('guest_photos') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.upload')) ?></a><?php endif; ?>
+        <?php if (($isBlockOn('rsvp_wishes') && ($settings['rsvp_enabled'] ?? '1') === '1') || $editMode): ?><a href="#xac-nhan" data-nav-block="rsvp_wishes" class="<?= !$isBlockOn('rsvp_wishes') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.rsvp')) ?></a><a href="#loi-chuc" data-nav-block="rsvp_wishes" class="<?= !$isBlockOn('rsvp_wishes') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.wishes')) ?></a><?php endif; ?>
+        <?php if (($isBlockOn('gift') && $giftAccounts !== []) || $editMode): ?><a href="#mung-cuoi" data-nav-block="gift" class="<?= !$isBlockOn('gift') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.gift')) ?></a><?php endif; ?>
         <a href="#am-nhac"><?= $e($lang->t('music.credit')) ?></a>
     </nav>
 </header>
 
-<main id="dau-trang">
+<main id="dau-trang"
+      class="<?= $customTextColor !== '' ? 'has-custom-text-color' : '' ?> <?= $cardSize !== 18 ? 'has-custom-font-size' : '' ?>"
+      style="--user-font-scale: <?= $userFontScale ?>; <?= $customTextColor !== '' ? '--user-text-color: ' . $e($customTextColor) . ';' : '' ?>">
     <?php if ($isBlockOn('hero') || $editMode): ?>
     <section class="hero-section hero-section--<?= $e($heroVariant) ?> <?= !$isBlockOn('hero') ? 'is-section-hidden-guest' : '' ?>" data-block-section="hero">
         <?php if ($heroVariant === 'scrapbook'): ?>
@@ -334,9 +360,9 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                     <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
                 </h1>
                 <div class="hero-date-block">
-                    <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                    <span class="hero-date-main" data-wedding-datetime-display<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                     <?php if ($secondaryDate !== ''): ?>
-                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                        <span class="hero-date-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></span>
                     <?php endif; ?>
                 </div>
                 <?= $renderHeroCta() ?>
@@ -364,9 +390,9 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                     <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
                 </h1>
                 <div class="hero-date-block">
-                    <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                    <span class="hero-date-main" data-wedding-datetime-display<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                     <?php if ($secondaryDate !== ''): ?>
-                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                        <span class="hero-date-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></span>
                     <?php endif; ?>
                 </div>
                 <?= $renderHeroCta() ?>
@@ -408,9 +434,9 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                                     <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
                                 </h1>
                                 <div class="hero-date-block">
-                                    <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                                    <span class="hero-date-main" data-wedding-datetime-display<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                                     <?php if ($secondaryDate !== ''): ?>
-                                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                                        <span class="hero-date-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></span>
                                     <?php endif; ?>
                                 </div>
                                 <?= $renderHeroCta() ?>
@@ -471,9 +497,9 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                         <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
                     </h1>
                     <div class="hero-date-block">
-                        <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                        <span class="hero-date-main" data-wedding-datetime-display<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                         <?php if ($secondaryDate !== ''): ?>
-                            <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                            <span class="hero-date-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></span>
                         <?php endif; ?>
                     </div>
                     <svg class="sh-coin-divider" viewBox="0 0 180 22" width="150" height="20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
@@ -512,9 +538,9 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                                 <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
                             </h1>
                             <div class="hero-date-block hero-date-block--left">
-                                <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                                <span class="hero-date-main" data-wedding-datetime-display<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                                 <?php if ($secondaryDate !== ''): ?>
-                                    <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                                    <span class="hero-date-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></span>
                                 <?php endif; ?>
                             </div>
                             <?= $renderHeroCta() ?>
@@ -579,9 +605,9 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                     <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
                 </h1>
                 <div class="hero-date-block">
-                    <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                    <span class="hero-date-main" data-wedding-datetime-display<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                     <?php if ($secondaryDate !== ''): ?>
-                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                        <span class="hero-date-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></span>
                     <?php endif; ?>
                 </div>
                 <svg class="botanical-divider" viewBox="0 0 180 20" width="144" height="16" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">
@@ -631,9 +657,9 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                     <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
                 </h1>
                 <div class="hero-date-block">
-                    <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                    <span class="hero-date-main" data-wedding-datetime-display<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                     <?php if ($secondaryDate !== ''): ?>
-                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                        <span class="hero-date-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></span>
                     <?php endif; ?>
                 </div>
                 <svg class="celestial-star-divider" viewBox="0 0 180 24" width="150" height="20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
@@ -658,9 +684,9 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                             <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
                         </h1>
                         <div class="hero-date-block hero-date-block--left">
-                            <span class="hero-date-main boho-date-pill"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                            <span class="hero-date-main boho-date-pill" data-wedding-datetime-display<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                             <?php if ($secondaryDate !== ''): ?>
-                                <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                                <span class="hero-date-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></span>
                             <?php endif; ?>
                         </div>
                         <?= $renderHeroCta() ?>
@@ -743,9 +769,9 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                     </h1>
 
                     <div class="hero-date-block">
-                        <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                        <span class="hero-date-main" data-wedding-datetime-display<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                         <?php if ($secondaryDate !== ''): ?>
-                            <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                            <span class="hero-date-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></span>
                         <?php endif; ?>
                     </div>
 
@@ -895,7 +921,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
         <div class="container">
             <div class="section-head">
                 <p class="section-kicker"><?= $e($lang->t('ceremony.kicker')) ?></p>
-                <h2><?= $e($lang->t('ceremony.title')) ?></h2>
+                <h2<?= $editableAttr('ceremony_title') ?>><?= $e($ceremonyTitle) ?></h2>
                 <?= $renderOrnament() ?>
             </div>
             <?= $renderBlockBar('events', $blockLabels['events'] ?? 'Lễ cưới & Địa điểm') ?>
@@ -922,28 +948,28 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
 
                 <div class="ceremony-info-col">
                     <?= $renderCornerBrackets() ?>
-                    <p class="ceremony-kicker"><?= $e($lang->t('ceremony.announce')) ?></p>
-                    <h3 class="ceremony-couple"><b style="font-weight:inherit" data-mirror-field="groom_name"><?= $e($groom) ?></b> <span>&amp;</span> <b style="font-weight:inherit" data-mirror-field="bride_name"><?= $e($bride) ?></b></h3>
-                    <p class="ceremony-sub"><?= $e($lang->t('ceremony.countdown_sub')) ?></p>
-                    <p class="ceremony-weekday"><?= $e($weekdayLabel) ?> &middot; <?= $e($weddingTime) ?></p>
+                    <p class="ceremony-kicker"<?= $editableAttr('ceremony_announce') ?>><?= $e($ceremonyAnnounce) ?></p>
+                    <h3 class="ceremony-couple"><b style="font-weight:inherit"<?= $editableAttr('groom_name') ?> data-mirror-field="groom_name"><?= $e($groom) ?></b> <span>&amp;</span> <b style="font-weight:inherit"<?= $editableAttr('bride_name') ?> data-mirror-field="bride_name"><?= $e($bride) ?></b></h3>
+                    <p class="ceremony-sub"<?= $editableAttr('ceremony_sub') ?>><?= $e($ceremonySub) ?></p>
+                    <p class="ceremony-weekday" data-ceremony-weekday<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?> &middot; <?= $e($weddingTime) ?></p>
 
-                    <div class="date-editorial-lockup" aria-label="<?= $e($formattedDate) ?>">
-                        <span class="date-col-side"><?= $e($lang->t('ceremony.month_prefix')) ?> <?= $e($monthNum) ?></span>
+                    <div class="date-editorial-lockup" aria-label="<?= $e($formattedDate) ?>"<?= $dtPickAttr ?>>
+                        <span class="date-col-side"><em style="font-style:normal"<?= $editableAttr('ceremony_month_prefix') ?>><?= $e($ceremonyMonthPrefix) ?></em> <b style="font-weight:inherit" data-cal-month><?= $e($monthNum) ?></b></span>
                         <i aria-hidden="true"></i>
-                        <strong class="date-col-day"><?= $e($dayNum) ?></strong>
+                        <strong class="date-col-day" data-cal-day><?= $e($dayNum) ?></strong>
                         <i aria-hidden="true"></i>
-                        <span class="date-col-side"><?= $e($yearNum) ?></span>
+                        <span class="date-col-side" data-cal-year><?= $e($yearNum) ?></span>
                     </div>
 
-                    <?php if ($secondaryDate !== ''): ?>
-                        <p class="ceremony-lunar"><?= $e($secondaryDate) ?></p>
+                    <?php if ($secondaryDate !== '' || $editMode): ?>
+                        <p class="ceremony-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></p>
                     <?php endif; ?>
 
                     <div class="countdown-envelopes" data-countdown="<?= $e($weddingDate . 'T' . $weddingTime . ':00+07:00') ?>" aria-label="Đếm ngược ngày cưới">
-                        <div class="cd-env-tile"><strong data-cd="days">00</strong><span><?= $e($lang->t('ceremony.days')) ?></span></div>
-                        <div class="cd-env-tile"><strong data-cd="hours">00</strong><span><?= $e($lang->t('ceremony.hours')) ?></span></div>
-                        <div class="cd-env-tile"><strong data-cd="minutes">00</strong><span><?= $e($lang->t('ceremony.minutes')) ?></span></div>
-                        <div class="cd-env-tile"><strong data-cd="seconds">00</strong><span><?= $e($lang->t('ceremony.seconds')) ?></span></div>
+                        <div class="cd-env-tile"><strong data-cd="days"<?= $dtPickAttr ?>>00</strong><span<?= $editableAttr('cd_label_days') ?>><?= $e($cdLabelDays) ?></span></div>
+                        <div class="cd-env-tile"><strong data-cd="hours"<?= $dtPickAttr ?>>00</strong><span<?= $editableAttr('cd_label_hours') ?>><?= $e($cdLabelHours) ?></span></div>
+                        <div class="cd-env-tile"><strong data-cd="minutes"<?= $dtPickAttr ?>>00</strong><span<?= $editableAttr('cd_label_minutes') ?>><?= $e($cdLabelMinutes) ?></span></div>
+                        <div class="cd-env-tile"><strong data-cd="seconds"<?= $dtPickAttr ?>>00</strong><span<?= $editableAttr('cd_label_seconds') ?>><?= $e($cdLabelSeconds) ?></span></div>
                     </div>
 
                     <div class="ceremony-actions">
@@ -1440,7 +1466,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
     <div class="container">
         <div class="footer-crest" aria-hidden="true"><span><span data-mono-groom><?= $e($groomInit) ?></span> &amp; <span data-mono-bride><?= $e($brideInit) ?></span></span></div>
         <p class="footer-names"><span data-mirror-field="groom_name"><?= $e($groom) ?></span> &amp; <span data-mirror-field="bride_name"><?= $e($bride) ?></span></p>
-        <p class="footer-date"><?= $e($formattedDate) ?></p>
+        <p class="footer-date" data-formatted-date><?= $e($formattedDate) ?></p>
         <p class="footer-closing"<?= $editableAttr('closing_note') ?>><?= $e($closingNote) ?></p>
         <p class="footer-music-credit"><?= $e($lang->t('music.credit')) ?>: <?= $e($activeMusicTitle) ?></p>
         <div class="footer-links">
@@ -1456,18 +1482,67 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
     </div>
 </footer>
 
-<?php if ($showCard): ?>
-<button type="button" class="reopen-card-fab <?= $editMode ? 'has-editor-dock' : '' ?>" data-reopen-card>
+<?php if ($showCard && !$editMode): ?>
+<button type="button" class="reopen-card-fab" data-reopen-card>
     <?= $e($lang->t('card.reopen_fab')) ?>
 </button>
 <?php endif; ?>
 
 <audio id="wedding-audio" loop preload="none" <?= $customMusicUrl !== '' ? 'src="' . $e($customMusicUrl) . '" data-custom-src="' . $e($customMusicUrl) . '"' : '' ?>></audio>
 
-<div class="floating-right-stack <?= $editMode ? 'has-editor-dock' : '' ?>">
-    <div class="fx-popover-anchor">
-        <button type="button" class="fab-pill" data-fx-popover-toggle aria-expanded="false"><?= $e($lang->t('fx.button')) ?></button>
-        <div class="fx-popover" data-fx-popover hidden role="menu" aria-label="<?= $e($lang->t('fx.button')) ?>">
+<!-- Cụm 3 nút công cụ dạng icon tinh gọn nằm cố định bên phải màn hình -->
+<div class="floating-right-stack <?= $editMode ? 'has-editor-dock' : '' ?>" role="toolbar" aria-label="Công cụ trang cưới">
+    <?php if ($editMode && !empty($onboardingChecklist)): ?>
+    <div class="fab-icon-anchor" data-right-tool="todo">
+        <button type="button"
+                class="fab-icon-btn"
+                id="onboarding-float-toggle"
+                data-right-popover-toggle="todo"
+                aria-expanded="false"
+                aria-label="Việc cần làm (<?= (int) $onboardingChecklist['completed'] ?>/<?= (int) $onboardingChecklist['total'] ?>)"
+                data-tooltip="Việc cần làm (<?= (int) $onboardingChecklist['completed'] ?>/<?= (int) $onboardingChecklist['total'] ?>)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 11 L11.2 13.2 L15.5 8.8"/>
+                <rect x="4" y="4" width="16" height="16" rx="3.5"/>
+            </svg>
+            <span class="fab-icon-badge"><?= (int) $onboardingChecklist['completed'] ?>/<?= (int) $onboardingChecklist['total'] ?></span>
+        </button>
+        <div class="right-tool-popover right-tool-popover--todo" id="onboarding-float-body" data-right-popover="todo" hidden role="dialog" aria-label="Tiến độ khởi tạo trang cưới">
+            <div class="rtp-head">
+                <strong>Việc cần làm</strong>
+                <span class="rtp-meta"><?= (int) $onboardingChecklist['completed'] ?>/<?= (int) $onboardingChecklist['total'] ?> hoàn thành</span>
+            </div>
+            <ul class="rtp-todo-list">
+                <?php foreach ($onboardingChecklist['steps'] as $step): ?>
+                    <li class="<?= $step['done'] ? 'is-done' : '' ?>">
+                        <span><?= $step['done'] ? '[Xong]' : '[Chờ]' ?> <?= $e($step['label']) ?></span>
+                        <a href="<?= $e($step['target']) ?>">Mở</a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+            <a href="/admin/onboarding" class="btn btn-outline btn-xs btn-block">Mở Wizard khởi tạo nhanh</a>
+        </div>
+    </div>
+    <?php endif; ?>
+
+    <div class="fab-icon-anchor fx-popover-anchor" data-right-tool="fx">
+        <button type="button"
+                class="fab-icon-btn <?= $effect !== 'none' ? 'is-active' : '' ?>"
+                data-fx-popover-toggle
+                data-right-popover-toggle="fx"
+                aria-expanded="false"
+                aria-label="<?= $e($lang->t('fx.button')) ?>"
+                data-tooltip="<?= $e($lang->t('fx.button')) ?>">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3 L13.8 8.2 L19 10 L13.8 11.8 L12 17 L10.2 11.8 L5 10 L10.2 8.2 Z"/>
+                <path d="M18.5 15 L19.4 17.6 L22 18.5 L19.4 19.4 L18.5 22 L17.6 19.4 L15 18.5 L17.6 17.6 Z"/>
+            </svg>
+            <span class="fab-status-dot" data-fx-status-dot <?= $effect === 'none' ? 'hidden' : '' ?>></span>
+        </button>
+        <div class="right-tool-popover fx-popover" data-fx-popover data-right-popover="fx" hidden role="menu" aria-label="<?= $e($lang->t('fx.button')) ?>">
+            <div class="rtp-head rtp-head--full">
+                <strong><?= $e($lang->t('fx.button')) ?></strong>
+            </div>
             <?php foreach ($effectLabels as $efKey => $efLabel): ?>
                 <button type="button" class="fx-chip <?= $effect === $efKey ? 'is-active' : '' ?>" data-fx-chip="<?= $e($efKey) ?>">
                     <?= $e($efLabel) ?>
@@ -1476,33 +1551,54 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
         </div>
     </div>
 
-    <button type="button" id="music-toggle" class="music-btn" data-music-toggle aria-pressed="false" title="<?= $e($activeMusicTitle) ?>">
-        <span data-music-label><?= $e($lang->t('music.play')) ?></span>
-    </button>
+    <div class="fab-icon-anchor" data-right-tool="music">
+        <button type="button"
+                id="music-toggle"
+                class="fab-icon-btn fab-music-icon"
+                data-right-popover-toggle="music"
+                aria-expanded="false"
+                aria-label="<?= $e($lang->t('music.credit')) ?>"
+                data-tooltip="<?= $e($lang->t('music.credit')) ?>: <?= $e($activeMusicTitle) ?>">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18 V6.5 L20 4.5 V16"/>
+                <circle cx="6.5" cy="18" r="2.5"/>
+                <circle cx="17.5" cy="16" r="2.5"/>
+            </svg>
+            <span class="fab-music-pulse" data-music-fab-pulse aria-hidden="true"></span>
+        </button>
+        <div class="right-tool-popover right-tool-popover--music" data-right-popover="music" hidden role="dialog" aria-label="<?= $e($lang->t('music.section_title')) ?>">
+            <div class="rtp-music-bar">
+                <div class="rtp-music-meta">
+                    <span class="rtp-music-state" data-music-state><?= $e($lang->t('music.paused_state')) ?></span>
+                    <strong class="rtp-music-title" data-music-track-title><?= $e($activeMusicTitle) ?></strong>
+                </div>
+                <div class="rtp-music-ctrls">
+                    <button type="button" class="btn btn-primary btn-xs" data-music-toggle aria-pressed="false">
+                        <span data-music-label><?= $e($lang->t('music.play')) ?></span>
+                    </button>
+                </div>
+            </div>
+            <label class="rtp-music-vol">
+                <span><?= $e($lang->t('music.volume')) ?></span>
+                <input type="range" min="0" max="1" step="0.05" value="0.65" data-music-volume>
+            </label>
+            <div class="rtp-music-scroll">
+                <?php
+                $builtinTracks = $builtinTracksList;
+                $popularTracks = $popularTracksList;
+                $uploadedTracks = $uploadedTracksList;
+                $activeTrack = $activeTrackInfo;
+                $canManageMusic = $editMode;
+                require __DIR__ . '/partials/music_library.php';
+                ?>
+            </div>
+        </div>
+    </div>
 </div>
 
 <?php if ($editMode): ?>
 <input type="file" id="editor-slot-input" class="sr-file-input" accept="image/jpeg,image/png,image/webp,image/gif">
 <input type="file" id="editor-music-input" class="sr-file-input" accept=".mp3,.m4a,.ogg,audio/*">
-
-<?php if (!empty($onboardingChecklist)): ?>
-<aside class="onboarding-float" id="onboarding-float" aria-label="Tiến độ khởi tạo trang cưới">
-    <button type="button" class="onboarding-float-toggle" id="onboarding-float-toggle">
-        Việc cần làm (<?= (int) $onboardingChecklist['completed'] ?>/<?= (int) $onboardingChecklist['total'] ?>)
-    </button>
-    <div class="onboarding-float-body" id="onboarding-float-body" hidden>
-        <ul>
-            <?php foreach ($onboardingChecklist['steps'] as $step): ?>
-                <li class="<?= $step['done'] ? 'is-done' : '' ?>">
-                    <span><?= $step['done'] ? '[Xong]' : '[Chờ]' ?> <?= $e($step['label']) ?></span>
-                    <a href="<?= $e($step['target']) ?>">Mở</a>
-                </li>
-            <?php endforeach; ?>
-        </ul>
-        <a href="/admin/onboarding" class="btn btn-outline btn-xs btn-block">Mở Wizard khởi tạo nhanh</a>
-    </div>
-</aside>
-<?php endif; ?>
 
 <div class="editor-dock" id="ic-editor-dock" role="region" aria-label="Thanh tùy chỉnh trực tiếp trang cưới">
     <div class="editor-dock-top">
@@ -1512,18 +1608,10 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                 <?= empty($hasUnpublishedChanges) ? 'Khách đang xem bản này' : 'Xuất bản bản nháp ngay' ?>
             </button>
             <span class="dock-tip" id="editor-draft-status">
-                <?= empty($hasUnpublishedChanges) ? 'Chạm vào chữ hoặc nút Đổi ảnh để sửa trực tiếp — tự lưu sau 800ms' : 'Đang có thay đổi chưa xuất bản' ?>
+                <?= empty($hasUnpublishedChanges) ? 'Chạm vào chữ hoặc ngày giờ để sửa trực tiếp — tự lưu sau 800ms' : 'Đang có thay đổi chưa xuất bản' ?>
             </span>
         </div>
         <div class="dock-actions">
-            <label class="dock-select">
-                <span>Hiệu ứng</span>
-                <select id="editor-effect-select" data-dropdown>
-                    <?php foreach ($effectLabels as $efKey => $efLabel): ?>
-                        <option value="<?= $e($efKey) ?>" <?= $effect === $efKey ? 'selected' : '' ?>><?= $e($efLabel) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
             <label class="dock-select">
                 <span>Kiểu thiệp</span>
                 <select id="editor-card-select" data-dropdown>
@@ -1532,16 +1620,11 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                     <?php endforeach; ?>
                 </select>
             </label>
-            <label class="dock-select">
-                <span>Nhạc nền</span>
-                <select id="editor-music-select" data-dropdown>
-                    <?php foreach ($musicPresetsList as $mKey => $mLabel): ?>
-                        <option value="<?= $e($mKey) ?>" <?= $activeMusicPreset === $mKey ? 'selected' : '' ?>><?= $e($mLabel) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
+            <button type="button" class="dock-pill-link" data-reopen-card style="background:transparent;cursor:pointer">Xem thiệp</button>
             <div class="dock-blocks-anchor">
-                <button type="button" class="dock-pill-link" data-blocks-popover-toggle aria-expanded="false" style="background:transparent;cursor:pointer">Khối hiển thị</button>
+                <button type="button" class="dock-pill-link" data-blocks-popover-toggle aria-expanded="false" style="background:transparent;cursor:pointer">
+                    Khối hiển thị (<span data-blocks-count><?= $activeBlockCount ?>/<?= count($blockLabels) ?></span>)
+                </button>
                 <div class="dock-blocks-popover" data-blocks-popover hidden role="menu" aria-label="Bật hoặc tắt các khối trên trang cưới">
                     <?php foreach ($blockLabels as $bKey => $bLabel): ?>
                         <label class="dock-block-opt">
@@ -1551,14 +1634,14 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                     <?php endforeach; ?>
                 </div>
             </div>
-            <button type="button" class="dock-pill-link" id="editor-music-upload-btn" style="background:transparent;cursor:pointer">Tải MP3</button>
-            <label class="dock-select">
+            <label class="dock-select dock-color-ctrl">
                 <span>Màu chữ</span>
-                <input type="color" id="editor-card-color" value="<?= $e($cardColor) ?>">
+                <input type="color" id="editor-card-color" value="<?= $e($customTextColor !== '' ? $customTextColor : $cardColor) ?>">
+                <button type="button" id="editor-color-reset" class="dock-mini-reset" title="Khôi phục màu chữ mặc định theo giao diện" <?= $customTextColor === '' ? 'hidden' : '' ?>>&times;</button>
             </label>
             <label class="dock-select">
                 <span>Cỡ chữ</span>
-                <input type="number" id="editor-card-size" min="14" max="32" value="<?= $cardSize ?>" style="width:52px">
+                <input type="number" id="editor-card-size" min="14" max="32" value="<?= $cardSize ?>" style="width:56px">
             </label>
             <a href="<?= $e($currentPath) ?>?xem=khach" class="dock-pill-link">Xem như khách</a>
             <a href="/admin" class="dock-pill-link">Quản trị</a>
@@ -1600,6 +1683,36 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
             <a href="https://zalo.me/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Mở Zalo</a>
             <a href="/admin/guests" class="btn btn-ghost btn-sm">Tạo thiệp riêng theo tên khách</a>
         </div>
+    </div>
+</div>
+
+<div class="share-modal" id="ic-datetime-modal" hidden role="dialog" aria-modal="true" aria-label="Chỉnh sửa ngày giờ lễ cưới và đếm ngược">
+    <div class="share-modal-box datetime-modal-box">
+        <div class="share-modal-head">
+            <h3>Chỉnh sửa ngày giờ lễ cưới</h3>
+            <button type="button" class="share-modal-close" data-dt-close aria-label="Đóng">&times;</button>
+        </div>
+        <form id="editor-datetime-form" class="datetime-editor-form">
+            <div class="form-row-2">
+                <label class="field">
+                    <span>Ngày cưới (Dương lịch)</span>
+                    <input type="date" name="wedding_date" id="editor-wedding-date" value="<?= $e($weddingDate) ?>" required>
+                </label>
+                <label class="field">
+                    <span>Giờ cử hành lễ</span>
+                    <input type="time" name="wedding_time" id="editor-wedding-time" value="<?= $e($weddingTime) ?>" required>
+                </label>
+            </div>
+            <label class="field">
+                <span>Dòng Âm lịch (để trống để tự động tính theo ngày cưới)</span>
+                <input type="text" name="wedding_lunar_text" id="editor-wedding-lunar" value="<?= $e($customLunarText) ?>" placeholder="<?= $e($autoSecondaryDate) ?>" maxlength="160">
+            </label>
+            <p class="datetime-editor-note">Khi lưu, ngày cưới trên Ảnh bìa, Lịch Lễ Thành Hôn, Thiệp mở đầu, Âm lịch và Đồng hồ đếm ngược sẽ tự động cập nhật đồng bộ.</p>
+            <div class="share-modal-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Lưu ngày giờ vào bản nháp</button>
+                <button type="button" class="btn btn-outline btn-sm" data-dt-close>Đóng</button>
+            </div>
+        </form>
     </div>
 </div>
 <?php endif; ?>

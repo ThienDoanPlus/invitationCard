@@ -927,7 +927,144 @@
 }
 
 .is-section-hidden-guest {
-    opacity: 0.72;
+    display: none !important;
+}
+
+/* Áp dụng màu chữ và cỡ chữ tùy chỉnh trực tiếp lên trang cưới */
+#dau-trang.has-custom-text-color {
+    --text: var(--user-text-color);
+    --text-muted: color-mix(in srgb, var(--user-text-color) 78%, transparent);
+    color: var(--user-text-color);
+}
+
+#dau-trang.has-custom-text-color h1,
+#dau-trang.has-custom-text-color h2,
+#dau-trang.has-custom-text-color h3,
+#dau-trang.has-custom-text-color p,
+#dau-trang.has-custom-text-color blockquote,
+#dau-trang.has-custom-text-color .hero-eyebrow,
+#dau-trang.has-custom-text-color .hero-names,
+#dau-trang.has-custom-text-color .hero-date-main,
+#dau-trang.has-custom-text-color .hero-date-lunar,
+#dau-trang.has-custom-text-color .section-kicker,
+#dau-trang.has-custom-text-color .ceremony-kicker,
+#dau-trang.has-custom-text-color .ceremony-couple,
+#dau-trang.has-custom-text-color .ceremony-sub,
+#dau-trang.has-custom-text-color .ceremony-weekday,
+#dau-trang.has-custom-text-color .date-editorial-lockup,
+#dau-trang.has-custom-text-color .ceremony-lunar,
+#dau-trang.has-custom-text-color .cd-env-tile strong,
+#dau-trang.has-custom-text-color .cd-env-tile span {
+    color: var(--user-text-color) !important;
+}
+
+#dau-trang.has-custom-font-size .hero-names {
+    font-size: calc(clamp(2.25rem, 4.8vw, 3.85rem) * var(--user-font-scale, 1));
+}
+
+#dau-trang.has-custom-font-size .section-head h2 {
+    font-size: calc(clamp(1.7rem, 3vw, 2.45rem) * var(--user-font-scale, 1));
+}
+
+#dau-trang.has-custom-font-size h3,
+#dau-trang.has-custom-font-size .ceremony-couple,
+#dau-trang.has-custom-font-size .person-name {
+    font-size: calc(1.42rem * var(--user-font-scale, 1));
+}
+
+#dau-trang.has-custom-font-size .hero-eyebrow,
+#dau-trang.has-custom-font-size .section-kicker,
+#dau-trang.has-custom-font-size .ceremony-kicker {
+    font-size: calc(0.76rem * var(--user-font-scale, 1));
+}
+
+#dau-trang.has-custom-font-size .hero-date-main,
+#dau-trang.has-custom-font-size .ceremony-weekday {
+    font-size: calc(1rem * var(--user-font-scale, 1));
+}
+
+#dau-trang.has-custom-font-size .hero-date-lunar,
+#dau-trang.has-custom-font-size .ceremony-lunar,
+#dau-trang.has-custom-font-size .ceremony-sub,
+#dau-trang.has-custom-font-size .section-desc,
+#dau-trang.has-custom-font-size .person-parents,
+#dau-trang.has-custom-font-size .person-bio,
+#dau-trang.has-custom-font-size .timeline-body p,
+#dau-trang.has-custom-font-size .event-venue,
+#dau-trang.has-custom-font-size .event-address,
+#dau-trang.has-custom-font-size .wish-body {
+    font-size: calc(0.95rem * var(--user-font-scale, 1));
+}
+
+#dau-trang.has-custom-font-size .quote-fullbleed-text {
+    font-size: calc(clamp(1.25rem, 2.6vw, 1.85rem) * var(--user-font-scale, 1));
+}
+
+#dau-trang.has-custom-font-size .date-col-day {
+    font-size: calc(2.6rem * var(--user-font-scale, 1));
+}
+
+#dau-trang.has-custom-font-size .cd-env-tile strong {
+    font-size: calc(1.5rem * var(--user-font-scale, 1));
+}
+
+/* Hiệu ứng hover nhận biết có thể bấm đổi ngày giờ cưới & đếm ngược */
+.is-edit-mode [data-open-datetime-picker] {
+    outline: 1.5px dashed transparent;
+    outline-offset: 4px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: outline-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.is-edit-mode [data-open-datetime-picker]:hover,
+.is-edit-mode [data-open-datetime-picker]:focus-visible {
+    outline-color: color-mix(in srgb, var(--accent) 88%, #b47c2b);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.dock-color-ctrl {
+    position: relative;
+}
+
+.dock-mini-reset[hidden] {
+    display: none !important;
+}
+
+.dock-mini-reset {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.1);
+    color: #f4f4f5;
+    font: 600 0.8rem/1 var(--font-sans);
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+}
+
+.dock-mini-reset:hover {
+    background: rgba(239, 68, 68, 0.85);
+    border-color: rgba(239, 68, 68, 0.9);
+}
+
+.datetime-modal-box {
+    max-width: 460px;
+}
+
+.datetime-editor-form {
+    display: grid;
+    gap: 14px;
+}
+
+.datetime-editor-note {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--text-muted);
 }
 
 .item-inline-actions {
@@ -2110,54 +2247,299 @@
     letter-spacing: 0.12em;
 }
 
-/* Cụm nút nổi góc dưới phải: Popover chọn hiệu ứng + Nhạc nền */
+/* Cụm 3 nút công cụ dạng icon nằm cố định bên phải màn hình: Việc cần làm, Hiệu ứng, Nhạc nền (kèm tải MP3) */
 .floating-right-stack {
     position: fixed;
-    right: 18px;
-    bottom: 20px;
-    z-index: 70;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 85;
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
-    gap: 10px;
+    align-items: center;
+    gap: 12px;
 }
 
 .floating-right-stack.has-editor-dock {
-    bottom: 136px;
+    top: 46%;
 }
 
-.fx-popover-anchor {
+.fab-icon-anchor {
     position: relative;
+    display: flex;
+    align-items: center;
 }
 
-.fab-pill {
-    padding: 9px 16px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface);
+.fab-icon-btn {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+    background: color-mix(in srgb, var(--surface) 94%, #ffffff);
     color: var(--text);
-    font: 600 0.8rem/1 var(--font-sans);
-    box-shadow: var(--shadow-md);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 10px 26px rgba(15, 18, 28, 0.16), 0 2px 6px rgba(15, 18, 28, 0.08);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+.fab-icon-btn:hover,
+.fab-icon-btn[aria-expanded="true"] {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 14px 32px rgba(15, 18, 28, 0.22);
+}
+
+.fab-icon-btn.is-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-contrast, #ffffff);
+}
+
+.fab-icon-btn.is-active:hover {
+    color: var(--accent-contrast, #ffffff);
+    filter: brightness(1.06);
+}
+
+/* Tooltip mượt hiển thị bên trái nút icon khi di chuột */
+.fab-icon-btn::before {
+    content: attr(data-tooltip);
+    position: absolute;
+    right: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%) translateX(6px);
+    padding: 6px 11px;
+    border-radius: 8px;
+    background: rgba(20, 22, 28, 0.92);
+    color: #f8fafc;
+    font: 500 0.75rem/1.2 var(--font-sans);
+    white-space: nowrap;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+}
+
+.fab-icon-btn:hover::before,
+.fab-icon-btn:focus-visible::before {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(-50%) translateX(0);
+}
+
+.fab-icon-btn[aria-expanded="true"]::before {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.fab-icon-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 24px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-contrast, #ffffff);
+    font: 700 0.62rem/17px var(--font-sans);
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+.fab-status-dot[hidden] {
+    display: none !important;
+}
+
+.fab-status-dot {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    border: 1.5px solid #ffffff;
+}
+
+.fab-music-pulse {
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.fab-music-icon.is-playing .fab-music-pulse {
+    animation: fabMusicRing 1.9s ease-out infinite;
+}
+
+@keyframes fabMusicRing {
+    0% {
+        transform: scale(0.96);
+        opacity: 0.65;
+    }
+    100% {
+        transform: scale(1.36);
+        opacity: 0;
+    }
+}
+
+.right-tool-popover[hidden],
 .fx-popover[hidden] {
     display: none !important;
 }
 
-.fx-popover {
+.right-tool-popover {
     position: absolute;
-    right: 0;
-    bottom: calc(100% + 10px);
-    width: 248px;
-    padding: 12px;
-    border-radius: var(--radius-md);
+    right: calc(100% + 12px);
+    top: 50%;
+    transform: translateY(-50%);
+    border-radius: 16px;
     border: 1px solid var(--border);
     background: var(--surface);
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.2);
+    color: var(--text);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.24);
+    z-index: 120;
+}
+
+.rtp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.rtp-head strong {
+    font-size: 0.88rem;
+    color: var(--text);
+}
+
+.rtp-head--full {
+    grid-column: 1 / -1;
+    margin-bottom: 4px;
+}
+
+.rtp-meta {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+/* Popover Việc cần làm */
+.right-tool-popover--todo {
+    width: 288px;
+    padding: 14px;
+    font-size: 0.82rem;
+}
+
+.rtp-todo-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 12px;
+    display: grid;
+    gap: 7px;
+}
+
+.rtp-todo-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px dashed var(--border);
+}
+
+.rtp-todo-list li:last-child {
+    border-bottom: 0;
+}
+
+.rtp-todo-list li.is-done {
+    color: var(--text-muted);
+}
+
+/* Popover Hiệu ứng */
+.fx-popover {
+    width: 262px;
+    padding: 12px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
+}
+
+/* Popover Nhạc nền tích hợp tải MP3 & danh sách bài hát cưới */
+.right-tool-popover--music {
+    width: min(370px, calc(100vw - 82px));
+    max-height: min(74vh, 560px);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.rtp-music-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.rtp-music-meta {
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+}
+
+.rtp-music-state {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.rtp-music-title {
+    font-size: 0.86rem;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.rtp-music-vol {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+.rtp-music-vol input {
+    flex: 1;
+    accent-color: var(--accent);
+}
+
+.rtp-music-scroll {
+    overflow-y: auto;
+    padding-right: 2px;
+    max-height: 410px;
+}
+
+.rtp-music-scroll .music-library {
+    margin-top: 0;
 }
 
 .fx-chip {
@@ -2441,23 +2823,40 @@
     }
 
     .floating-right-stack {
-        right: 12px;
-        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-        gap: 8px;
+        right: 10px;
+        top: auto;
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        transform: none;
+        gap: 9px;
     }
 
     .floating-right-stack.has-editor-dock {
-        bottom: calc(142px + env(safe-area-inset-bottom, 0px));
+        top: auto;
+        bottom: calc(148px + env(safe-area-inset-bottom, 0px));
     }
 
-    .fab-pill,
-    .music-btn {
-        padding: 8px 13px;
-        font-size: 0.76rem;
+    .fab-icon-btn {
+        width: 42px;
+        height: 42px;
+    }
+
+    .right-tool-popover {
+        top: auto;
+        bottom: 0;
+        transform: none;
     }
 
     .fx-popover {
-        width: min(236px, calc(100vw - 24px));
+        width: min(244px, calc(100vw - 72px));
+    }
+
+    .right-tool-popover--todo {
+        width: min(270px, calc(100vw - 72px));
+    }
+
+    .right-tool-popover--music {
+        width: min(320px, calc(100vw - 70px));
+        max-height: 62vh;
     }
 
     .editor-dock {

@@ -7,8 +7,10 @@ namespace InvitationCard\Controllers\Admin;
 use InvitationCard\Core\Controller;
 use InvitationCard\Core\Response;
 use InvitationCard\Models\AlbumModel;
+use InvitationCard\Models\InviteModel;
 use InvitationCard\Models\PhotoModel;
 use InvitationCard\Services\ImageService;
+use InvitationCard\Services\LunarCalendar;
 use InvitationCard\Services\MusicCatalogService;
 use InvitationCard\Services\SanitizerService;
 use InvitationCard\Services\SiteConfigService;
@@ -22,6 +24,8 @@ final class ContentController extends Controller
         'groom_name', 'bride_name', 'groom_parents', 'bride_parents',
         'groom_bio', 'bride_bio', 'hero_subtitle', 'opening_quote',
         'closing_note', 'gift_title', 'gift_note', 'wedding_date', 'wedding_time',
+        'wedding_lunar_text', 'ceremony_title', 'ceremony_announce', 'ceremony_sub',
+        'ceremony_month_prefix', 'cd_label_days', 'cd_label_hours', 'cd_label_minutes', 'cd_label_seconds',
     ];
 
     private const ALLOWED_SLOTS = ['hero', 'groom', 'bride', 'event', 'quote'];
@@ -50,6 +54,123 @@ final class ContentController extends Controller
         ]);
     }
 
+    /**
+     * Cập nhật ngày Dương lịch, giờ cử hành lễ cưới, tự động quy đổi Âm lịch và trả dữ liệu đồng bộ cho giao diện.
+     */
+    public function saveDateTime(): void
+    {
+        $this->requireAdmin();
+        $this->requireCsrf();
+
+        $date = trim($this->request->input('wedding_date'));
+        $time = trim($this->request->input('wedding_time'));
+        $customLunar = SanitizerService::cleanText($this->request->rawInput('wedding_lunar_text'), 160);
+
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $m) || !checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            Response::json(['ok' => false, 'error' => 'Ngày cưới không hợp lệ (định dạng YYYY-MM-DD).'], 422);
+        }
+        if (!preg_match('/^([01]\d|2[0-3]):([0-5]\d)$/', $time)) {
+            Response::json(['ok' => false, 'error' => 'Giờ lễ cưới không hợp lệ (định dạng HH:MM).'], 422);
+        }
+
+        $lunar = LunarCalendar::fromSolarString($date);
+        $culturalDate = $this->lang->formatCulturalDate($date);
+        $autoLunarText = $culturalDate['secondary'] !== ''
+            ? $culturalDate['secondary']
+            : ($lunar !== null ? 'Nhằm ' . $lunar['formatted'] . ' (Âm lịch)' : '');
+        $finalLunarText = $customLunar !== '' ? $customLunar : $autoLunarText;
+
+        $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
+        $siteConfig->patchDraft([
+            'wedding_date' => $date,
+            'wedding_time' => $time,
+            'wedding_lunar' => $lunar ? $lunar['formatted'] : '',
+            'wedding_lunar_text' => $customLunar,
+        ]);
+
+        $ts = (int) strtotime($date);
+        $dayNum = date('d', $ts);
+        $monthNum = date('m', $ts);
+        $yearNum = date('Y', $ts);
+        $weekday = $this->lang->weekdayName((int) date('w', $ts));
+
+        Response::json([
+            'ok' => true,
+            'wedding_date' => $date,
+            'wedding_time' => $time,
+            'weekday' => $weekday,
+            'day' => $dayNum,
+            'month' => $monthNum,
+            'year' => $yearNum,
+            'slash_date' => $dayNum . '/' . $monthNum . '/' . $yearNum,
+            'dot_date' => $dayNum . '.' . $monthNum . '.' . $yearNum,
+            'formatted_date' => $culturalDate['primary'] !== '' ? $culturalDate['primary'] : ($dayNum . ' . ' . $monthNum . ' . ' . $yearNum),
+            'lunar_text' => $finalLunarText,
+            'countdown_iso' => $date . 'T' . $time . ':00+07:00',
+            'unpublished' => $siteConfig->hasUnpublishedChanges(),
+        ]);
+    }
+
+    /**
+     * Trả về HTML lớp thiệp mở đầu (invite_card.php) theo kiểu thiệp vừa chọn để xem trước ngay trên trang cưới.
+     */
+    public function cardPreview(): void
+    {
+        $this->requireAdmin();
+
+        $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
+        $siteContent = $siteConfig->draft();
+        $cardStyles = $this->app->config('card_styles', []);
+        $cardStyle = trim($this->request->query('card_style', (string) ($siteContent['card_style'] ?? 'wax-seal')));
+        if (!isset($cardStyles[$cardStyle])) {
+            $cardStyle = 'wax-seal';
+        }
+
+        $groom = (string) ($siteContent['groom_name'] ?? $this->settings->get('groom_name', 'Nguyễn Thiện Đoan'));
+        $bride = (string) ($siteContent['bride_name'] ?? $this->settings->get('bride_name', 'Nguyễn Thị Tuyết Anh'));
+        $weddingDate = (string) ($siteContent['wedding_date'] ?? $this->settings->get('wedding_date', '2026-12-20'));
+        $weddingTime = (string) ($siteContent['wedding_time'] ?? $this->settings->get('wedding_time', '11:00'));
+        $weddingLunar = LunarCalendar::fromSolarString($weddingDate);
+        $culturalDate = $this->lang->formatCulturalDate($weddingDate);
+        $formattedDate = $culturalDate['primary'] ?? ($weddingDate !== '' ? date('d . m . Y', (int) strtotime($weddingDate)) : '');
+        $customLunar = trim((string) ($siteContent['wedding_lunar_text'] ?? ''));
+        $secondaryDate = $customLunar !== ''
+            ? $customLunar
+            : ($culturalDate['secondary'] ?? ($weddingLunar !== null ? 'Nhằm ' . $weddingLunar['formatted'] . ' (Âm lịch)' : ''));
+
+        $slotImages = (array) ($siteContent['slot_images'] ?? []);
+        $heroDisplayUrl = '/assets/img/demo-wedding-main.jpg';
+        if (!empty($slotImages['hero']['file_key'])) {
+            $heroDisplayUrl = ImageService::url(
+                (string) $slotImages['hero']['file_key'],
+                'm',
+                (string) ($slotImages['hero']['ext'] ?? 'jpg')
+            );
+        }
+
+        $groomInit = SanitizerService::extractInitial($groom, 'Đ');
+        $brideInit = SanitizerService::extractInitial($bride, 'A');
+        $events = (array) ($siteContent['events'] ?? $this->settings->events());
+        $invite = null;
+        $voice = InviteModel::buildVoice(null);
+        $displayGreeting = $this->lang->formatInternationalGreeting('', $voice['greeting']);
+        $settings = $this->settings->all();
+        $lang = $this->lang;
+        $autoOpenCard = true;
+        $e = static fn (?string $val): string => htmlspecialchars((string) $val, ENT_QUOTES, 'UTF-8');
+        $csrf = fn (): string => '<input type="hidden" name="_csrf" value="' . $e($this->app->session()->csrfToken()) . '">';
+
+        ob_start();
+        require $this->app->basePath('views/public/invite_card.php');
+        $html = (string) ob_get_clean();
+
+        Response::json([
+            'ok' => true,
+            'card_style' => $cardStyle,
+            'html' => $html,
+        ]);
+    }
+
     public function updateAppearance(): void
     {
         $this->requireAdmin();
@@ -70,9 +191,15 @@ final class ContentController extends Controller
             $draft['card_style'] = $cardStyle;
         }
 
+        $cardColorReset = $this->request->input('card_text_color_reset') === '1';
         $cardColor = $this->request->input('card_text_color');
-        if ($cardColor !== '') {
-            $draft['card_text_color'] = SanitizerService::cleanColor($cardColor);
+        if ($cardColorReset) {
+            $draft['custom_text_color'] = '';
+            $draft['card_text_color'] = '#2A241B';
+        } elseif ($cardColor !== '') {
+            $cleanColor = SanitizerService::cleanColor($cardColor);
+            $draft['card_text_color'] = $cleanColor;
+            $draft['custom_text_color'] = $cleanColor;
         }
 
         $cardSize = $this->request->input('card_font_size');

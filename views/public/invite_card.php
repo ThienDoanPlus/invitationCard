@@ -15,7 +15,10 @@
 /** @var callable $csrf */
 
 $cardColor = (string) ($siteContent['card_text_color'] ?? '');
+$customTextColor = trim((string) ($siteContent['custom_text_color'] ?? ''));
 $cardSize = (int) ($siteContent['card_font_size'] ?? 18);
+$cardFontScale = round(max(14, min(32, $cardSize)) / 18, 4);
+$ceremonyLabel = trim((string) ($siteContent['ceremony_title'] ?? '')) ?: $lang->t('hero.ceremony');
 $greetingText = $displayGreeting ?? $voice['greeting'];
 $guestTitle = $invite !== null ? $voice['display_name'] : 'Quý khách';
 $dateTs = $weddingDate !== '' ? strtotime($weddingDate) : false;
@@ -38,9 +41,9 @@ $cardHeroUrl = $heroDisplayUrl ?? '/assets/img/demo-wedding-main.jpg';
 $cardDotDate = $dotDate ?? ($dayNum . '.' . $monthNum . '.' . $yearNum);
 $vipGuestDisplay = $invite !== null ? $voice['display_name'] : 'Quý khách';
 ?>
-<div class="invite-overlay style-<?= $e($cardStyle) ?><?= $isVipCard ? ' is-vip-sheet is-opened' : '' ?><?= $isAutoOpen ? '' : ' is-dismissed' ?>" data-invite-overlay role="dialog" aria-modal="true" aria-label="Thiệp mời lễ thành hôn">
+<div class="invite-overlay style-<?= $e($cardStyle) ?><?= $isVipCard ? ' is-vip-sheet is-opened' : '' ?><?= $isAutoOpen ? '' : ' is-dismissed' ?><?= $customTextColor !== '' ? ' has-custom-card-color' : '' ?>" data-invite-overlay role="dialog" aria-modal="true" aria-label="Thiệp mời lễ thành hôn">
     <div class="invite-stage">
-        <div class="invite-envelope" data-invite-envelope style="<?= (!$isVipCard && $cardColor !== '') ? '--card-text-color:' . $e($cardColor) . ';' : '' ?> --card-font-size: <?= $cardSize ?>px;">
+        <div class="invite-envelope" data-invite-envelope style="<?= $customTextColor !== '' ? '--card-text-color:' . $e($customTextColor) . ';' : ((!$isVipCard && $cardColor !== '') ? '--card-text-color:' . $e($cardColor) . ';' : '') ?> --card-font-size: <?= $cardSize ?>px; --card-font-scale: <?= $cardFontScale ?>;">
             <?php if (!$isVipCard): ?>
             <div class="env-cover" data-env-cover>
                 <div class="env-door env-door-left" aria-hidden="true">
@@ -96,19 +99,19 @@ $vipGuestDisplay = $invite !== null ? $voice['display_name'] : 'Quý khách';
 
                     <div class="sheet-divider" aria-hidden="true"></div>
 
-                    <p class="sheet-ceremony-label"><?= $e($lang->t('hero.ceremony')) ?></p>
+                    <p class="sheet-ceremony-label" data-mirror-field="ceremony_title"><?= $e($ceremonyLabel) ?></p>
                     <h2 class="sheet-couple"><b style="font-weight:inherit" data-mirror-field="groom_name"><?= $e($groom) ?></b> <span>&amp;</span> <b style="font-weight:inherit" data-mirror-field="bride_name"><?= $e($bride) ?></b></h2>
 
-                    <p class="sheet-time-line"><?= $e($weekdayLabel) ?> &middot; <?= $e($weddingTime) ?></p>
+                    <p class="sheet-time-line" data-ceremony-weekday><?= $e($weekdayLabel) ?> &middot; <?= $e($weddingTime) ?></p>
                     <div class="sheet-date-pipes" aria-label="<?= $e($formattedDate) ?>">
-                        <span><?= $e($dayNum) ?></span>
+                        <span data-cal-day><?= $e($dayNum) ?></span>
                         <i></i>
-                        <span><?= $e($monthNum) ?></span>
+                        <span data-cal-month><?= $e($monthNum) ?></span>
                         <i></i>
-                        <span><?= $e($yearNum) ?></span>
+                        <span data-cal-year><?= $e($yearNum) ?></span>
                     </div>
                     <?php if ($secondaryDate !== ''): ?>
-                        <p class="sheet-lunar"><?= $e($secondaryDate) ?></p>
+                        <p class="sheet-lunar" data-wedding-lunar-display><?= $e($secondaryDate) ?></p>
                     <?php endif; ?>
 
                     <?php if ($primaryEvent !== null): ?>

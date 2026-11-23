@@ -91,9 +91,9 @@
                     <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
                 </h1>
                 <div class="hero-date-block">
-                    <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                    <span class="hero-date-main" data-wedding-datetime-display<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                     <?php if ($secondaryDate !== ''): ?>
-                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                        <span class="hero-date-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></span>
                     <?php endif; ?>
                 </div>
                 <svg class="vn-motif-divider" viewBox="0 0 180 24" width="150" height="20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
@@ -168,9 +168,9 @@
                     <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
                 </h1>
                 <div class="hero-date-block">
-                    <span class="hero-date-main spring-date-pill"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                    <span class="hero-date-main spring-date-pill" data-wedding-datetime-display<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                     <?php if ($secondaryDate !== ''): ?>
-                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                        <span class="hero-date-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></span>
                     <?php endif; ?>
                 </div>
                 <svg class="vn-motif-divider" viewBox="0 0 180 20" width="144" height="16" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">
@@ -237,9 +237,9 @@
                     <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
                 </h1>
                 <div class="hero-date-block hoian-date-ruled">
-                    <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                    <span class="hero-date-main" data-wedding-datetime-display<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                     <?php if ($secondaryDate !== ''): ?>
-                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                        <span class="hero-date-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></span>
                     <?php endif; ?>
                 </div>
                 <svg class="vn-motif-divider" viewBox="0 0 180 22" width="150" height="18" fill="none" stroke="#b83b28" stroke-width="1.2" aria-hidden="true">
@@ -298,9 +298,9 @@
                     <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
                 </h1>
                 <div class="hero-date-block">
-                    <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                    <span class="hero-date-main" data-wedding-datetime-display<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                     <?php if ($secondaryDate !== ''): ?>
-                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                        <span class="hero-date-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></span>
                     <?php endif; ?>
                 </div>
                 <svg class="vn-motif-divider" viewBox="0 0 180 22" width="152" height="18" fill="none" stroke="#234785" stroke-width="1.2" aria-hidden="true">
@@ -363,9 +363,9 @@
                     <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
                 </h1>
                 <div class="hero-date-block">
-                    <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                    <span class="hero-date-main" data-wedding-datetime-display<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                     <?php if ($secondaryDate !== ''): ?>
-                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                        <span class="hero-date-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></span>
                     <?php endif; ?>
                 </div>
                 <svg class="vn-motif-divider" viewBox="0 0 180 22" width="150" height="18" fill="none" stroke="#c99a44" stroke-width="1.2" aria-hidden="true">
@@ -453,9 +453,9 @@
                     <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
                 </h1>
                 <div class="hero-date-block">
-                    <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                    <span class="hero-date-main" data-wedding-datetime-display<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                     <?php if ($secondaryDate !== ''): ?>
-                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                        <span class="hero-date-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></span>
                     <?php endif; ?>
                 </div>
                 <svg class="vn-motif-divider" viewBox="0 0 180 20" width="144" height="16" fill="none" stroke="#a65b37" stroke-width="1" aria-hidden="true">
@@ -516,9 +516,9 @@
                     <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
                 </h1>
                 <div class="hero-date-block">
-                    <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                    <span class="hero-date-main" data-wedding-datetime-display<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                     <?php if ($secondaryDate !== ''): ?>
-                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                        <span class="hero-date-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></span>
                     <?php endif; ?>
                 </div>
                 <svg class="vn-motif-divider" viewBox="0 0 180 22" width="150" height="18" fill="none" stroke="#186b78" stroke-width="1.4" aria-hidden="true">
@@ -557,9 +557,9 @@
                     <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
                 </h1>
                 <div class="hero-date-block">
-                    <span class="hero-date-main"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                    <span class="hero-date-main" data-wedding-datetime-display<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                     <?php if ($secondaryDate !== ''): ?>
-                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                        <span class="hero-date-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></span>
                     <?php endif; ?>
                 </div>
                 <svg class="vn-motif-divider" viewBox="0 0 180 22" width="150" height="18" fill="none" stroke="#9e82b5" stroke-width="1.2" aria-hidden="true">
@@ -606,9 +606,9 @@
                     <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
                 </h1>
                 <div class="hero-date-block">
-                    <span class="hero-date-main pure-date-pill"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                    <span class="hero-date-main pure-date-pill" data-wedding-datetime-display<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                     <?php if ($secondaryDate !== ''): ?>
-                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                        <span class="hero-date-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></span>
                     <?php endif; ?>
                 </div>
                 <span class="pure-bottom-rule" aria-hidden="true"></span>
@@ -675,9 +675,9 @@
                     <span class="name-bride"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></span>
                 </h1>
                 <div class="hero-date-block">
-                    <span class="hero-date-main folk-date-bar"><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
+                    <span class="hero-date-main folk-date-bar" data-wedding-datetime-display<?= $dtPickAttr ?>><?= $e($weekdayLabel) ?>, <?= $e($slashDate) ?> &middot; <?= $e($weddingTime) ?></span>
                     <?php if ($secondaryDate !== ''): ?>
-                        <span class="hero-date-lunar"><?= $e($secondaryDate) ?></span>
+                        <span class="hero-date-lunar"<?= $lunarEditAttr ?>><?= $e($secondaryDate) ?></span>
                     <?php endif; ?>
                 </div>
                 <svg class="vn-motif-divider" viewBox="0 0 180 22" width="150" height="18" fill="none" stroke="#a62b22" stroke-width="1.6" aria-hidden="true">

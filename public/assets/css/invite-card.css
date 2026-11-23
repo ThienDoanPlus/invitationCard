@@ -354,8 +354,41 @@
 }
 
 .sheet-venue-block {
-    font-size: 0.84rem;
+    font-size: calc(0.84rem * var(--card-font-scale, 1));
     line-height: 1.45;
+}
+
+/* Áp dụng màu chữ & cỡ chữ tùy chỉnh trực tiếp trên cả 20 kiểu thiệp mở đầu (bao gồm 10 mẫu VIP) */
+.invite-overlay.has-custom-card-color .invite-arch-sheet,
+.invite-overlay.has-custom-card-color .sheet-kicker,
+.invite-overlay.has-custom-card-color .sheet-greeting,
+.invite-overlay.has-custom-card-color .sheet-body,
+.invite-overlay.has-custom-card-color .sheet-ceremony-label,
+.invite-overlay.has-custom-card-color .sheet-couple,
+.invite-overlay.has-custom-card-color .sheet-time-line,
+.invite-overlay.has-custom-card-color .sheet-date-pipes,
+.invite-overlay.has-custom-card-color .sheet-lunar,
+.invite-overlay.has-custom-card-color .sheet-venue-block,
+.invite-overlay.has-custom-card-color .sheet-venue-title,
+.invite-overlay.has-custom-card-color .sheet-venue-name,
+.invite-overlay.has-custom-card-color .sheet-venue-addr {
+    color: var(--card-text-color) !important;
+}
+
+.invite-envelope .sheet-body {
+    font-size: calc(0.88rem * var(--card-font-scale, 1));
+}
+
+.invite-envelope .sheet-couple {
+    font-size: calc(clamp(1.38rem, 4.4vw, 1.85rem) * var(--card-font-scale, 1));
+}
+
+.invite-envelope .sheet-time-line {
+    font-size: calc(0.78rem * var(--card-font-scale, 1));
+}
+
+.invite-envelope .sheet-lunar {
+    font-size: calc(0.8rem * var(--card-font-scale, 1));
 }
 
 .sheet-venue-title {

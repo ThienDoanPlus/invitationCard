@@ -2,10 +2,10 @@
 (function () {
     'use strict';
 
-    // 1. Đếm ngược đến ngày lễ
+    // 1. Đếm ngược đến ngày lễ (hỗ trợ cập nhật trực tiếp khi người dùng đổi ngày giờ)
     const cdRoot = document.querySelector('[data-countdown]');
     if (cdRoot) {
-        const targetTime = Date.parse(cdRoot.getAttribute('data-countdown') || '');
+        let targetTime = Date.parse(cdRoot.getAttribute('data-countdown') || '');
         const nodes = {
             days: cdRoot.querySelector('[data-cd="days"]'),
             hours: cdRoot.querySelector('[data-cd="hours"]'),
@@ -24,6 +24,16 @@
         };
         tick();
         setInterval(tick, 1000);
+
+        window.ICCountdown = {
+            setTarget(isoStr) {
+                const parsed = Date.parse(isoStr || '');
+                if (Number.isNaN(parsed)) return;
+                targetTime = parsed;
+                cdRoot.setAttribute('data-countdown', isoStr);
+                tick();
+            },
+        };
     }
 
     // 2. Hiệu ứng xuất hiện khi cuộn
@@ -269,13 +279,25 @@
             fadeRate: 0.0014,
         });
 
-        let layers = [];
+        let activeLayer = null;
+        let switchTimer = 0;
+        let baseOpacity = 1;
+
         if (fxRunning && activeEffect !== 'none') {
-            layers.push(createLayer(activeEffect, 0.2));
+            activeLayer = createLayer(activeEffect, 1);
         }
 
         let tick = 0;
         let lastTime = performance.now();
+
+        const stopLoopAndClear = () => {
+            if (fxRaf) {
+                cancelAnimationFrame(fxRaf);
+                fxRaf = 0;
+            }
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, width, height);
+        };
 
         const drawLayer = (layer, dtScale) => {
             const eff = layer.effect;
@@ -511,25 +533,16 @@
             lastTime = now;
             const dtScale = dtMs / 16.67;
 
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, width, height);
-            if (document.hidden || layers.length === 0) {
+            if (document.hidden || !activeLayer) {
                 fxRaf = 0;
                 return;
             }
             tick += dtScale;
+            drawLayer(activeLayer, dtScale);
 
-            for (const layer of layers) {
-                if (layer.alpha < layer.targetAlpha) {
-                    layer.alpha = Math.min(layer.targetAlpha, layer.alpha + dtMs * layer.fadeRate);
-                } else if (layer.alpha > layer.targetAlpha) {
-                    layer.alpha = Math.max(layer.targetAlpha, layer.alpha - dtMs * layer.fadeRate * 1.15);
-                }
-                drawLayer(layer, dtScale);
-            }
-
-            layers = layers.filter((l) => l.targetAlpha > 0 || l.alpha > 0.005);
-
-            if (layers.length > 0) {
+            if (activeLayer) {
                 fxRaf = requestAnimationFrame(render);
             } else {
                 fxRaf = 0;
@@ -537,41 +550,73 @@
             }
         };
 
-        const ensureLoop = () => {
+        const syncFxIndicators = () => {
+            const isOn = fxRunning && activeEffect !== 'none';
             if (fxQuickBtn) {
-                fxQuickBtn.classList.toggle('is-active', fxRunning && activeEffect !== 'none');
+                fxQuickBtn.classList.toggle('is-active', isOn);
             }
-            if (layers.length > 0 && !fxRaf) {
+            const fxToolBtn = document.querySelector('[data-fx-popover-toggle]');
+            if (fxToolBtn) {
+                fxToolBtn.classList.toggle('is-active', isOn);
+            }
+            const dot = document.querySelector('[data-fx-status-dot]');
+            if (dot) {
+                dot.hidden = !isOn;
+            }
+        };
+
+        const ensureLoop = () => {
+            syncFxIndicators();
+            if (activeLayer && !fxRaf) {
                 lastTime = performance.now();
                 fxRaf = requestAnimationFrame(render);
             }
         };
 
-        const transitionTo = (nextEffect) => {
-            const target = nextEffect || 'none';
+        const applyFreshEffect = (target) => {
+            // Hủy sạch 100% khung hình và mảng hạt của hiệu ứng trước để không bao giờ còn tàn dư
+            stopLoopAndClear();
+            activeLayer = null;
+            tick = 0;
+
             activeEffect = target;
             fxRunning = target !== 'none';
             fxCanvas.setAttribute('data-effect', target);
-            fxCanvas.style.opacity = '1';
 
-            // Làm mờ dần toàn bộ lớp hiệu ứng cũ để chuyển cảnh êm dịu, không giật
-            layers.forEach((l) => {
-                l.targetAlpha = 0;
-            });
-
-            if (fxRunning && target !== 'none') {
-                const existing = layers.find((l) => l.effect === target);
-                if (existing) {
-                    existing.targetAlpha = 1;
-                } else {
-                    layers.push(createLayer(target, 0));
-                }
+            if (fxRunning) {
+                activeLayer = createLayer(target, 1);
+                ensureLoop();
+                requestAnimationFrame(() => {
+                    fxCanvas.style.opacity = String(baseOpacity);
+                });
+            } else {
+                syncFxIndicators();
+                fxCanvas.style.opacity = '0';
             }
-            ensureLoop();
+        };
+
+        const transitionTo = (nextEffect) => {
+            const target = nextEffect || 'none';
+            if (switchTimer) {
+                clearTimeout(switchTimer);
+                switchTimer = 0;
+            }
+            fxCanvas.style.transition = 'opacity 180ms ease';
+
+            // Nếu đang chạy một hiệu ứng khác, hạ opacity xuống 0 rồi mới xóa sạch và vẽ hiệu ứng mới
+            if (activeLayer && activeLayer.effect !== target) {
+                fxCanvas.style.opacity = '0';
+                switchTimer = setTimeout(() => {
+                    switchTimer = 0;
+                    applyFreshEffect(target);
+                }, 185);
+            } else {
+                applyFreshEffect(target);
+            }
         };
 
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden && layers.length > 0) {
+            if (!document.hidden && activeLayer) {
                 ensureLoop();
             }
         });
@@ -591,7 +636,10 @@
             new IntersectionObserver(
                 (entries) => {
                     entries.forEach((en) => {
-                        fxCanvas.style.opacity = en.isIntersecting ? '0.08' : '1';
+                        baseOpacity = en.isIntersecting ? 0.08 : 1;
+                        if (activeLayer && !switchTimer) {
+                            fxCanvas.style.opacity = String(baseOpacity);
+                        }
                     });
                 },
                 { threshold: 0.35 }
@@ -615,6 +663,19 @@
 (function () {
     'use strict';
 
+    function closeAllRightPopovers(exceptName) {
+        document.querySelectorAll('[data-right-popover]').forEach((pop) => {
+            const name = pop.getAttribute('data-right-popover');
+            if (exceptName && name === exceptName) return;
+            pop.hidden = true;
+        });
+        document.querySelectorAll('[data-right-popover-toggle]').forEach((btn) => {
+            const name = btn.getAttribute('data-right-popover-toggle');
+            if (exceptName && name === exceptName) return;
+            btn.setAttribute('aria-expanded', 'false');
+        });
+    }
+
     document.addEventListener('click', (event) => {
         const mapBtn = event.target.closest('[data-load-map]');
         if (mapBtn) {
@@ -633,12 +694,17 @@
             return;
         }
 
-        const fxToggle = event.target.closest('[data-fx-popover-toggle]');
-        const popover = document.querySelector('[data-fx-popover]');
-        if (fxToggle && popover) {
-            const nextHidden = !popover.hidden;
-            popover.hidden = nextHidden;
-            fxToggle.setAttribute('aria-expanded', nextHidden ? 'false' : 'true');
+        const rightToggle = event.target.closest('[data-right-popover-toggle]');
+        if (rightToggle) {
+            event.stopPropagation();
+            const name = rightToggle.getAttribute('data-right-popover-toggle') || '';
+            const pop = document.querySelector(`[data-right-popover="${name}"]`);
+            if (pop) {
+                const nextHidden = !pop.hidden;
+                closeAllRightPopovers(nextHidden ? '' : name);
+                pop.hidden = nextHidden;
+                rightToggle.setAttribute('aria-expanded', nextHidden ? 'false' : 'true');
+            }
             return;
         }
 
@@ -647,14 +713,22 @@
             const eff = fxChip.getAttribute('data-fx-chip') || 'none';
             if (window.ICFx) window.ICFx.setEffect(eff);
             document.querySelectorAll('[data-fx-chip]').forEach((c) => c.classList.toggle('is-active', c === fxChip));
-            const editorSel = document.getElementById('editor-effect-select');
-            if (editorSel) editorSel.value = eff;
-            if (popover) popover.hidden = true;
+            closeAllRightPopovers('');
+            // Lưu ngay vào bản nháp nếu đang ở chế độ chỉnh sửa
+            if (document.body.classList.contains('is-edit-mode') && window.IC && typeof window.IC.postForm === 'function') {
+                const fd = new FormData();
+                fd.append('effect', eff);
+                window.IC.postForm('/admin/content/appearance', fd).then((res) => {
+                    if (res && res.ok) {
+                        window.IC.showToast('Đã đổi hiệu ứng nền vào bản nháp.');
+                    }
+                });
+            }
             return;
         }
 
-        if (popover && !popover.hidden && !event.target.closest('.fx-popover-anchor')) {
-            popover.hidden = true;
+        if (!event.target.closest('.floating-right-stack')) {
+            closeAllRightPopovers('');
         }
 
         const moreBtn = event.target.closest('[data-wishes-more]');
@@ -664,6 +738,12 @@
                 card.classList.remove('is-wish-collapsed');
             });
             moreBtn.remove();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeAllRightPopovers('');
         }
     });
 })();

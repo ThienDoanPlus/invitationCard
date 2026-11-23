@@ -304,8 +304,16 @@
             el.textContent = isPlaying ? playingState : pausedState;
         });
 
-        const eq = document.querySelector('[data-music-eq]');
-        if (eq) eq.classList.toggle('is-playing', isPlaying);
+        document.querySelectorAll('[data-music-eq]').forEach((eq) => {
+            eq.classList.toggle('is-playing', isPlaying);
+        });
+
+        const fabMusic = document.getElementById('music-toggle');
+        if (fabMusic) {
+            fabMusic.classList.toggle('is-playing', isPlaying);
+            fabMusic.classList.toggle('is-active', isPlaying);
+            fabMusic.setAttribute('data-tooltip', t('music.credit', 'Nhạc nền') + ': ' + activeTitle);
+        }
 
         document.querySelectorAll('[data-music-track-title]').forEach((el) => {
             if (activeTitle) el.textContent = activeTitle;
@@ -449,58 +457,64 @@
                 }
             }
 
-            function appendUploadedRow(track) {
-                if (!trackList || !track) return;
-                // Xóa dòng trùng popular_slug hoặc id nếu có
-                trackList.querySelectorAll('[data-music-item][data-track-kind="upload"]').forEach((old) => {
-                    if (
-                        old.getAttribute('data-upload-id') === track.id
-                        || (track.popular_slug && old.getAttribute('data-popular-slug') === track.popular_slug)
-                    ) {
-                        old.remove();
-                    }
+            function appendUploadedRowToAll(track) {
+                if (!track) return;
+                document.querySelectorAll('[data-music-library]').forEach((targetLib) => {
+                    const list = targetLib.querySelector('[data-music-track-list]');
+                    if (!list) return;
+                    const allowDel = targetLib.getAttribute('data-can-manage') === '1';
+                    list.querySelectorAll('[data-music-item][data-track-kind="upload"]').forEach((old) => {
+                        if (
+                            old.getAttribute('data-upload-id') === track.id
+                            || (track.popular_slug && old.getAttribute('data-popular-slug') === track.popular_slug)
+                        ) {
+                            old.remove();
+                        }
+                    });
+
+                    const row = document.createElement('div');
+                    row.className = 'ml-row ml-row--uploaded is-selected';
+                    row.setAttribute('role', 'option');
+                    row.setAttribute('aria-selected', 'true');
+                    row.setAttribute('data-music-item', '');
+                    row.setAttribute('data-track-kind', 'upload');
+                    row.setAttribute('data-track-key', 'upload:' + track.id);
+                    row.setAttribute('data-upload-id', track.id);
+                    row.setAttribute('data-upload-url', track.url);
+                    row.setAttribute('data-popular-slug', track.popular_slug || '');
+                    row.setAttribute('data-track-title', track.title);
+
+                    const mainBtn = document.createElement('button');
+                    mainBtn.type = 'button';
+                    mainBtn.className = 'ml-row-main';
+                    mainBtn.setAttribute('data-music-select', '');
+
+                    const titleSpan = document.createElement('span');
+                    titleSpan.className = 'ml-row-title';
+                    titleSpan.textContent = track.title;
+
+                    const creditSpan = document.createElement('span');
+                    creditSpan.className = 'ml-row-credit ml-row-credit--uploaded';
+                    creditSpan.textContent = 'Bạn tải lên';
+
+                    mainBtn.append(titleSpan, creditSpan);
+
+                    const acts = document.createElement('div');
+                    acts.className = 'ml-row-actions';
+                    acts.innerHTML =
+                        '<button type="button" class="ml-icon-btn ml-play-btn" data-music-preview title="Phát / Tạm dừng">'
+                        + '<svg class="ml-ic-play" viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true"><polygon points="4,2.5 13.5,8 4,13.5"/></svg>'
+                        + '<svg class="ml-ic-pause" viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.8" width="3.2" height="10.4" rx="0.8"/><rect x="9.3" y="2.8" width="3.2" height="10.4" rx="0.8"/></svg>'
+                        + '</button>'
+                        + (allowDel
+                            ? '<button type="button" class="ml-icon-btn ml-delete-btn" data-music-delete="' + track.id + '" title="Xóa bài hát">'
+                              + '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.2 H13.5 M6 4.2 V2.6 H10 V4.2 M4.2 4.2 L4.8 13.2 H11.2 L11.8 4.2 M6.7 6.8 V10.8 M9.3 6.8 V10.8"/></svg>'
+                              + '</button>'
+                            : '');
+
+                    row.append(mainBtn, acts);
+                    list.appendChild(row);
                 });
-
-                const row = document.createElement('div');
-                row.className = 'ml-row ml-row--uploaded is-selected';
-                row.setAttribute('role', 'option');
-                row.setAttribute('aria-selected', 'true');
-                row.setAttribute('data-music-item', '');
-                row.setAttribute('data-track-kind', 'upload');
-                row.setAttribute('data-track-key', 'upload:' + track.id);
-                row.setAttribute('data-upload-id', track.id);
-                row.setAttribute('data-upload-url', track.url);
-                row.setAttribute('data-popular-slug', track.popular_slug || '');
-                row.setAttribute('data-track-title', track.title);
-
-                const mainBtn = document.createElement('button');
-                mainBtn.type = 'button';
-                mainBtn.className = 'ml-row-main';
-                mainBtn.setAttribute('data-music-select', '');
-
-                const titleSpan = document.createElement('span');
-                titleSpan.className = 'ml-row-title';
-                titleSpan.textContent = track.title;
-
-                const creditSpan = document.createElement('span');
-                creditSpan.className = 'ml-row-credit ml-row-credit--uploaded';
-                creditSpan.textContent = 'Bạn tải lên';
-
-                mainBtn.append(titleSpan, creditSpan);
-
-                const acts = document.createElement('div');
-                acts.className = 'ml-row-actions';
-                acts.innerHTML =
-                    '<button type="button" class="ml-icon-btn ml-play-btn" data-music-preview title="Phát / Tạm dừng">'
-                    + '<svg class="ml-ic-play" viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true"><polygon points="4,2.5 13.5,8 4,13.5"/></svg>'
-                    + '<svg class="ml-ic-pause" viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.8" width="3.2" height="10.4" rx="0.8"/><rect x="9.3" y="2.8" width="3.2" height="10.4" rx="0.8"/></svg>'
-                    + '</button>'
-                    + '<button type="button" class="ml-icon-btn ml-delete-btn" data-music-delete="' + track.id + '" title="Xóa bài hát">'
-                    + '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.2 H13.5 M6 4.2 V2.6 H10 V4.2 M4.2 4.2 L4.8 13.2 H11.2 L11.8 4.2 M6.7 6.8 V10.8 M9.3 6.8 V10.8"/></svg>'
-                    + '</button>';
-
-                row.append(mainBtn, acts);
-                trackList.appendChild(row);
             }
 
             lib.addEventListener('click', async (event) => {
@@ -514,15 +528,13 @@
                     fd.append('delete_upload_id', id);
                     const res = await window.IC.postForm('/admin/content/music', fd);
                     if (res.ok) {
-                        const row = delBtn.closest('[data-music-item]');
-                        if (row) row.remove();
+                        document.querySelectorAll(`[data-music-item][data-upload-id="${id}"]`).forEach((r) => r.remove());
                         if (res.popular_slug) {
-                            const popRow = lib.querySelector(`[data-popular-row="${res.popular_slug}"]`);
-                            if (popRow) {
+                            document.querySelectorAll(`[data-popular-row="${res.popular_slug}"]`).forEach((popRow) => {
                                 popRow.classList.remove('is-uploaded');
                                 const st = popRow.querySelector('[data-popular-status]');
                                 if (st) st.textContent = 'Cần tải bài';
-                            }
+                            });
                         }
                         if (res.was_active) {
                             setPreset(res.fallback_preset || 'canon-in-d', false);
@@ -612,14 +624,13 @@
                     const res = await window.IC.postForm('/admin/content/music', fd);
                     fileInput.value = '';
                     if (res.ok && res.track) {
-                        appendUploadedRow(res.track);
+                        appendUploadedRowToAll(res.track);
                         if (res.track.popular_slug) {
-                            const popRow = lib.querySelector(`[data-popular-row="${res.track.popular_slug}"]`);
-                            if (popRow) {
+                            document.querySelectorAll(`[data-popular-row="${res.track.popular_slug}"]`).forEach((popRow) => {
                                 popRow.classList.add('is-uploaded');
                                 const st = popRow.querySelector('[data-popular-status]');
                                 if (st) st.textContent = 'Đã tải lên';
-                            }
+                            });
                         }
                         setCustomSource(res.track.url, res.track.title, 'upload:' + res.track.id);
                         start();
@@ -640,10 +651,14 @@
         }
     });
 
-    const volSlider = document.querySelector('[data-music-volume]');
-    if (volSlider) {
-        volSlider.addEventListener('input', () => setVolume(volSlider.value));
-    }
+    document.querySelectorAll('[data-music-volume]').forEach((volSlider) => {
+        volSlider.addEventListener('input', () => {
+            setVolume(volSlider.value);
+            document.querySelectorAll('[data-music-volume]').forEach((other) => {
+                if (other !== volSlider) other.value = volSlider.value;
+            });
+        });
+    });
 
     window.ICMusic = { start, pause, toggle, setPreset, setCustomSource, setVolume, isPlaying: () => isPlaying };
     initMusicLibraries();

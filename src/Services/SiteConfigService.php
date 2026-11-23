@@ -294,6 +294,8 @@ final class SiteConfigService
         $content['stories'] = array_slice(is_array($content['stories'] ?? null) ? $content['stories'] : [], 0, 6);
         $content['events'] = is_array($content['events'] ?? null) ? $content['events'] : [];
         $content['card_text_color'] = SanitizerService::cleanColor((string) ($content['card_text_color'] ?? '#2A241B'));
+        $rawCustomColor = trim((string) ($content['custom_text_color'] ?? ''));
+        $content['custom_text_color'] = $rawCustomColor !== '' ? SanitizerService::cleanColor($rawCustomColor) : '';
         $content['card_font_size'] = max(14, min(32, (int) ($content['card_font_size'] ?? 18)));
 
         return $content;

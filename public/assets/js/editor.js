@@ -40,14 +40,25 @@
         return ch ? ch.toLocaleUpperCase('vi-VN') : fallback;
     }
 
-    function syncCoupleIdentity(field, value, sourceEl) {
-        if (field !== 'groom_name' && field !== 'bride_name') return;
-        const isGroom = field === 'groom_name';
-        const initial = extractInitial(value, isGroom ? 'Đ' : 'A');
-        const monoSel = isGroom ? '[data-mono-groom]' : '[data-mono-bride]';
-        document.querySelectorAll(monoSel).forEach((node) => {
-            node.textContent = initial;
-        });
+    function syncMirroredFields(field, value, sourceEl) {
+        if (field === 'groom_name' || field === 'bride_name') {
+            const isGroom = field === 'groom_name';
+            const initial = extractInitial(value, isGroom ? 'Đ' : 'A');
+            const monoSel = isGroom ? '[data-mono-groom]' : '[data-mono-bride]';
+            document.querySelectorAll(monoSel).forEach((node) => {
+                node.textContent = initial;
+            });
+        }
+        if (field === 'wedding_lunar_text') {
+            document.querySelectorAll('[data-wedding-lunar-display]').forEach((node) => {
+                if (node === sourceEl || node === document.activeElement) return;
+                node.textContent = value;
+            });
+            const lunarInput = document.getElementById('editor-wedding-lunar');
+            if (lunarInput && lunarInput !== document.activeElement) {
+                lunarInput.value = value;
+            }
+        }
         document.querySelectorAll(`[data-inline-field="${field}"], [data-mirror-field="${field}"]`).forEach((node) => {
             if (node === sourceEl || node === document.activeElement) return;
             node.textContent = value;
@@ -63,7 +74,7 @@
         const commit = async () => {
             clearTimeout(timer);
             const updated = el.textContent.trim();
-            syncCoupleIdentity(fieldName, updated, el);
+            syncMirroredFields(fieldName, updated, el);
             if (updated === lastSaved) return;
             const fd = new FormData();
             fd.append('field', fieldName);
@@ -71,18 +82,18 @@
             const res = await window.IC.postForm('/admin/content/inline', fd);
             if (res.ok) {
                 lastSaved = res.value !== undefined ? String(res.value) : updated;
-                syncCoupleIdentity(fieldName, lastSaved, el);
+                syncMirroredFields(fieldName, lastSaved, el);
                 markUnpublished(Boolean(res.unpublished));
                 window.IC.showToast('Đã tự động lưu vào bản nháp.');
             } else {
                 el.textContent = lastSaved;
-                syncCoupleIdentity(fieldName, lastSaved, el);
+                syncMirroredFields(fieldName, lastSaved, el);
                 window.IC.showToast(res.error || 'Không thể lưu nội dung.');
             }
         };
 
         el.addEventListener('input', () => {
-            syncCoupleIdentity(fieldName, el.textContent.trim(), el);
+            syncMirroredFields(fieldName, el.textContent.trim(), el);
             clearTimeout(timer);
             timer = setTimeout(commit, 800);
         });
@@ -108,7 +119,6 @@
     }
 
     // 3. Chọn giao diện trực tiếp — hỏi xác nhận trước khi đổi hiệu ứng rơi đi kèm (BR-02.2)
-    const effectSelect = document.getElementById('editor-effect-select');
     document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
         btn.addEventListener('click', async () => {
             const theme = btn.getAttribute('data-theme-pick') || '';
@@ -120,7 +130,8 @@
             document.querySelectorAll('[data-theme-pick]').forEach((b) => b.classList.toggle('is-active', b === btn));
 
             const patch = { theme };
-            const currentEffect = effectSelect ? effectSelect.value : 'none';
+            const fxCanvas = document.getElementById('ic-fx-canvas');
+            const currentEffect = fxCanvas ? (fxCanvas.getAttribute('data-effect') || 'none') : 'none';
             if (defaultEffect !== currentEffect) {
                 const applyFx = window.confirm(
                     `Chủ đề "${themeName}" gợi ý hiệu ứng nền phù hợp. Bạn có muốn đổi sang hiệu ứng gợi ý không? (Bấm Hủy để giữ hiệu ứng hiện tại)`
@@ -128,7 +139,9 @@
                 if (applyFx) {
                     patch.effect = defaultEffect;
                     if (window.ICFx) window.ICFx.setEffect(defaultEffect);
-                    if (effectSelect) effectSelect.value = defaultEffect;
+                    document.querySelectorAll('[data-fx-chip]').forEach((c) => {
+                        c.classList.toggle('is-active', c.getAttribute('data-fx-chip') === defaultEffect);
+                    });
                 }
             }
 
@@ -141,52 +154,140 @@
         });
     });
 
-    // 4. Hiệu ứng rơi, kiểu thiệp mở đầu, màu chữ & cỡ chữ thiệp bìa
-    if (effectSelect) {
-        effectSelect.addEventListener('change', async () => {
-            const eff = effectSelect.value;
-            if (window.ICFx) window.ICFx.setEffect(eff);
-            document.querySelectorAll('[data-fx-chip]').forEach((c) => {
-                c.classList.toggle('is-active', c.getAttribute('data-fx-chip') === eff);
-            });
-            await saveAppearance({ effect: eff });
-        });
-    }
-
+    // 4. Chọn kiểu thiệp mở đầu (mở xem trước ngay lập tức), màu chữ và cỡ chữ toàn trang + thiệp mời
+    const mainRoot = document.getElementById('dau-trang');
     const cardSelect = document.getElementById('editor-card-select');
     if (cardSelect) {
         cardSelect.addEventListener('change', async () => {
+            const pickedStyle = cardSelect.value;
+            await saveAppearance({ card_style: pickedStyle });
+            try {
+                const resp = await fetch('/admin/content/card-preview?card_style=' + encodeURIComponent(pickedStyle), {
+                    credentials: 'same-origin',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                });
+                const data = await resp.json();
+                if (data && data.ok && data.html) {
+                    const tmp = document.createElement('div');
+                    tmp.innerHTML = data.html.trim();
+                    const freshOverlay = tmp.querySelector('[data-invite-overlay]');
+                    if (freshOverlay) {
+                        const existing = document.querySelector('[data-invite-overlay]');
+                        if (existing) {
+                            existing.replaceWith(freshOverlay);
+                        } else {
+                            const fx = document.getElementById('ic-fx-canvas');
+                            if (fx && fx.parentNode) {
+                                fx.parentNode.insertBefore(freshOverlay, fx.nextSibling);
+                            } else {
+                                document.body.prepend(freshOverlay);
+                            }
+                        }
+                        if (window.ICInviteCard && typeof window.ICInviteCard.rebind === 'function') {
+                            window.ICInviteCard.rebind(true);
+                        }
+                        return;
+                    }
+                }
+            } catch (_) {
+                // Dự phòng: cập nhật class tại chỗ và mở lớp thiệp hiện có
+            }
             const overlay = document.querySelector('[data-invite-overlay]');
             if (overlay) {
-                overlay.className = 'invite-overlay style-' + cardSelect.value + (overlay.classList.contains('is-dismissed') ? ' is-dismissed' : '');
+                overlay.className = 'invite-overlay style-' + pickedStyle;
+                if (window.ICInviteCard) window.ICInviteCard.reopen();
             }
-            await saveAppearance({ card_style: cardSelect.value });
         });
     }
 
     const cardColorInput = document.getElementById('editor-card-color');
+    const cardColorResetBtn = document.getElementById('editor-color-reset');
+
+    function applyTextColor(color) {
+        if (mainRoot) {
+            if (color) {
+                mainRoot.style.setProperty('--user-text-color', color);
+                mainRoot.classList.add('has-custom-text-color');
+            } else {
+                mainRoot.style.removeProperty('--user-text-color');
+                mainRoot.classList.remove('has-custom-text-color');
+            }
+        }
+        const overlay = document.querySelector('[data-invite-overlay]');
+        const env = document.querySelector('[data-invite-envelope]');
+        if (overlay) overlay.classList.toggle('has-custom-card-color', Boolean(color));
+        if (env) {
+            if (color) env.style.setProperty('--card-text-color', color);
+            else env.style.removeProperty('--card-text-color');
+        }
+        if (cardColorResetBtn) cardColorResetBtn.hidden = !color;
+    }
+
     if (cardColorInput) {
+        cardColorInput.addEventListener('input', () => {
+            applyTextColor(cardColorInput.value);
+        });
         cardColorInput.addEventListener('change', async () => {
-            const env = document.querySelector('[data-invite-envelope]');
-            if (env) env.style.setProperty('--card-text-color', cardColorInput.value);
+            applyTextColor(cardColorInput.value);
             await saveAppearance({ card_text_color: cardColorInput.value });
         });
     }
 
-    const cardSizeInput = document.getElementById('editor-card-size');
-    if (cardSizeInput) {
-        cardSizeInput.addEventListener('change', async () => {
-            const val = Math.max(14, Math.min(32, parseInt(cardSizeInput.value, 10) || 18));
-            cardSizeInput.value = String(val);
-            const env = document.querySelector('[data-invite-envelope]');
-            if (env) env.style.setProperty('--card-font-size', val + 'px');
-            await saveAppearance({ card_font_size: val });
+    if (cardColorResetBtn) {
+        cardColorResetBtn.addEventListener('click', async () => {
+            applyTextColor('');
+            await saveAppearance({ card_text_color_reset: '1' });
         });
     }
 
-    // 5. Bật/Tắt 8 khối nội dung chuẩn (FR-02) từ hộp chọn gọn trên thanh công cụ đáy
+    const cardSizeInput = document.getElementById('editor-card-size');
+    function applyFontSize(val) {
+        const clamped = Math.max(14, Math.min(32, parseInt(val, 10) || 18));
+        const scale = (clamped / 18).toFixed(4);
+        if (mainRoot) {
+            mainRoot.style.setProperty('--user-font-scale', scale);
+            mainRoot.classList.toggle('has-custom-font-size', clamped !== 18);
+        }
+        const env = document.querySelector('[data-invite-envelope]');
+        if (env) {
+            env.style.setProperty('--card-font-size', clamped + 'px');
+            env.style.setProperty('--card-font-scale', scale);
+        }
+        return clamped;
+    }
+
+    if (cardSizeInput) {
+        let sizeTimer = 0;
+        cardSizeInput.addEventListener('input', () => {
+            const raw = parseInt(cardSizeInput.value, 10);
+            if (!Number.isNaN(raw) && raw >= 14 && raw <= 32) {
+                applyFontSize(raw);
+                clearTimeout(sizeTimer);
+                sizeTimer = setTimeout(() => {
+                    saveAppearance({ card_font_size: raw });
+                }, 450);
+            }
+        });
+        cardSizeInput.addEventListener('change', async () => {
+            clearTimeout(sizeTimer);
+            const clamped = applyFontSize(cardSizeInput.value);
+            cardSizeInput.value = String(clamped);
+            await saveAppearance({ card_font_size: clamped });
+        });
+    }
+
+    // 5. Bật/Tắt 8 khối nội dung chuẩn (FR-02) — ẩn/hiện đồng bộ toàn bộ các section & link điều hướng
     const blocksToggle = document.querySelector('[data-blocks-popover-toggle]');
     const blocksPopover = document.querySelector('[data-blocks-popover]');
+    const blocksCountEl = document.querySelector('[data-blocks-count]');
+
+    function updateBlocksCounter() {
+        if (!blocksCountEl) return;
+        const all = Array.from(document.querySelectorAll('[data-block-toggle]'));
+        const checked = all.filter((cb) => cb.checked).length;
+        blocksCountEl.textContent = `${checked}/${all.length}`;
+    }
+
     if (blocksToggle && blocksPopover) {
         blocksToggle.addEventListener('click', (event) => {
             event.stopPropagation();
@@ -206,26 +307,127 @@
         checkbox.addEventListener('change', async () => {
             const block = checkbox.getAttribute('data-block-toggle') || '';
             const visible = checkbox.checked;
-            const section = document.querySelector(`[data-block-section="${block}"]`);
-            const hint = document.querySelector(`[data-block-hint="${block}"]`);
-            if (section) section.classList.toggle('is-section-hidden-guest', !visible);
-            if (hint) {
-                hint.textContent = visible
-                    ? 'Khối đang bật trong bản nháp.'
-                    : 'Khối đang tắt — khách mời sẽ không thấy sau khi xuất bản.';
-            }
+            document.querySelectorAll(`[data-block-section="${block}"]`).forEach((section) => {
+                section.classList.toggle('is-section-hidden-guest', !visible);
+            });
+            document.querySelectorAll(`[data-nav-block="${block}"]`).forEach((navLink) => {
+                navLink.classList.toggle('is-section-hidden-guest', !visible);
+            });
+            updateBlocksCounter();
+
             const fd = new FormData();
             fd.append('block', block);
             fd.append('visible', visible ? '1' : '0');
             const res = await window.IC.postForm('/admin/content/blocks', fd);
             if (res.ok) {
                 markUnpublished(Boolean(res.unpublished));
-                window.IC.showToast('Đã cập nhật trạng thái hiển thị khối.');
+                window.IC.showToast(visible ? 'Đã hiển thị khối trên trang cưới.' : 'Đã ẩn khối khỏi trang cưới.');
             } else {
+                checkbox.checked = !visible;
+                document.querySelectorAll(`[data-block-section="${block}"]`).forEach((section) => {
+                    section.classList.toggle('is-section-hidden-guest', visible);
+                });
+                document.querySelectorAll(`[data-nav-block="${block}"]`).forEach((navLink) => {
+                    navLink.classList.toggle('is-section-hidden-guest', visible);
+                });
+                updateBlocksCounter();
                 window.IC.showToast(res.error || 'Không thể cập nhật khối nội dung.');
             }
         });
     });
+
+    // 5b. Chỉnh sửa trực tiếp Ngày giờ cưới, Âm lịch & Đồng hồ đếm ngược khi bấm vào ngày giờ hoặc đồng hồ
+    const dtModal = document.getElementById('ic-datetime-modal');
+    const dtForm = document.getElementById('editor-datetime-form');
+    const dtDateInput = document.getElementById('editor-wedding-date');
+    const dtTimeInput = document.getElementById('editor-wedding-time');
+    const dtLunarInput = document.getElementById('editor-wedding-lunar');
+
+    function openDatetimeModal() {
+        if (!dtModal) return;
+        dtModal.hidden = false;
+        if (dtDateInput) dtDateInput.focus();
+    }
+
+    function closeDatetimeModal() {
+        if (!dtModal) return;
+        dtModal.hidden = true;
+    }
+
+    document.addEventListener('click', (event) => {
+        if (event.target.closest('[contenteditable="true"]')) return;
+        const trigger = event.target.closest('[data-open-datetime-picker]');
+        if (trigger && dtModal) {
+            event.preventDefault();
+            openDatetimeModal();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (dtModal && !dtModal.hidden && event.key === 'Escape') {
+            closeDatetimeModal();
+            return;
+        }
+        if ((event.key === 'Enter' || event.key === ' ') && document.activeElement?.matches('[data-open-datetime-picker]')) {
+            if (document.activeElement.matches('[contenteditable="true"]')) return;
+            event.preventDefault();
+            openDatetimeModal();
+        }
+    });
+
+    if (dtModal) {
+        dtModal.addEventListener('click', (event) => {
+            if (event.target === dtModal || event.target.closest('[data-dt-close]')) {
+                closeDatetimeModal();
+            }
+        });
+    }
+
+    if (dtForm) {
+        dtForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const fd = new FormData(dtForm);
+            const res = await window.IC.postForm('/admin/content/datetime', fd);
+            if (!res.ok) {
+                window.IC.showToast(res.error || 'Không thể cập nhật ngày giờ cưới.');
+                return;
+            }
+
+            const heroText = `${res.weekday}, ${res.slash_date} · ${res.wedding_time}`;
+            document.querySelectorAll('[data-wedding-datetime-display]').forEach((el) => {
+                el.textContent = el.getAttribute('data-dt-wrap') === 'tilde'
+                    ? `~ ${heroText} ~`
+                    : heroText;
+            });
+            document.querySelectorAll('[data-ceremony-weekday]').forEach((el) => {
+                el.textContent = `${res.weekday} · ${res.wedding_time}`;
+            });
+            document.querySelectorAll('[data-cal-day]').forEach((el) => {
+                el.textContent = res.day;
+            });
+            document.querySelectorAll('[data-cal-month]').forEach((el) => {
+                el.textContent = res.month;
+            });
+            document.querySelectorAll('[data-cal-year]').forEach((el) => {
+                el.textContent = res.year;
+            });
+            document.querySelectorAll('[data-formatted-date]').forEach((el) => {
+                el.textContent = res.formatted_date;
+            });
+            document.querySelectorAll('[data-wedding-lunar-display]').forEach((el) => {
+                el.textContent = res.lunar_text;
+            });
+            if (dtLunarInput && !dtLunarInput.value.trim()) {
+                dtLunarInput.placeholder = res.lunar_text;
+            }
+            if (window.ICCountdown && typeof window.ICCountdown.setTarget === 'function') {
+                window.ICCountdown.setTarget(res.countdown_iso);
+            }
+            markUnpublished(Boolean(res.unpublished));
+            closeDatetimeModal();
+            window.IC.showToast('Đã cập nhật ngày giờ cưới, âm lịch và bộ đếm ngược.');
+        });
+    }
 
     // 6. Đổi ảnh và căn chỉnh tọa độ x, y + phóng to zoom (1.0x - 3.0x) theo AC-02.3
     const slotInput = document.getElementById('editor-slot-input');
@@ -673,7 +875,7 @@
         });
     }
 
-    // 10. Hộp thoại Gửi cho khách & Widget tiến độ 7 bước (FR-01)
+    // 10. Hộp thoại Gửi cho khách (Nút Việc cần làm, Hiệu ứng, Nhạc nền & Tải MP3 đã được gom gọn vào cụm icon bên phải)
     const shareOpenBtn = document.getElementById('editor-open-share');
     const shareModal = document.getElementById('ic-share-modal');
     if (shareOpenBtn && shareModal) {
@@ -684,66 +886,6 @@
         shareModal.addEventListener('click', (event) => {
             if (event.target === shareModal || event.target.closest('[data-share-close]')) {
                 shareModal.hidden = true;
-            }
-        });
-    }
-
-    const onboardToggle = document.getElementById('onboarding-float-toggle');
-    const onboardBody = document.getElementById('onboarding-float-body');
-    if (onboardToggle && onboardBody) {
-        onboardToggle.addEventListener('click', () => {
-            onboardBody.hidden = !onboardBody.hidden;
-        });
-    }
-
-    // 11. Chọn giai điệu nhạc nền & tải tệp MP3 trực tiếp từ thanh chỉnh sửa
-    const musicSelect = document.getElementById('editor-music-select');
-    if (musicSelect) {
-        musicSelect.addEventListener('change', async () => {
-            const val = musicSelect.value;
-            const fd = new FormData();
-            fd.append('music_preset', val);
-            const res = await window.IC.postForm('/admin/content/music', fd);
-            if (res.ok) {
-                if (window.ICMusic) {
-                    window.ICMusic.setPreset(val, false);
-                    if (val !== 'off') window.ICMusic.start();
-                }
-                markUnpublished(Boolean(res.unpublished));
-                window.IC.showToast('Đã cập nhật giai điệu nhạc nền.');
-            } else {
-                window.IC.showToast(res.error || 'Không thể cập nhật nhạc nền.');
-            }
-        });
-    }
-
-    const musicUploadBtn = document.getElementById('editor-music-upload-btn');
-    const musicFileInput = document.getElementById('editor-music-input');
-    if (musicUploadBtn && musicFileInput) {
-        musicUploadBtn.addEventListener('click', () => {
-            const libTrigger = document.querySelector('[data-music-upload-trigger]');
-            if (libTrigger) {
-                libTrigger.click();
-                return;
-            }
-            musicFileInput.value = '';
-            musicFileInput.click();
-        });
-        musicFileInput.addEventListener('change', async () => {
-            if (!musicFileInput.files || !musicFileInput.files[0]) return;
-            const fd = new FormData();
-            fd.append('music', musicFileInput.files[0]);
-            window.IC.showToast('Đang tải tệp nhạc nền lên...');
-            const res = await window.IC.postForm('/admin/content/music', fd);
-            musicFileInput.value = '';
-            if (res.ok && res.url) {
-                if (window.ICMusic) {
-                    window.ICMusic.setCustomSource(res.url, res.title || 'Nhạc nền', res.music_preset || '');
-                    window.ICMusic.start();
-                }
-                window.IC.showToast(res.message || 'Đã kích hoạt tệp nhạc nền mới.');
-            } else {
-                window.IC.showToast(res.error || 'Tải tệp nhạc thất bại.');
             }
         });
     }

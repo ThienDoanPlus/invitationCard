@@ -94,6 +94,8 @@ $router->post('/admin/logout', [AuthController::class, 'logout']);
 $router->get('/admin', [DashboardController::class, 'index']);
 $router->any('/admin/onboarding', [OnboardingController::class, 'index']);
 $router->post('/admin/content/inline', [ContentController::class, 'inlineSave']);
+$router->post('/admin/content/datetime', [ContentController::class, 'saveDateTime']);
+$router->get('/admin/content/card-preview', [ContentController::class, 'cardPreview']);
 $router->post('/admin/content/appearance', [ContentController::class, 'updateAppearance']);
 $router->post('/admin/content/blocks', [ContentController::class, 'updateBlock']);
 $router->post('/admin/content/publish', [ContentController::class, 'publish']);
