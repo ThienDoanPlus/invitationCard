@@ -166,16 +166,11 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
                     </ul>
                     <a href="/admin/onboarding" class="btn btn-outline btn-sm"><?= $e($lang->t('home.feat1_cta')) ?></a>
                 </div>
-                <div class="lp-feature-visual lp-card">
-                    <p class="lp-mock-tag"><?= $e($lang->t('home.feat1_kicker')) ?></p>
-                    <div class="lp-mock-editable">invitationCard</div>
-                    <div class="lp-mock-steps">
-                        <span>[OK] 01</span>
-                        <span>[OK] 02</span>
-                        <span>[OK] 03</span>
-                        <span>[OK] 04</span>
-                    </div>
-                </div>
+                <figure class="lp-feature-visual lp-visual-card">
+                    <img src="<?= $e($asset('assets/img/landing/feat-editor.svg')) ?>"
+                         alt="<?= $e($lang->t('home.feat1_title')) ?>"
+                         loading="lazy">
+                </figure>
             </div>
 
             <div class="lp-feature-row lp-feature-row--reverse">
@@ -190,15 +185,11 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
                     </ul>
                     <a href="/admin/guests" class="btn btn-outline btn-sm"><?= $e($lang->t('home.feat2_cta')) ?></a>
                 </div>
-                <div class="lp-feature-visual lp-card">
-                    <p class="lp-mock-tag">RSVP</p>
-                    <div class="lp-mock-kpi-grid">
-                        <div><strong>18</strong><span>Roles</span></div>
-                        <div><strong>20</strong><span>3D Cards</span></div>
-                        <div><strong>6</strong><span>Languages</span></div>
-                        <div><strong>.xlsx</strong><span>Excel</span></div>
-                    </div>
-                </div>
+                <figure class="lp-feature-visual lp-visual-card">
+                    <img src="<?= $e($asset('assets/img/landing/feat-rsvp.svg')) ?>"
+                         alt="<?= $e($lang->t('home.feat2_title')) ?>"
+                         loading="lazy">
+                </figure>
             </div>
 
             <div class="lp-feature-row">
@@ -207,11 +198,11 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
                     <h2><?= $e($lang->t('home.feat3_title')) ?></h2>
                     <p class="lp-lead"><?= $e($lang->t('home.feat3_lead')) ?></p>
                 </div>
-                <div class="lp-feature-visual lp-card lp-notice-box">
-                    <p class="lp-mock-tag">Docker / PHP 8</p>
-                    <p><?= $e($lang->t('home.deploy_sub')) ?></p>
-                    <div class="lp-url-preview">https://your-wedding.example.vn/guest-name</div>
-                </div>
+                <figure class="lp-feature-visual lp-visual-card">
+                    <img src="<?= $e($asset('assets/img/landing/feat-mobile.svg')) ?>"
+                         alt="<?= $e($lang->t('home.feat3_title')) ?>"
+                         loading="lazy">
+                </figure>
             </div>
         </div>
     </section>
@@ -223,20 +214,32 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
                 <h2><?= $e($lang->t('home.howto_title')) ?></h2>
             </div>
             <div class="lp-steps-3">
-                <article class="lp-card lp-step-card">
-                    <span class="lp-step-num">01</span>
-                    <h3><?= $e($lang->t('home.step1_title')) ?></h3>
-                    <p><?= $e($lang->t('home.step1_body')) ?></p>
+                <article class="lp-card lp-step-card lp-step-card--visual">
+                    <div class="lp-media-frame">
+                        <img src="<?= $e($asset('assets/img/landing/step-01.svg')) ?>" alt="<?= $e($lang->t('home.step1_title')) ?>" loading="lazy">
+                    </div>
+                    <div class="lp-visual-card-body">
+                        <h3><?= $e($lang->t('home.step1_title')) ?></h3>
+                        <p><?= $e($lang->t('home.step1_body')) ?></p>
+                    </div>
                 </article>
-                <article class="lp-card lp-step-card">
-                    <span class="lp-step-num">02</span>
-                    <h3><?= $e($lang->t('home.step2_title')) ?></h3>
-                    <p><?= $e($lang->t('home.step2_body')) ?></p>
+                <article class="lp-card lp-step-card lp-step-card--visual">
+                    <div class="lp-media-frame">
+                        <img src="<?= $e($asset('assets/img/landing/step-02.svg')) ?>" alt="<?= $e($lang->t('home.step2_title')) ?>" loading="lazy">
+                    </div>
+                    <div class="lp-visual-card-body">
+                        <h3><?= $e($lang->t('home.step2_title')) ?></h3>
+                        <p><?= $e($lang->t('home.step2_body')) ?></p>
+                    </div>
                 </article>
-                <article class="lp-card lp-step-card">
-                    <span class="lp-step-num">03</span>
-                    <h3><?= $e($lang->t('home.step3_title')) ?></h3>
-                    <p><?= $e($lang->t('home.step3_body')) ?></p>
+                <article class="lp-card lp-step-card lp-step-card--visual">
+                    <div class="lp-media-frame">
+                        <img src="<?= $e($asset('assets/img/landing/step-03.svg')) ?>" alt="<?= $e($lang->t('home.step3_title')) ?>" loading="lazy">
+                    </div>
+                    <div class="lp-visual-card-body">
+                        <h3><?= $e($lang->t('home.step3_title')) ?></h3>
+                        <p><?= $e($lang->t('home.step3_body')) ?></p>
+                    </div>
                 </article>
             </div>
         </div>
@@ -250,20 +253,29 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
                 <p class="lp-section-sub"><?= $e($lang->t('home.deploy_sub')) ?></p>
             </div>
             <div class="lp-deploy-grid">
-                <article class="lp-card lp-deploy-card">
-                    <h3>Windows</h3>
-                    <p><code>scripts/run_windows.bat</code></p>
-                    <a href="/admin/onboarding" class="btn btn-outline btn-sm"><?= $e($lang->t('home.feat1_cta')) ?></a>
+                <article class="lp-card lp-deploy-card lp-deploy-card--visual">
+                    <div class="lp-media-frame lp-media-frame--deploy">
+                        <img src="<?= $e($asset('assets/img/landing/deploy-windows.svg')) ?>" alt="Windows — scripts/run_windows.bat" loading="lazy">
+                    </div>
+                    <div class="lp-visual-card-body lp-deploy-card-foot">
+                        <a href="/admin/onboarding" class="btn btn-outline btn-sm btn-block"><?= $e($lang->t('home.feat1_cta')) ?></a>
+                    </div>
                 </article>
-                <article class="lp-card lp-deploy-card">
-                    <h3>macOS / Linux</h3>
-                    <p><code>bash scripts/run_mac.sh</code></p>
-                    <a href="/thiep-cuoi" class="btn btn-outline btn-sm"><?= $e($lang->t('home.sample_btn')) ?></a>
+                <article class="lp-card lp-deploy-card lp-deploy-card--visual">
+                    <div class="lp-media-frame lp-media-frame--deploy">
+                        <img src="<?= $e($asset('assets/img/landing/deploy-macos.svg')) ?>" alt="macOS / Linux — bash scripts/run_mac.sh" loading="lazy">
+                    </div>
+                    <div class="lp-visual-card-body lp-deploy-card-foot">
+                        <a href="/thiep-cuoi" class="btn btn-outline btn-sm btn-block"><?= $e($lang->t('home.sample_btn')) ?></a>
+                    </div>
                 </article>
-                <article class="lp-card lp-deploy-card lp-deploy-card--featured">
-                    <h3>Docker &amp; NAS</h3>
-                    <p><code>docker compose up -d</code></p>
-                    <a href="/admin/login" class="btn btn-primary btn-sm"><?= $e($lang->t('home.login_btn')) ?></a>
+                <article class="lp-card lp-deploy-card lp-deploy-card--visual lp-deploy-card--featured">
+                    <div class="lp-media-frame lp-media-frame--deploy">
+                        <img src="<?= $e($asset('assets/img/landing/deploy-docker.svg')) ?>" alt="Docker &amp; NAS — docker compose up -d" loading="lazy">
+                    </div>
+                    <div class="lp-visual-card-body lp-deploy-card-foot">
+                        <a href="/admin/login" class="btn btn-primary btn-sm btn-block"><?= $e($lang->t('home.login_btn')) ?></a>
+                    </div>
                 </article>
             </div>
         </div>
@@ -276,13 +288,19 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
                 <h2><?= $e($lang->t('home.guide_title')) ?></h2>
             </div>
 
-            <div class="lp-guide-grid">
+            <div class="lp-guide-grid lp-guide-grid--visual">
                 <?php foreach ($guides as $gSlug => $guide): ?>
-                    <a href="/cam-nang/<?= $e($gSlug) ?>" class="lp-card lp-guide-card">
-                        <span class="lp-guide-meta"><?= $e($guide['category']) ?> &middot; <?= $e($guide['read_time']) ?></span>
-                        <h3><?= $e($guide['title']) ?></h3>
-                        <p><?= $e($guide['excerpt']) ?></p>
-                        <span class="lp-guide-more"><?= $e($lang->t('home.guide_read')) ?></span>
+                    <a href="/cam-nang/<?= $e($gSlug) ?>"
+                       class="lp-guide-cover-card"
+                       aria-label="<?= $e($guide['title']) ?>"
+                       title="<?= $e($guide['title']) ?>">
+                        <img src="<?= $e($asset((string) ($guide['image'] ?? 'assets/img/landing/guide-kinh-nghiem.jpg'))) ?>"
+                             alt="<?= $e($guide['title']) ?>"
+                             loading="lazy">
+                        <span class="lp-guide-cover-hover" aria-hidden="true">
+                            <strong><?= $e($guide['title']) ?></strong>
+                            <em><?= $e($lang->t('home.guide_read')) ?></em>
+                        </span>
                     </a>
                 <?php endforeach; ?>
             </div>

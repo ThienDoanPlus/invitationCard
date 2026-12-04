@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-label="Mở trực tiếp trên trình duyệt điện thoại không cần cài ứng dụng">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FCF9F2"/>
+      <stop offset="100%" stop-color="#EDE0CA"/>
+    </linearGradient>
+    <linearGradient id="gold3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#C8A35A"/>
+      <stop offset="100%" stop-color="#9A7634"/>
+    </linearGradient>
+    <linearGradient id="screen3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#F6EBD8"/>
+    </linearGradient>
+    <filter id="sh3" x="-15%" y="-10%" width="130%" height="125%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#221910" flood-opacity="0.16"/>
+    </filter>
+    <filter id="sh3s" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#221910" flood-opacity="0.11"/>
+    </filter>
+  </defs>
+
+  <rect width="640" height="420" rx="18" fill="url(#bg3)"/>
+  <circle cx="520" cy="96" r="105" fill="#E6D2AF" opacity="0.48"/>
+  <circle cx="110" cy="342" r="88" fill="#E4D0AE" opacity="0.38"/>
+
+  <!-- Left info card: Private URL + Tech Stack -->
+  <g filter="url(#sh3s)">
+    <rect x="38" y="64" width="292" height="130" rx="16" fill="#FFFFFF" stroke="#E4D6BE"/>
+    <rect x="58" y="82" width="114" height="22" rx="11" fill="#F8EFE0"/>
+    <text x="115" y="96.5" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#9A7634">DOCKER · PHP 8.3</text>
+    <text x="58" y="128" font-family="Georgia, serif" font-size="16" font-weight="600" fill="#251E16">Mở ngay trên trình duyệt</text>
+    <text x="58" y="148" font-family="system-ui, sans-serif" font-size="10.5" fill="#6F5F4C">Không cần cài app · Không cần tài khoản</text>
+    <rect x="58" y="160" width="252" height="24" rx="7" fill="#241D15"/>
+    <text x="184" y="175.5" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.2" fill="#F3D78F">your-wedding.example.vn/guest-name</text>
+  </g>
+
+  <!-- Left bottom QR card -->
+  <g filter="url(#sh3s)">
+    <rect x="38" y="218" width="292" height="138" rx="16" fill="#FFFFFF" stroke="#E4D6BE"/>
+    <!-- Decorative crisp QR graphic -->
+    <rect x="58" y="238" width="96" height="96" rx="10" fill="#FAF6ED" stroke="#DEC8A3"/>
+    <g fill="#251E16">
+      <rect x="68" y="248" width="24" height="24" rx="3"/>
+      <rect x="73" y="253" width="14" height="14" fill="#FAF6ED"/>
+      <rect x="77" y="257" width="6" height="6"/>
+      <rect x="120" y="248" width="24" height="24" rx="3"/>
+      <rect x="125" y="253" width="14" height="14" fill="#FAF6ED"/>
+      <rect x="129" y="257" width="6" height="6"/>
+      <rect x="68" y="300" width="24" height="24" rx="3"/>
+      <rect x="73" y="305" width="14" height="14" fill="#FAF6ED"/>
+      <rect x="77" y="309" width="6" height="6"/>
+      <rect x="100" y="252" width="10" height="10" rx="2"/>
+      <rect x="100" y="272" width="12" height="12" rx="2" fill="#A88743"/>
+      <rect x="118" y="280" width="10" height="10" rx="2"/>
+      <rect x="132" y="294" width="12" height="12" rx="2"/>
+      <rect x="102" y="304" width="14" height="10" rx="2"/>
+      <rect x="120" y="314" width="22" height="10" rx="2"/>
+    </g>
+    <text x="172" y="264" font-family="Georgia, serif" font-size="15" font-weight="600" fill="#251E16">Quét QR tại tiệc</text>
+    <text x="172" y="284" font-family="system-ui, sans-serif" font-size="10.5" fill="#6F5F4C">Gửi ảnh kỷ niệm</text>
+    <text x="172" y="300" font-family="system-ui, sans-serif" font-size="10.5" fill="#6F5F4C">lên Google Drive</text>
+    <rect x="172" y="312" width="112" height="22" rx="11" fill="#EEF7F1" stroke="#B7DEC4"/>
+    <text x="228" y="326.5" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#1F7A46">100% Toàn quyền</text>
+  </g>
+
+  <!-- Right sleek smartphone mockup -->
+  <g filter="url(#sh3)">
+    <rect x="372" y="28" width="214" height="364" rx="34" fill="#1B1C20" stroke="#47443D" stroke-width="2"/>
+    <rect x="383" y="40" width="192" height="340" rx="25" fill="url(#screen3)"/>
+    <!-- Dynamic island -->
+    <rect x="448" y="49" width="62" height="14" rx="7" fill="#1B1C20"/>
+    <!-- URL bar inside phone -->
+    <rect x="396" y="72" width="166" height="22" rx="11" fill="#FFFFFF" stroke="#E5D7BF"/>
+    <text x="479" y="86" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" fill="#7D6C57">thiep-cuoi · Safari / Zalo</text>
+    <!-- Mini wedding invitation preview inside phone -->
+    <path d="M424 166 C424 128, 448 110, 479 110 C510 110, 534 128, 534 166 V226 H424 Z" fill="#E5D2B2" stroke="#C59F57" stroke-width="1.4"/>
+    <circle cx="468" cy="160" r="10" fill="#FFFDF8" opacity="0.9"/>
+    <path d="M452 226 C452 196, 460 176, 468 176 C476 176, 484 196, 484 226 Z" fill="#3B3126" opacity="0.72"/>
+    <circle cx="492" cy="164" r="9" fill="#FFFDF8" opacity="0.95"/>
+    <path d="M476 226 C478 198, 484 180, 492 180 C502 180, 512 200, 516 226 Z" fill="#FFFFFF" opacity="0.95"/>
+
+    <text x="479" y="248" text-anchor="middle" font-family="Georgia, serif" font-size="9" letter-spacing="1.8" fill="#9A7634">LỄ THÀNH HÔN</text>
+    <text x="479" y="272" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="18" font-weight="600" fill="#251E16">Đoan &amp; Tuyết Anh</text>
+    <text x="479" y="290" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#756553">20 · 12 · 2026</text>
+
+    <!-- CTA buttons inside phone -->
+    <rect x="408" y="306" width="142" height="28" rx="14" fill="url(#gold3)"/>
+    <text x="479" y="323.5" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#FFFFFF">Xác Nhận Tham Dự</text>
+    <rect x="408" y="342" width="142" height="24" rx="12" fill="#FFFFFF" stroke="#D7C19C"/>
+    <text x="479" y="357.5" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" fill="#7A654B">Mở Thiệp Mời 3D</text>
+  </g>
+</svg>

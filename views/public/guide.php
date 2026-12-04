@@ -33,6 +33,12 @@
             <h1 class="lp-article-title"><?= $e($article['title']) ?></h1>
             <p class="lp-lead"><?= $e($article['excerpt']) ?></p>
 
+            <?php if (!empty($article['image'])): ?>
+                <figure class="lp-article-cover">
+                    <img src="<?= $e($asset((string) $article['image'])) ?>" alt="<?= $e($article['title']) ?>">
+                </figure>
+            <?php endif; ?>
+
             <div class="lp-card lp-article-body">
                 <?php foreach ($article['sections'] as $sec): ?>
                     <h2><?= $e($sec['heading']) ?></h2>
@@ -50,13 +56,19 @@
                 <h1><?= $e($lang->t('home.guide_title')) ?></h1>
                 <p class="lp-section-sub"><?= $e($lang->t('home.footer_desc')) ?></p>
             </div>
-            <div class="lp-guide-grid">
+            <div class="lp-guide-grid lp-guide-grid--visual">
                 <?php foreach ($guides as $gSlug => $guide): ?>
-                    <a href="/cam-nang/<?= $e($gSlug) ?>" class="lp-card lp-guide-card">
-                        <span class="lp-guide-meta"><?= $e($guide['category']) ?> &middot; <?= $e($guide['read_time']) ?></span>
-                        <h3><?= $e($guide['title']) ?></h3>
-                        <p><?= $e($guide['excerpt']) ?></p>
-                        <span class="lp-guide-more"><?= $e($lang->t('home.guide_read')) ?></span>
+                    <a href="/cam-nang/<?= $e($gSlug) ?>"
+                       class="lp-guide-cover-card"
+                       aria-label="<?= $e($guide['title']) ?>"
+                       title="<?= $e($guide['title']) ?>">
+                        <img src="<?= $e($asset((string) ($guide['image'] ?? 'assets/img/landing/guide-kinh-nghiem.jpg'))) ?>"
+                             alt="<?= $e($guide['title']) ?>"
+                             loading="lazy">
+                        <span class="lp-guide-cover-hover" aria-hidden="true">
+                            <strong><?= $e($guide['title']) ?></strong>
+                            <em><?= $e($lang->t('home.guide_read')) ?></em>
+                        </span>
                     </a>
                 <?php endforeach; ?>
             </div>

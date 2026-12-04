@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280" role="img" aria-label="Bước 03: Xuất bản và gửi link">
+  <defs>
+    <linearGradient id="s3bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FCF9F2"/>
+      <stop offset="100%" stop-color="#EEE0C7"/>
+    </linearGradient>
+    <linearGradient id="s3gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#C8A258"/>
+      <stop offset="100%" stop-color="#9A7532"/>
+    </linearGradient>
+    <filter id="s3sh" x="-12%" y="-12%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#251E16" flood-opacity="0.11"/>
+    </filter>
+  </defs>
+  <rect width="480" height="280" fill="url(#s3bg)"/>
+  <circle cx="418" cy="56" r="72" fill="#E6D2AE" opacity="0.45"/>
+
+  <!-- Left: Share link & Zalo/Facebook chips -->
+  <g filter="url(#s3sh)">
+    <rect x="44" y="64" width="236" height="172" rx="14" fill="#FFFFFF" stroke="#E4D4BA"/>
+    <rect x="64" y="84" width="114" height="24" rx="12" fill="#EEF7F1" stroke="#B7DEC4"/>
+    <text x="121" y="99.5" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#1F7A46">ĐÃ XUẤT BẢN</text>
+    <text x="64" y="130" font-family="Georgia, serif" font-size="14.5" font-weight="600" fill="#251E16">Link riêng từng khách</text>
+    <rect x="64" y="142" width="196" height="28" rx="8" fill="#241D15"/>
+    <text x="162" y="160" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#F3D78F">/co-chu-lan-hung</text>
+    <rect x="64" y="182" width="90" height="30" rx="15" fill="#1D6FE2"/>
+    <text x="109" y="201" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF">Gửi Zalo</text>
+    <rect x="164" y="182" width="96" height="30" rx="15" fill="url(#s3gold)"/>
+    <text x="212" y="201" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF">In thẻ QR</text>
+  </g>
+
+  <!-- Right: Table QR acrylic stand -->
+  <g filter="url(#s3sh)" transform="rotate(3 364 148)">
+    <rect x="298" y="42" width="136" height="196" rx="14" fill="#FFFDF8" stroke="#D5BC91" stroke-width="1.6"/>
+    <rect x="306" y="50" width="120" height="180" rx="9" fill="none" stroke="#E7D8BE" stroke-width="1"/>
+    <text x="366" y="76" text-anchor="middle" font-family="Georgia, serif" font-size="9.5" letter-spacing="1.6" fill="#9A7532">GỬI ẢNH KỶ NIỆM</text>
+    <!-- Mini QR -->
+    <rect x="328" y="88" width="76" height="76" rx="8" fill="#FAF6ED" stroke="#DEC8A3"/>
+    <g fill="#251E16">
+      <rect x="336" y="96" width="18" height="18" rx="2"/>
+      <rect x="340" y="100" width="10" height="10" fill="#FAF6ED"/>
+      <rect x="343" y="103" width="4" height="4"/>
+      <rect x="378" y="96" width="18" height="18" rx="2"/>
+      <rect x="382" y="100" width="10" height="10" fill="#FAF6ED"/>
+      <rect x="385" y="103" width="4" height="4"/>
+      <rect x="336" y="138" width="18" height="18" rx="2"/>
+      <rect x="340" y="142" width="10" height="10" fill="#FAF6ED"/>
+      <rect x="343" y="145" width="4" height="4"/>
+      <rect x="360" y="118" width="12" height="12" rx="2" fill="#A88743"/>
+      <rect x="376" y="132" width="10" height="10" rx="2"/>
+      <rect x="360" y="144" width="14" height="10" rx="2"/>
+      <rect x="382" y="146" width="12" height="10" rx="2"/>
+    </g>
+    <text x="366" y="188" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#251E16">Đoan &amp; Tuyết Anh</text>
+    <text x="366" y="206" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" fill="#8A7B67">Quét mã ngay tại bàn tiệc</text>
+  </g>
+
+  <!-- Step badge -->
+  <rect x="24" y="20" width="44" height="28" rx="14" fill="url(#s3gold)"/>
+  <text x="46" y="38.5" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-weight="700" fill="#FFFFFF">03</text>
+</svg>

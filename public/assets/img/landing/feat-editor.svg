@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-label="Chỉnh sửa trực tiếp thiệp cưới invitationCard">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FCF9F2"/>
+      <stop offset="100%" stop-color="#F2E7D3"/>
+    </linearGradient>
+    <linearGradient id="gold1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#C6A156"/>
+      <stop offset="100%" stop-color="#9A7634"/>
+    </linearGradient>
+    <linearGradient id="photo1" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#E7D7BE"/>
+      <stop offset="55%" stop-color="#D7BE98"/>
+      <stop offset="100%" stop-color="#B99463"/>
+    </linearGradient>
+    <filter id="sh1" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#2A1F14" flood-opacity="0.11"/>
+    </filter>
+    <filter id="sh1s" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#2A1F14" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <rect width="640" height="420" rx="18" fill="url(#bg1)"/>
+  <circle cx="565" cy="68" r="92" fill="#E9D8B8" opacity="0.45"/>
+  <circle cx="64" cy="360" r="80" fill="#E3D2B4" opacity="0.35"/>
+
+  <!-- Botanical corner sprig -->
+  <g stroke="#B89758" stroke-width="1.4" fill="none" opacity="0.45">
+    <path d="M26 96 C46 72, 66 54, 102 32"/>
+    <path d="M44 78 C32 68, 30 56, 36 46 C46 54, 48 68, 44 78 Z" fill="#C9A868" opacity="0.22"/>
+    <path d="M64 60 C56 48, 58 36, 66 28 C74 38, 72 50, 64 60 Z" fill="#C9A868" opacity="0.22"/>
+    <path d="M58 66 C72 64, 84 58, 92 48 C78 48, 66 54, 58 66 Z" fill="#C9A868" opacity="0.22"/>
+  </g>
+
+  <!-- Main studio browser window -->
+  <g filter="url(#sh1)">
+    <rect x="44" y="36" width="470" height="314" rx="16" fill="#FFFFFF" stroke="#E5D8C1" stroke-width="1.2"/>
+    <!-- Window bar -->
+    <path d="M44 52 C44 43 51 36 60 36 H498 C507 36 514 43 514 52 V72 H44 Z" fill="#F8F3E9"/>
+    <circle cx="68" cy="54" r="5" fill="#DFB8B2"/>
+    <circle cx="86" cy="54" r="5" fill="#E7D09B"/>
+    <circle cx="104" cy="54" r="5" fill="#B5D3BF"/>
+    <rect x="176" y="45" width="206" height="18" rx="9" fill="#FFFFFF" stroke="#E5D8C1" stroke-width="1"/>
+    <text x="279" y="57.5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" fill="#7B6B56">invitationCard · Studio</text>
+  </g>
+
+  <!-- Arched wedding photo preview inside browser -->
+  <path d="M78 164 C78 118, 114 96, 152 96 C190 96, 226 118, 226 164 V274 H78 Z" fill="url(#photo1)"/>
+  <path d="M84 166 C84 124, 116 104, 152 104 C188 104, 220 124, 220 166 V268 H84 Z" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity="0.8"/>
+  <!-- Stylized couple silhouette in arch -->
+  <circle cx="138" cy="176" r="14" fill="#FAF6EE" opacity="0.88"/>
+  <path d="M116 268 C116 226, 126 198, 138 198 C150 198, 160 226, 160 268 Z" fill="#3B3126" opacity="0.72"/>
+  <circle cx="168" cy="182" r="12.5" fill="#FAF6EE" opacity="0.92"/>
+  <path d="M146 268 C150 228, 158 202, 168 202 C180 202, 194 232, 200 268 Z" fill="#FFFFFF" opacity="0.92"/>
+  <!-- Crop corner handles -->
+  <rect x="74" y="92" width="8" height="8" rx="2" fill="#A88743"/>
+  <rect x="222" y="92" width="8" height="8" rx="2" fill="#A88743"/>
+  <rect x="74" y="270" width="8" height="8" rx="2" fill="#A88743"/>
+  <rect x="222" y="270" width="8" height="8" rx="2" fill="#A88743"/>
+
+  <!-- Inline editable couple names card -->
+  <rect x="252" y="102" width="234" height="62" rx="12" fill="#FCF9F2" stroke="#A88743" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <text x="369" y="124" text-anchor="middle" font-family="Georgia, serif" font-size="11" letter-spacing="2.2" fill="#9A7634">TRÂN TRỌNG KÍNH MỜI</text>
+  <text x="369" y="149" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" font-weight="600" fill="#251E16">Thiện Đoan &amp; Tuyết Anh</text>
+  <!-- Live edit badge -->
+  <rect x="420" y="91" width="70" height="20" rx="10" fill="url(#gold1)"/>
+  <text x="455" y="104.5" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#FFFFFF">Sửa trực tiếp</text>
+
+  <!-- Date & lunar strip -->
+  <rect x="252" y="178" width="234" height="36" rx="10" fill="#F8F3E9"/>
+  <text x="369" y="194" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#3B3126">Chủ nhật · 20 / 12 / 2026</text>
+  <text x="369" y="207" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" fill="#847562">Tự động đổi ngày Âm lịch</text>
+
+  <!-- 4 completed progress pills -->
+  <g font-family="system-ui, sans-serif" font-size="10.5" font-weight="600">
+    <rect x="252" y="228" width="112" height="32" rx="9" fill="#F2F8F4" stroke="#B7DEC4"/>
+    <circle cx="268" cy="244" r="7" fill="#1F8A4C"/>
+    <path d="M265 244 L267.3 246.3 L271.5 241.8" stroke="#FFF" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <text x="282" y="248" fill="#1E4B32">01 Thông tin</text>
+
+    <rect x="374" y="228" width="112" height="32" rx="9" fill="#F2F8F4" stroke="#B7DEC4"/>
+    <circle cx="390" cy="244" r="7" fill="#1F8A4C"/>
+    <path d="M387 244 L389.3 246.3 L393.5 241.8" stroke="#FFF" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <text x="404" y="248" fill="#1E4B32">02 Giao diện</text>
+
+    <rect x="252" y="268" width="112" height="32" rx="9" fill="#F2F8F4" stroke="#B7DEC4"/>
+    <circle cx="268" cy="284" r="7" fill="#1F8A4C"/>
+    <path d="M265 284 L267.3 286.3 L271.5 281.8" stroke="#FFF" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <text x="282" y="288" fill="#1E4B32">03 Ảnh &amp; Nhạc</text>
+
+    <rect x="374" y="268" width="112" height="32" rx="9" fill="#F2F8F4" stroke="#B7DEC4"/>
+    <circle cx="390" cy="284" r="7" fill="#1F8A4C"/>
+    <path d="M387 284 L389.3 286.3 L393.5 281.8" stroke="#FFF" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <text x="404" y="288" fill="#1E4B32">04 Xuất bản</text>
+  </g>
+
+  <!-- Floating theme palette dock -->
+  <g filter="url(#sh1s)">
+    <rect x="132" y="324" width="464" height="62" rx="14" fill="#1D1F26"/>
+    <text x="154" y="350" font-family="system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#D5C4A1" letter-spacing="1.2">30 GIAO DIỆN</text>
+    <text x="154" y="366" font-family="system-ui, sans-serif" font-size="10.5" fill="#FFFFFF">Đổi mẫu 1 chạm</text>
+    <!-- Theme swatches -->
+    <circle cx="286" cy="355" r="14" fill="#4D9A7F" stroke="#FFFFFF" stroke-width="1.6"/>
+    <circle cx="326" cy="355" r="14" fill="#8682B2"/>
+    <circle cx="366" cy="355" r="14" fill="#A88743" stroke="#F6E2B3" stroke-width="2.4"/>
+    <circle cx="406" cy="355" r="14" fill="#A81D17"/>
+    <circle cx="446" cy="355" r="14" fill="#B84B6E"/>
+    <circle cx="486" cy="355" r="14" fill="#1D4E9E"/>
+    <rect x="518" y="341" width="64" height="28" rx="14" fill="url(#gold1)"/>
+    <text x="550" y="358.5" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#FFFFFF">Lưu nháp</text>
+  </g>
+</svg>

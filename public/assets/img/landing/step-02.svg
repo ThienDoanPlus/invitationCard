@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280" role="img" aria-label="Bước 02: Điền tên, ngày, ảnh">
+  <defs>
+    <linearGradient id="s2bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDF9F2"/>
+      <stop offset="100%" stop-color="#EFE1CA"/>
+    </linearGradient>
+    <linearGradient id="s2gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#C8A258"/>
+      <stop offset="100%" stop-color="#9A7532"/>
+    </linearGradient>
+    <filter id="s2sh" x="-12%" y="-12%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#251E16" flood-opacity="0.11"/>
+    </filter>
+  </defs>
+  <rect width="480" height="280" fill="url(#s2bg)"/>
+  <circle cx="430" cy="230" r="76" fill="#E6D2AE" opacity="0.45"/>
+
+  <!-- Portrait photo card -->
+  <g filter="url(#s2sh)" transform="rotate(-5 144 146)">
+    <rect x="66" y="48" width="154" height="192" rx="12" fill="#FFFFFF" stroke="#E4D4BA"/>
+    <rect x="78" y="60" width="130" height="142" rx="8" fill="#DFC8A2"/>
+    <circle cx="132" cy="116" r="14" fill="#FFFDF8" opacity="0.9"/>
+    <path d="M110 202 C110 166, 120 142, 132 142 C144 142, 154 166, 154 202 Z" fill="#3B3126" opacity="0.72"/>
+    <circle cx="160" cy="121" r="12" fill="#FFFDF8" opacity="0.95"/>
+    <path d="M140 202 C144 168, 150 146, 160 146 C172 146, 184 170, 190 202 Z" fill="#FFFFFF" opacity="0.95"/>
+    <text x="143" y="226" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#6D5B45">Thiện Đoan &amp; Tuyết Anh</text>
+  </g>
+
+  <!-- Right form card: Name + Solar/Lunar Date -->
+  <g filter="url(#s2sh)">
+    <rect x="218" y="42" width="222" height="196" rx="14" fill="#FFFFFF" stroke="#E4D4BA"/>
+    <text x="238" y="70" font-family="system-ui, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.4" fill="#A88743">KHỞI TẠO 3 BƯỚC</text>
+    <rect x="238" y="82" width="182" height="32" rx="8" fill="#FAF6EE" stroke="#DEC8A3"/>
+    <text x="250" y="102" font-family="Georgia, serif" font-size="12" fill="#251E16">Nguyễn Thiện Đoan</text>
+    <rect x="238" y="122" width="182" height="32" rx="8" fill="#FAF6EE" stroke="#DEC8A3"/>
+    <text x="250" y="142" font-family="Georgia, serif" font-size="12" fill="#251E16">Nguyễn Thị Tuyết Anh</text>
+    <!-- Date + auto lunar pill -->
+    <rect x="238" y="164" width="182" height="54" rx="10" fill="#F4EFE4" stroke="#D5BC91"/>
+    <text x="252" y="185" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#251E16">20 / 12 / 2026 · 11:00</text>
+    <text x="252" y="204" font-family="system-ui, sans-serif" font-size="10" fill="#9A7532">Âm lịch: 12/11 Bính Ngọ</text>
+  </g>
+
+  <!-- Step badge -->
+  <rect x="24" y="20" width="44" height="28" rx="14" fill="url(#s2gold)"/>
+  <text x="46" y="38.5" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-weight="700" fill="#FFFFFF">02</text>
+</svg>

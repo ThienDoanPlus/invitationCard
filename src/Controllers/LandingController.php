@@ -12,13 +12,14 @@ use InvitationCard\Core\Response;
  */
 final class LandingController extends Controller
 {
-    /** @var array<string, array{title: string, excerpt: string, category: string, read_time: string, sections: array<int, array{heading: string, body: string}>}> */
+    /** @var array<string, array{title: string, excerpt: string, category: string, read_time: string, image: string, sections: array<int, array{heading: string, body: string}>}> */
     private const GUIDES = [
         'kinh-nghiem-cuoi' => [
             'title' => 'Kinh nghiệm cưới cho cô dâu và chú rể: cẩm nang từ A đến Z',
             'excerpt' => 'Bài tổng hợp: ngân sách, khách mời, nhà hàng, ngày cưới, cưới xa và các mốc chuẩn bị quan trọng.',
             'category' => 'Tổng hợp',
             'read_time' => '6 phút đọc',
+            'image' => 'assets/img/landing/guide-kinh-nghiem.jpg',
             'sections' => [
                 ['heading' => '1. Chốt ngân sách và mốc thời gian trước 6 tháng', 'body' => 'Phân bổ ngân sách rõ theo nhóm lớn: tiệc cưới (50-60%), chụp ảnh & trang phục (15%), lễ gia tiên (10%), thiệp & trang trí (10%) và quỹ dự phòng (10-15%). Bạn có thể theo dõi từng hạng mục ngay tại mục Kế hoạch & Ngân sách trong trang quản trị.'],
                 ['heading' => '2. Lập danh sách khách mời và gửi thiệp sớm 3-4 tuần', 'body' => 'Phân chia khách mời theo Nhà trai, Nhà gái và nhóm bạn chung. Tạo link thiệp cá nhân hóa kèm tính năng xác nhận tham dự (RSVP) để chốt số mâm chính xác, tránh dư hoặc thiếu bàn.'],
@@ -30,6 +31,7 @@ final class LandingController extends Controller
             'excerpt' => 'Cách đặt mã VietQR tế nhị trên thiệp cưới online, mẫu nội dung chuyển khoản chuẩn mực và thời điểm gửi hợp lý.',
             'category' => 'Phép lịch sự',
             'read_time' => '4 phút đọc',
+            'image' => 'assets/img/landing/guide-chuyen-khoan.jpg',
             'sections' => [
                 ['heading' => '1. Cách chủ nhà đặt Hộp mừng cưới thật tinh tế', 'body' => 'Đặt mục Hộp mừng cưới ở phần cuối trang cưới, đi kèm lời nhắn nhã nhặn nhấn mạnh sự hiện diện của khách mới là món quà lớn nhất. Có thể ẩn/hiện khối này bất cứ lúc nào trong trình chỉnh sửa.'],
                 ['heading' => '2. Mẫu nội dung chuyển khoản ngắn gọn, rõ người gửi', 'body' => 'Gợi ý: "Minh Anh chuc mung hanh phuc hai ban", "Gia dinh anh Nam chuc tram nam hanh phuc", "Team Marketing chuc mung le cuoi". Nên ghi rõ tên để gia chủ dễ cảm ơn sau tiệc.'],
@@ -40,6 +42,7 @@ final class LandingController extends Controller
             'excerpt' => 'Tìm hiểu cách kết hợp ngày hoàng đạo, lịch Âm dương với lịch rảnh cuối tuần của hai bên gia đình và khách mời.',
             'category' => 'Phong tục',
             'read_time' => '5 phút đọc',
+            'image' => 'assets/img/landing/guide-ngay-cuoi.jpg',
             'sections' => [
                 ['heading' => '1. Kết hợp ngày đẹp Âm lịch và cuối tuần thuận tiện', 'body' => 'Ưu tiên các ngày thứ Bảy hoặc Chủ nhật rơi vào ngày tốt theo lịch Âm để khách mời ở xa dễ sắp xếp di chuyển. Hệ thống tự động quy đổi ngày Dương lịch sang ngày Âm lịch Can Chi chính xác khi bạn nhập ngày cưới.'],
                 ['heading' => '2. Lưu ý thời tiết và mùa cao điểm nhà hàng', 'body' => 'Đặt sảnh tiệc trước 4-6 tháng nếu cưới vào mùa cao điểm (tháng 10 đến tháng 12 Dương lịch) để có vị trí sảnh đẹp và chi phí hợp lý.'],
@@ -50,6 +53,7 @@ final class LandingController extends Controller
             'excerpt' => 'Cách cân nhắc mức mừng phù hợp mối quan hệ, địa điểm tổ chức và những trường hợp nên gửi mừng qua mã VietQR.',
             'category' => 'Phép lịch sự',
             'read_time' => '4 phút đọc',
+            'image' => 'assets/img/landing/guide-tien-mung.jpg',
             'sections' => [
                 ['heading' => '1. Cân nhắc theo mức độ thân thiết và hình thức tiệc', 'body' => 'Mức mừng phổ biến dao động theo mức độ gần gũi (đồng nghiệp, bạn thân, họ hàng) và địa điểm tổ chức (tư gia, nhà hàng hay khách sạn). Quan trọng nhất vẫn là tấm lòng và lời chúc chân thành.'],
                 ['heading' => '2. Khi nào nên mừng qua VietQR', 'body' => 'Mừng cưới qua mã VietQR đặc biệt thuận tiện khi bạn ở xa không thể đến dự trực tiếp hoặc đi tiệc cùng nhóm bạn muốn gửi lời chúc kèm chuyển khoản nhanh, an toàn và không sợ thất lạc phong bì.'],
@@ -60,6 +64,7 @@ final class LandingController extends Controller
             'excerpt' => 'Tuyển tập lời chúc trang trọng, lãng mạn, ấm áp chia theo từng mối quan hệ để gửi ngay trên sổ lời chúc trực tuyến.',
             'category' => 'Lời chúc',
             'read_time' => '5 phút đọc',
+            'image' => 'assets/img/landing/guide-loi-chuc.jpg',
             'sections' => [
                 ['heading' => '1. Lời chúc trang trọng dành cho người thân, đồng nghiệp', 'body' => 'Chúc hai bạn trăm năm hạnh phúc, thuận vợ thuận chồng, cùng nhau xây dựng một mái ấm bình an và viên mãn.'],
                 ['heading' => '2. Lời chúc thân mật dành cho bạn thân', 'body' => 'Chúc đôi bạn trẻ luôn giữ được nụ cười như hôm nay, cùng nhau đi qua mọi chặng đường và sớm đón thêm thành viên mới thật đáng yêu.'],
@@ -70,6 +75,7 @@ final class LandingController extends Controller
             'excerpt' => 'Hướng dẫn phân loại khách mời, cài giới hạn số người đi kèm và ước lượng số bàn chính xác từ dữ liệu RSVP.',
             'category' => 'Lập kế hoạch',
             'read_time' => '5 phút đọc',
+            'image' => 'assets/img/landing/guide-khach-moi.jpg',
             'sections' => [
                 ['heading' => '1. Chia nhóm khách mời rõ ràng theo hai họ', 'body' => 'Phân nhóm theo Họ hàng, Bạn bè, Đồng nghiệp và Đối tác cho cả Nhà trai và Nhà gái. Với công cụ nhập hàng loạt, bạn có thể dán toàn bộ danh sách để hệ thống tự sinh link mời riêng cho từng người.'],
                 ['heading' => '2. Dự báo số mâm tiệc và sắp xếp sơ đồ bàn', 'body' => 'Theo dõi tỷ lệ mở thiệp và số người xác nhận tham dự theo thời gian thực trên trang Tổng quan, sau đó phân bổ trực tiếp vào từng bàn tiệc và xuất tệp Excel (.xlsx) bàn giao cho nhà hàng.'],

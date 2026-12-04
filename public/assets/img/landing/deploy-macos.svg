@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 230" width="440" height="230" role="img" aria-label="Triển khai nhanh trên macOS và Linux">
+  <defs>
+    <linearGradient id="dmbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FCF9F2"/>
+      <stop offset="100%" stop-color="#F0E5D1"/>
+    </linearGradient>
+    <linearGradient id="dmac" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#27272A"/>
+      <stop offset="100%" stop-color="#18181B"/>
+    </linearGradient>
+    <filter id="dmsh" x="-12%" y="-12%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#251E16" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+  <rect width="440" height="230" fill="url(#dmbg)"/>
+  <circle cx="388" cy="42" r="68" fill="#E6D2AE" opacity="0.52"/>
+  <circle cx="52" cy="196" r="56" fill="#E6D2AE" opacity="0.4"/>
+
+  <!-- Aluminum MacBook screen -->
+  <g filter="url(#dmsh)">
+    <rect x="78" y="34" width="284" height="148" rx="14" fill="url(#dmac)" stroke="#52525B" stroke-width="1.5"/>
+    <circle cx="100" cy="52" r="4.5" fill="#F87171"/>
+    <circle cx="116" cy="52" r="4.5" fill="#FBBF24"/>
+    <circle cx="132" cy="52" r="4.5" fill="#34D399"/>
+    <text x="230" y="55" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#A1A1AA">zsh — macOS / Linux</text>
+    <line x1="78" y1="66" x2="362" y2="66" stroke="#3F3F46"/>
+
+    <text x="100" y="96" font-family="Georgia, serif" font-size="18" font-weight="600" fill="#FAF6ED">macOS / Linux</text>
+    <text x="100" y="118" font-family="ui-monospace, monospace" font-size="11.5" fill="#F3D78F">$ bash scripts/run_mac.sh</text>
+    <rect x="100" y="132" width="212" height="26" rx="7" fill="#27272A" stroke="#A88743"/>
+    <text x="114" y="148.5" font-family="ui-monospace, monospace" font-size="10" fill="#86EFAC">PHP 8.3 Ready · Port 8686</text>
+  </g>
+  <!-- Laptop aluminum base -->
+  <path d="M52 182 H388 C384 192 374 198 360 198 H80 C66 198 56 192 52 182 Z" fill="#D4C7B2"/>
+  <rect x="190" y="182" width="60" height="5" rx="2.5" fill="#B5A184"/>
+</svg>
