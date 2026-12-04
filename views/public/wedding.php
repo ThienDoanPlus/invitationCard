@@ -68,14 +68,15 @@ $cdLabelMinutes = trim((string) ($sc['cd_label_minutes'] ?? '')) ?: $lang->t('ce
 $cdLabelSeconds = trim((string) ($sc['cd_label_seconds'] ?? '')) ?: $lang->t('ceremony.seconds');
 
 $musicPresetsList = $musicPresets ?? \InvitationCard\Services\MusicCatalogService::presetLabels();
+$localTracksList = $localTracks ?? \InvitationCard\Services\MusicCatalogService::localTracks();
 $builtinTracksList = $builtinTracks ?? \InvitationCard\Services\MusicCatalogService::BUILTIN_TRACKS;
 $popularTracksList = $popularTracks ?? \InvitationCard\Services\MusicCatalogService::popularTracks();
 $uploadedTracksList = $uploadedTracks ?? [];
 $activeTrackInfo = $activeTrack ?? [
-    'mode' => 'builtin',
-    'key' => \InvitationCard\Services\MusicCatalogService::normalizeKey((string) ($musicPreset ?? 'canon-in-d')),
-    'title' => 'Canon in D — Pachelbel',
-    'url' => '',
+    'mode' => $localTracksList !== [] ? 'local' : 'builtin',
+    'key' => \InvitationCard\Services\MusicCatalogService::normalizeKey((string) ($musicPreset ?? '')),
+    'title' => $localTracksList !== [] ? $localTracksList[0]['title'] : 'Canon in D — Pachelbel',
+    'url' => $localTracksList !== [] ? $localTracksList[0]['url'] : '',
     'upload_id' => '',
 ];
 $activeMusicPreset = $activeTrackInfo['key'];
@@ -1462,6 +1463,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                 </div>
 
                 <?php
+                $localTracks = $localTracksList;
                 $builtinTracks = $builtinTracksList;
                 $popularTracks = $popularTracksList;
                 $uploadedTracks = $uploadedTracksList;
@@ -1611,6 +1613,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
             </label>
             <div class="rtp-music-scroll">
                 <?php
+                $localTracks = $localTracksList;
                 $builtinTracks = $builtinTracksList;
                 $popularTracks = $popularTracksList;
                 $uploadedTracks = $uploadedTracksList;

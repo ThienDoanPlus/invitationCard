@@ -12,3 +12,4 @@ services:
       DB_DRIVER: sqlite
     volumes:
       - ./storage:/var/www/html/storage
+      - ./public/assets/music:/var/www/html/public/assets/music:ro

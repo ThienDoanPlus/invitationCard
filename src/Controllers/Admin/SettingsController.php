@@ -23,8 +23,9 @@ final class SettingsController extends Controller
         $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
         $draft = $siteConfig->draft();
 
+        $localTracks = MusicCatalogService::localTracks();
         $uploadedTracks = MusicCatalogService::uploadedTracks($this->settings);
-        $rawMusicPreset = (string) ($draft['music_preset'] ?? $this->settings->get('music_preset', 'canon-in-d'));
+        $rawMusicPreset = (string) ($draft['music_preset'] ?? $this->settings->get('music_preset', MusicCatalogService::defaultKey()));
         $activeTrack = MusicCatalogService::resolveActive(
             $rawMusicPreset,
             $this->settings->get('music_file'),
@@ -41,6 +42,7 @@ final class SettingsController extends Controller
             'events' => (array) ($draft['events'] ?? []),
             'stories' => (array) ($draft['stories'] ?? []),
             'supportedLangs' => Localization::SUPPORTED,
+            'localTracks' => $localTracks,
             'builtinTracks' => MusicCatalogService::BUILTIN_TRACKS,
             'popularTracks' => MusicCatalogService::popularTracks(),
             'uploadedTracks' => $uploadedTracks,

@@ -428,15 +428,22 @@ final class ContentController extends Controller
             @unlink($mediaDir . '/' . basename($removed['file']));
             MusicCatalogService::saveUploadedTracks($this->settings, $remaining);
 
+            $fallbackKey = MusicCatalogService::defaultKey();
+            $fallbackLocal = str_starts_with($fallbackKey, 'local:') ? MusicCatalogService::findLocalTrack($fallbackKey) : null;
+            $fallbackTitle = $fallbackLocal !== null
+                ? $fallbackLocal['title']
+                : (string) ($presets[$fallbackKey] ?? $presets['canon-in-d']);
+            $fallbackUrl = $fallbackLocal !== null ? $fallbackLocal['url'] : '';
+
             $wasActive = basename($this->settings->get('music_file')) === basename($removed['file'])
                 || ((string) ($siteConfig->draft()['music_preset'] ?? '')) === 'upload:' . $removed['id'];
             if ($wasActive) {
                 $this->settings->setMany([
                     'music_file' => '',
-                    'music_title' => '',
-                    'music_preset' => 'canon-in-d',
+                    'music_title' => $fallbackLocal !== null ? $fallbackTitle : '',
+                    'music_preset' => $fallbackKey,
                 ]);
-                $siteConfig->patchDraft(['music_preset' => 'canon-in-d']);
+                $siteConfig->patchDraft(['music_preset' => $fallbackKey]);
             }
 
             Response::json([
@@ -444,8 +451,9 @@ final class ContentController extends Controller
                 'deleted_id' => $removed['id'],
                 'popular_slug' => $removed['popular_slug'],
                 'was_active' => $wasActive,
-                'fallback_preset' => 'canon-in-d',
-                'fallback_title' => $presets['canon-in-d'],
+                'fallback_preset' => $fallbackKey,
+                'fallback_title' => $fallbackTitle,
+                'fallback_url' => $fallbackUrl,
                 'unpublished' => $siteConfig->hasUnpublishedChanges(),
                 'message' => 'Đã xóa bài hát khỏi danh sách tải lên.',
             ]);
@@ -542,7 +550,29 @@ final class ContentController extends Controller
             ]);
         }
 
-        // 4. Chọn 1 trong 12 bản nhạc bản quyền tự do có sẵn hoặc tắt nhạc
+        // 4. Chọn bài hát MP3 có sẵn trong thư mục public/assets/music
+        if ($preset !== '' && str_starts_with($preset, 'local:')) {
+            $localTrack = MusicCatalogService::findLocalTrack($preset);
+            if ($localTrack !== null) {
+                $siteConfig->patchDraft(['music_preset' => $localTrack['key']]);
+                $this->settings->setMany([
+                    'music_preset' => $localTrack['key'],
+                    'music_file' => '',
+                    'music_title' => $localTrack['title'],
+                ]);
+                Response::json([
+                    'ok' => true,
+                    'mode' => 'local',
+                    'music_preset' => $localTrack['key'],
+                    'url' => $localTrack['url'],
+                    'title' => $localTrack['title'],
+                    'unpublished' => $siteConfig->hasUnpublishedChanges(),
+                    'message' => 'Đã chọn nhạc nền: ' . $localTrack['title'],
+                ]);
+            }
+        }
+
+        // 5. Chọn 1 trong 12 bản nhạc bản quyền tự do có sẵn hoặc tắt nhạc
         if ($preset !== '') {
             $normalized = MusicCatalogService::normalizeKey($preset);
             if (isset($presets[$normalized])) {
@@ -554,6 +584,7 @@ final class ContentController extends Controller
                 ]);
                 Response::json([
                     'ok' => true,
+                    'mode' => 'builtin',
                     'music_preset' => $normalized,
                     'title' => (string) $presets[$normalized],
                     'unpublished' => $siteConfig->hasUnpublishedChanges(),

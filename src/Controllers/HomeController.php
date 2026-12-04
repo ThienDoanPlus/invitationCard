@@ -451,8 +451,9 @@ final class HomeController extends Controller
             ? (string) $themesConfig[$requestedTheme]['default_effect']
             : (string) ($siteContent['effect'] ?? 'gold');
 
+        $localTracks = MusicCatalogService::localTracks();
         $uploadedTracks = MusicCatalogService::uploadedTracks($this->settings);
-        $rawMusicPreset = (string) ($siteContent['music_preset'] ?? $this->settings->get('music_preset', 'canon-in-d'));
+        $rawMusicPreset = (string) ($siteContent['music_preset'] ?? $this->settings->get('music_preset', MusicCatalogService::defaultKey()));
         $activeTrack = MusicCatalogService::resolveActive(
             $rawMusicPreset,
             $this->settings->get('music_file'),
@@ -471,6 +472,7 @@ final class HomeController extends Controller
             'cardStyles' => $cardStyles,
             'musicPresets' => MusicCatalogService::presetLabels(),
             'musicPreset' => $activeTrack['key'],
+            'localTracks' => $localTracks,
             'builtinTracks' => MusicCatalogService::BUILTIN_TRACKS,
             'popularTracks' => MusicCatalogService::popularTracks(),
             'uploadedTracks' => $uploadedTracks,

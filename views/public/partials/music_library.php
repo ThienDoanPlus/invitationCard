@@ -1,7 +1,9 @@
 <?php
 /**
- * Thư viện nhạc nền dùng chung cho Trang cưới (#am-nhac) và Cài đặt hệ thống (/admin/settings#nhac-nen).
+ * Thư viện nhạc nền dùng chung cho Trang cưới (#am-nhac, Popover bên phải) và Cài đặt (/admin/settings#nhac-nen).
+ * Ưu tiên hiển thị toàn bộ nhạc MP3 có sẵn trong thư mục public/assets/music.
  *
+ * @var array<int, array{key: string, slug: string, file: string, title: string, artist: string, credit: string, url: string, popular_slug: string}> $localTracks
  * @var array<string, array{title: string, credit: string, badge: string}> $builtinTracks
  * @var array<int, array{slug: string, title: string, artist: string, youtube_url: string}> $popularTracks
  * @var array<int, array{id: string, file: string, title: string, popular_slug: string, url: string}> $uploadedTracks
@@ -9,6 +11,8 @@
  * @var bool $canManageMusic
  * @var callable $e
  */
+
+$localTracksList = $localTracks ?? \InvitationCard\Services\MusicCatalogService::localTracks();
 
 $uploadedByPopular = [];
 foreach ($uploadedTracks as $up) {
@@ -27,25 +31,26 @@ $svgUpload = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke
         <input type="file" class="sr-file-input" data-music-library-file accept=".mp3,.m4a,.ogg,audio/*">
     <?php endif; ?>
 
-    <div class="music-lib-list" data-music-track-list role="listbox" aria-label="Danh sách nhạc nền có sẵn và đã tải lên">
-        <?php foreach ($builtinTracks as $bKey => $bMeta): ?>
-            <?php $isAct = ($activeTrack['mode'] === 'builtin' && $activeTrack['key'] === $bKey); ?>
-            <div class="ml-row <?= $isAct ? 'is-selected' : '' ?>"
+    <div class="music-lib-list" data-music-track-list role="listbox" aria-label="Danh sách bài hát cưới có sẵn">
+        <?php foreach ($localTracksList as $loc): ?>
+            <?php $isAct = ($activeTrack['mode'] === 'local' && $activeTrack['key'] === $loc['key']); ?>
+            <div class="ml-row ml-row--local <?= $isAct ? 'is-selected' : '' ?>"
                  role="option"
                  aria-selected="<?= $isAct ? 'true' : 'false' ?>"
                  data-music-item
-                 data-track-kind="builtin"
-                 data-track-key="<?= $e($bKey) ?>"
-                 data-track-title="<?= $e($bMeta['title']) ?>">
+                 data-track-kind="local"
+                 data-track-key="<?= $e($loc['key']) ?>"
+                 data-track-url="<?= $e($loc['url']) ?>"
+                 data-track-title="<?= $e($loc['title']) ?>">
                 <button type="button" class="ml-row-main" data-music-select>
-                    <span class="ml-row-title"><?= $e($bMeta['title']) ?></span>
-                    <span class="ml-row-credit"><?= $e($bMeta['credit']) ?></span>
+                    <span class="ml-row-title"><?= $e($loc['title']) ?></span>
+                    <span class="ml-row-credit ml-row-credit--local"><?= $e($loc['credit']) ?></span>
                 </button>
                 <div class="ml-row-actions">
                     <button type="button"
                             class="ml-icon-btn ml-play-btn"
                             data-music-preview
-                            aria-label="Nghe thử <?= $e($bMeta['title']) ?>"
+                            aria-label="Nghe thử <?= $e($loc['title']) ?>"
                             title="Phát / Tạm dừng">
                         <?= $svgPlay . $svgPause ?>
                     </button>
@@ -91,40 +96,74 @@ $svgUpload = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke
         <?php endforeach; ?>
     </div>
 
-    <?php if ($canManageMusic): ?>
-        <div class="ml-popular-block">
-            <div class="ml-popular-head">
-                <h4>Bài hát cưới phổ biến</h4>
-                <p>Bấm 1 bài rồi chọn file MP3 trên máy bạn</p>
-            </div>
-            <div class="ml-popular-list">
-                <?php foreach ($popularTracks as $pop): ?>
-                    <?php $hasUp = isset($uploadedByPopular[$pop['slug']]); ?>
-                    <div class="ml-pop-row <?= $hasUp ? 'is-uploaded' : '' ?>"
-                         data-popular-row="<?= $e($pop['slug']) ?>"
-                         data-popular-title="<?= $e($pop['title'] . ' — ' . $pop['artist']) ?>">
-                        <button type="button" class="ml-pop-pick" data-popular-pick>
-                            <span class="ml-pop-info">
-                                <strong class="ml-pop-title"><?= $e($pop['title']) ?></strong>
-                                <span class="ml-pop-artist"><?= $e($pop['artist']) ?></span>
-                            </span>
-                            <span class="ml-pop-status" data-popular-status><?= $hasUp ? 'Đã tải lên' : 'Cần tải bài' ?></span>
+    <?php if (!empty($builtinTracks)): ?>
+        <details class="ml-classic-group" <?= $localTracksList === [] || $activeTrack['mode'] === 'builtin' ? 'open' : '' ?>>
+            <summary>Nhạc không lời cổ điển (<?= count($builtinTracks) ?> bản)</summary>
+            <div class="music-lib-list ml-classic-list" role="listbox" aria-label="Nhạc không lời cổ điển">
+                <?php foreach ($builtinTracks as $bKey => $bMeta): ?>
+                    <?php $isAct = ($activeTrack['mode'] === 'builtin' && $activeTrack['key'] === $bKey); ?>
+                    <div class="ml-row <?= $isAct ? 'is-selected' : '' ?>"
+                         role="option"
+                         aria-selected="<?= $isAct ? 'true' : 'false' ?>"
+                         data-music-item
+                         data-track-kind="builtin"
+                         data-track-key="<?= $e($bKey) ?>"
+                         data-track-title="<?= $e($bMeta['title']) ?>">
+                        <button type="button" class="ml-row-main" data-music-select>
+                            <span class="ml-row-title"><?= $e($bMeta['title']) ?></span>
+                            <span class="ml-row-credit"><?= $e($bMeta['credit']) ?></span>
                         </button>
-                        <a href="<?= $e($pop['youtube_url']) ?>"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="ml-pop-yt">Nghe thử</a>
+                        <div class="ml-row-actions">
+                            <button type="button"
+                                    class="ml-icon-btn ml-play-btn"
+                                    data-music-preview
+                                    aria-label="Nghe thử <?= $e($bMeta['title']) ?>"
+                                    title="Phát / Tạm dừng">
+                                <?= $svgPlay . $svgPause ?>
+                            </button>
+                        </div>
                     </div>
                 <?php endforeach; ?>
             </div>
-        </div>
+        </details>
+    <?php endif; ?>
+
+    <?php if ($canManageMusic): ?>
+        <?php if (!empty($popularTracks)): ?>
+            <div class="ml-popular-block">
+                <div class="ml-popular-head">
+                    <h4>Gợi ý tải thêm</h4>
+                    <p>Bấm 1 bài rồi chọn file MP3 trên máy bạn</p>
+                </div>
+                <div class="ml-popular-list">
+                    <?php foreach ($popularTracks as $pop): ?>
+                        <?php $hasUp = isset($uploadedByPopular[$pop['slug']]); ?>
+                        <div class="ml-pop-row <?= $hasUp ? 'is-uploaded' : '' ?>"
+                             data-popular-row="<?= $e($pop['slug']) ?>"
+                             data-popular-title="<?= $e($pop['title'] . ' — ' . $pop['artist']) ?>">
+                            <button type="button" class="ml-pop-pick" data-popular-pick>
+                                <span class="ml-pop-info">
+                                    <strong class="ml-pop-title"><?= $e($pop['title']) ?></strong>
+                                    <span class="ml-pop-artist"><?= $e($pop['artist']) ?></span>
+                                </span>
+                                <span class="ml-pop-status" data-popular-status><?= $hasUp ? 'Đã tải lên' : 'Cần tải bài' ?></span>
+                            </button>
+                            <a href="<?= $e($pop['youtube_url']) ?>"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="ml-pop-yt">Nghe thử</a>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php endif; ?>
 
         <div class="ml-upload-footer">
             <button type="button" class="ml-upload-btn" data-music-upload-trigger>
                 <?= $svgUpload ?>
                 <span>+ Tải bài hát lên (MP3, M4A &middot; tối đa 20 MB)</span>
             </button>
-            <p class="ml-legal-note">Chỉ tải bài bạn có quyền sử dụng. Bài &ldquo;Có sẵn&rdquo; là nhạc bản quyền tự do.</p>
+            <p class="ml-legal-note">Thư viện đang dùng trực tiếp kho nhạc MP3 có sẵn và cho phép tải thêm bài cá nhân.</p>
         </div>
     <?php endif; ?>
 </div>

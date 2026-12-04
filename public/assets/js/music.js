@@ -186,7 +186,7 @@
 
     function normalizePreset(key) {
         if (!key) return 'canon-in-d';
-        if (key === 'off' || key.startsWith('upload:')) return key;
+        if (key === 'off' || key.startsWith('upload:') || key.startsWith('local:')) return key;
         if (LEGACY_MAP[key]) return LEGACY_MAP[key];
         return PRESETS[key] ? key : 'canon-in-d';
     }
@@ -537,7 +537,11 @@
                             });
                         }
                         if (res.was_active) {
-                            setPreset(res.fallback_preset || 'canon-in-d', false);
+                            if (res.fallback_url) {
+                                setCustomSource(res.fallback_url, res.fallback_title || '', res.fallback_preset || '');
+                            } else {
+                                setPreset(res.fallback_preset || 'canon-in-d', false);
+                            }
                         }
                         window.IC.showToast(res.message || 'Đã xóa bài hát.');
                     } else {
@@ -559,7 +563,11 @@
                         pause();
                         return;
                     }
-                    if (kind === 'upload') {
+                    if (kind === 'local') {
+                        const url = row.getAttribute('data-track-url') || '';
+                        setCustomSource(url, title, key);
+                        start();
+                    } else if (kind === 'upload') {
                         const url = row.getAttribute('data-upload-url') || '';
                         setCustomSource(url, title, key);
                         start();
@@ -578,7 +586,12 @@
                     const kind = row.getAttribute('data-track-kind');
                     const key = row.getAttribute('data-track-key') || '';
                     const title = row.getAttribute('data-track-title') || '';
-                    if (kind === 'upload') {
+                    if (kind === 'local') {
+                        const url = row.getAttribute('data-track-url') || '';
+                        setCustomSource(url, title, key);
+                        start();
+                        await persistBuiltin(key);
+                    } else if (kind === 'upload') {
                         const url = row.getAttribute('data-upload-url') || '';
                         const upId = row.getAttribute('data-upload-id') || '';
                         setCustomSource(url, title, key);

@@ -588,6 +588,47 @@ body {
     font-weight: 500;
 }
 
+.ml-row-credit--local {
+    color: color-mix(in srgb, var(--accent) 88%, var(--text-muted));
+    font-weight: 500;
+}
+
+.ml-classic-group {
+    margin-top: 12px;
+    border-top: 1px dashed var(--border);
+    padding-top: 10px;
+}
+
+.ml-classic-group > summary {
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 4px 2px;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ml-classic-group > summary::-webkit-details-marker {
+    display: none;
+}
+
+.ml-classic-group > summary::after {
+    content: '+';
+    font-size: 0.95rem;
+    color: var(--accent);
+}
+
+.ml-classic-group[open] > summary::after {
+    content: '−';
+}
+
+.ml-classic-list {
+    margin-top: 8px;
+}
+
 .ml-row-actions {
     display: inline-flex;
     align-items: center;
