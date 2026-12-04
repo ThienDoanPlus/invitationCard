@@ -101,9 +101,10 @@ $pendPct = max(0, 100 - $yesPct - $noPct);
             <?= $csrf() ?>
             <label class="field">
                 <span>Chủ đề giao diện (<?= count($themes) ?> phong cách)</span>
+                <?php $currentThemeKey = (string) ($draft['theme'] ?? $settings['theme'] ?? 'hoang-kim'); ?>
                 <select name="theme">
                     <?php foreach ($themes as $key => $info): ?>
-                        <option value="<?= $e($key) ?>" <?= ($settings['theme'] ?? 'hoang-kim') === $key ? 'selected' : '' ?>>
+                        <option value="<?= $e($key) ?>" <?= $currentThemeKey === $key ? 'selected' : '' ?>>
                             <?= $e($info['name']) ?> - <?= $e($info['category']) ?>
                         </option>
                     <?php endforeach; ?>
@@ -111,9 +112,10 @@ $pendPct = max(0, 100 - $yesPct - $noPct);
             </label>
             <label class="field">
                 <span>Kiểu thiệp mở đầu (<?= count($cardStyles) ?> mẫu)</span>
+                <?php $currentCardKey = (string) ($draft['card_style'] ?? $settings['card_style'] ?? 'wax-seal'); ?>
                 <select name="card_style">
                     <?php foreach ($cardStyles as $key => $label): ?>
-                        <option value="<?= $e($key) ?>" <?= ($settings['card_style'] ?? 'wax-seal') === $key ? 'selected' : '' ?>>
+                        <option value="<?= $e($key) ?>" <?= $currentCardKey === $key ? 'selected' : '' ?>>
                             <?= $e($label) ?>
                         </option>
                     <?php endforeach; ?>

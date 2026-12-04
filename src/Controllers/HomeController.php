@@ -461,6 +461,11 @@ final class HomeController extends Controller
             $uploadedTracks
         );
 
+        if ($isAdmin && !headers_sent()) {
+            header('Cache-Control: no-store, no-cache, must-revalidate, private');
+            header('Pragma: no-cache');
+        }
+
         $this->view('public/wedding', [
             'title' => $groomName . ' & ' . $brideName,
             'siteContent' => $siteContent,

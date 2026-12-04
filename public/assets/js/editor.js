@@ -119,13 +119,17 @@
     }
 
     // 3. Chọn giao diện trực tiếp — hỏi xác nhận trước khi đổi hiệu ứng rơi đi kèm (BR-02.2)
+    let isSwitchingTheme = false;
     document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
         btn.addEventListener('click', async () => {
+            if (isSwitchingTheme) return;
             const theme = btn.getAttribute('data-theme-pick') || '';
             const themeName = btn.getAttribute('data-theme-name') || theme;
             const defaultEffect = btn.getAttribute('data-default-effect') || 'none';
             if (!theme) return;
 
+            const prevTheme = document.documentElement.getAttribute('data-theme') || '';
+            isSwitchingTheme = true;
             document.documentElement.setAttribute('data-theme', theme);
             document.querySelectorAll('[data-theme-pick]').forEach((b) => b.classList.toggle('is-active', b === btn));
 
@@ -146,10 +150,30 @@
             }
 
             const saved = await saveAppearance(patch);
-            if (saved) {
-                const nextUrl = new URL(window.location.href);
+            if (!saved) {
+                isSwitchingTheme = false;
+                if (prevTheme) {
+                    document.documentElement.setAttribute('data-theme', prevTheme);
+                    document.querySelectorAll('[data-theme-pick]').forEach((b) => {
+                        b.classList.toggle('is-active', b.getAttribute('data-theme-pick') === prevTheme);
+                    });
+                }
+                return;
+            }
+
+            window.IC.showToast(`Đang cập nhật bố cục giao diện "${themeName}"...`);
+            const nextUrl = new URL(window.location.href);
+            const hadThemeParam = nextUrl.searchParams.has('theme');
+            if (hadThemeParam) {
                 nextUrl.searchParams.delete('theme');
-                window.location.assign(nextUrl.toString());
+                nextUrl.hash = '';
+                window.location.replace(nextUrl.pathname + nextUrl.search);
+            } else {
+                // Xóa #hash trước khi reload để trình duyệt luôn tải lại toàn bộ HTML Hero & bố cục mới từ máy chủ
+                if (window.location.hash) {
+                    window.history.replaceState(null, '', nextUrl.pathname + nextUrl.search);
+                }
+                window.location.reload();
             }
         });
     });

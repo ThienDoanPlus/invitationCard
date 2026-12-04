@@ -57,6 +57,7 @@ final class DashboardController extends Controller
             'recentInvites' => array_slice($inviteModel->listAll(), 0, 8),
             'themes' => $this->app->config('themes', []),
             'cardStyles' => $this->app->config('card_styles', []),
+            'draft' => $siteConfig->draft(),
         ], 'admin');
     }
 }
