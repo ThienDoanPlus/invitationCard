@@ -260,6 +260,13 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
 <?php endif; ?>
 
 <header class="site-header site-header--editorial <?= in_array($heroVariant, ['cinematic', 'crystal'], true) ? 'site-header--overlay' : '' ?>">
+    <?php if ($editMode): ?>
+    <div class="editor-top-draft-bar" id="editor-top-draft-bar" role="status" aria-live="polite" <?= empty($hasUnpublishedChanges) ? 'hidden' : '' ?>>
+        <span class="top-draft-dot" aria-hidden="true"></span>
+        <span class="top-draft-text" id="editor-draft-status">Đang có thay đổi chưa xuất bản — khách mời chưa thấy bản cập nhật mới nhất</span>
+        <button type="button" class="top-draft-publish-btn" data-editor-publish-trigger>Xuất bản ngay</button>
+    </div>
+    <?php endif; ?>
     <div class="container header-editorial-grid">
         <nav class="site-nav site-nav-left" aria-label="Điều hướng trái">
             <?php if ($isBlockOn('couple') || $editMode): ?>
@@ -316,14 +323,6 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
         <?php if (($isBlockOn('gift') && $giftAccounts !== []) || $editMode): ?><a href="#mung-cuoi" data-nav-block="gift" class="<?= !$isBlockOn('gift') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.gift')) ?></a><?php endif; ?>
     </nav>
 </header>
-
-<?php if ($editMode): ?>
-<div class="editor-top-draft-bar" id="editor-top-draft-bar" role="status" aria-live="polite" <?= empty($hasUnpublishedChanges) ? 'hidden' : '' ?>>
-    <span class="top-draft-dot" aria-hidden="true"></span>
-    <span class="top-draft-text" id="editor-draft-status">Đang có thay đổi chưa xuất bản — khách mời chưa thấy bản cập nhật mới nhất</span>
-    <button type="button" class="top-draft-publish-btn" data-editor-publish-trigger>Xuất bản ngay</button>
-</div>
-<?php endif; ?>
 
 <main id="dau-trang"
       data-theme-family="<?= $e($themeFamily) ?>"
@@ -1040,7 +1039,8 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                              data-ev-date="<?= $e($ev['date'] ?? '') ?>"
                              data-ev-time="<?= $e($ev['time'] ?? '') ?>"
                              data-ev-end="<?= $e($ev['end_time'] ?? '') ?>"
-                             data-ev-map="<?= $e($ev['map_url'] ?? '') ?>">
+                             data-ev-map="<?= $e($ev['map_url'] ?? '') ?>"
+                             data-ev-coords="<?= $e($ev['coords'] ?? '') ?>">
                         <div class="venue-card-top">
                             <div class="venue-card-inner">
                                 <p class="event-time">
@@ -1749,6 +1749,34 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
             <button type="button" class="btn btn-primary btn-sm" data-theme-fx-accept>Dùng hiệu ứng gợi ý</button>
             <button type="button" class="btn btn-outline btn-sm" data-theme-fx-keep>Giữ hiệu ứng hiện tại</button>
         </div>
+    </div>
+</div>
+
+<div class="share-modal" id="ic-map-link-modal" hidden role="dialog" aria-modal="true" aria-labelledby="map-link-modal-title">
+    <div class="share-modal-box map-modal-box">
+        <div class="share-modal-head">
+            <h3 id="map-link-modal-title">Gắn liên kết Google Maps</h3>
+            <button type="button" class="share-modal-close" data-map-modal-close aria-label="Đóng">&times;</button>
+        </div>
+        <form id="editor-map-link-form" class="datetime-editor-form">
+            <label class="field">
+                <span>Đường dẫn Google Maps (hỗ trợ link đầy đủ, link rút gọn maps.app.goo.gl hoặc mã nhúng)</span>
+                <input type="text"
+                       id="editor-map-url-input"
+                       name="map_url"
+                       required
+                       placeholder="https://maps.app.goo.gl/... hoặc https://www.google.com/maps/place/...">
+            </label>
+            <label class="map-modal-sync-opt">
+                <input type="checkbox" id="editor-map-sync-all" checked>
+                <span>Cập nhật đồng bộ địa chỉ và bản đồ cho tất cả các mục địa điểm</span>
+            </label>
+            <p class="map-modal-status" data-map-modal-status>Hệ thống sẽ tự đọc địa chỉ từ liên kết Google Maps, điền vào mục địa chỉ và cập nhật bản đồ hiển thị.</p>
+            <div class="share-modal-actions">
+                <button type="submit" class="btn btn-primary btn-sm" data-map-modal-submit>Đọc địa chỉ &amp; Cập nhật bản đồ</button>
+                <button type="button" class="btn btn-outline btn-sm" data-map-modal-close>Đóng</button>
+            </div>
+        </form>
     </div>
 </div>
 <?php endif; ?>

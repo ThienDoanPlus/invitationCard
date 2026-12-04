@@ -11,6 +11,7 @@ use InvitationCard\Models\InviteModel;
 use InvitationCard\Models\PhotoModel;
 use InvitationCard\Services\ImageService;
 use InvitationCard\Services\LunarCalendar;
+use InvitationCard\Services\MapResolverService;
 use InvitationCard\Services\MusicCatalogService;
 use InvitationCard\Services\SanitizerService;
 use InvitationCard\Services\SiteConfigService;
@@ -656,6 +657,10 @@ final class ContentController extends Controller
                 continue;
             }
             $mapUrl = SanitizerService::cleanUrl((string) ($ev['map_url'] ?? ''));
+            $coords = SanitizerService::extractMapCoords($mapUrl);
+            if ($coords === '' && !empty($ev['coords']) && preg_match('/^-?\d{1,2}\.\d+,-?\d{1,3}\.\d+$/', trim((string) $ev['coords'])) === 1) {
+                $coords = trim((string) $ev['coords']);
+            }
             $clean[] = [
                 'id' => 'su-kien-' . ($idx + 1),
                 'title' => $title,
@@ -665,7 +670,7 @@ final class ContentController extends Controller
                 'venue' => SanitizerService::cleanText((string) ($ev['venue'] ?? ''), 120),
                 'address' => SanitizerService::cleanText((string) ($ev['address'] ?? ''), 220),
                 'map_url' => $mapUrl,
-                'coords' => SanitizerService::extractMapCoords($mapUrl),
+                'coords' => $coords,
                 'dress_code' => SanitizerService::cleanText((string) ($ev['dress_code'] ?? ''), 120),
             ];
         }
@@ -674,6 +679,20 @@ final class ContentController extends Controller
         $siteConfig->patchDraft(['events' => $clean]);
 
         Response::json(['ok' => true, 'count' => count($clean), 'unpublished' => $siteConfig->hasUnpublishedChanges()]);
+    }
+
+    public function resolveMapAjax(): void
+    {
+        $this->requireAdmin();
+        $this->requireCsrf();
+
+        $rawUrl = $this->request->rawInput('map_url');
+        $resolved = MapResolverService::resolve($rawUrl);
+        if (!$resolved['ok']) {
+            Response::json($resolved, 422);
+        }
+
+        Response::json($resolved);
     }
 
     public function uploadAlbumPhotosAjax(): void

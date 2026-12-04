@@ -829,8 +829,46 @@
         });
     }
 
-    // 8. Quản lý Địa điểm tổ chức trực tiếp trên trang
+    // 8. Quản lý Địa điểm tổ chức trực tiếp trên trang (tự đọc địa chỉ & cập nhật bản đồ từ link Google Maps)
     const eventsGrid = document.getElementById('events-grid');
+    const mapLinkModal = document.getElementById('ic-map-link-modal');
+    const mapLinkForm = document.getElementById('editor-map-link-form');
+    const mapUrlInput = document.getElementById('editor-map-url-input');
+    const mapSyncAllCheckbox = document.getElementById('editor-map-sync-all');
+    const mapModalStatus = mapLinkModal ? mapLinkModal.querySelector('[data-map-modal-status]') : null;
+    const mapModalSubmit = mapLinkModal ? mapLinkModal.querySelector('[data-map-modal-submit]') : null;
+    let activeMapCard = null;
+
+    function updateCardMapEmbed(card, embedQuery, captionText) {
+        if (!card || !embedQuery) return;
+        let box = card.querySelector('[data-map-box]');
+        if (!box) {
+            box = document.createElement('div');
+            box.className = 'venue-map-strip';
+            box.setAttribute('data-map-box', '');
+            card.appendChild(box);
+        }
+        box.setAttribute('data-map-query', embedQuery);
+        const embedSrc = 'https://maps.google.com/maps?q=' + encodeURIComponent(embedQuery) + '&z=16&output=embed';
+        const existingIframe = box.querySelector('iframe');
+        if (existingIframe) {
+            existingIframe.src = embedSrc;
+        } else {
+            const iframe = document.createElement('iframe');
+            iframe.loading = 'lazy';
+            iframe.referrerPolicy = 'no-referrer-when-downgrade';
+            iframe.title = 'Bản đồ địa điểm tổ chức';
+            iframe.src = embedSrc;
+            box.innerHTML = '';
+            box.classList.add('is-loaded');
+            box.appendChild(iframe);
+        }
+        const caption = box.querySelector('.venue-map-caption');
+        if (caption && captionText) {
+            caption.textContent = captionText;
+        }
+    }
+
     async function persistEvents() {
         if (!eventsGrid) return;
         const list = Array.from(eventsGrid.querySelectorAll('[data-event-item]')).map((el) => ({
@@ -842,6 +880,7 @@
             address: (el.querySelector('[data-ev-field="address"]')?.textContent || '').trim(),
             dress_code: (el.querySelector('[data-ev-field="dress_code"]')?.textContent || '').trim(),
             map_url: el.getAttribute('data-ev-map') || '',
+            coords: el.getAttribute('data-ev-coords') || '',
         }));
         const fd = new FormData();
         fd.append('events_json', JSON.stringify(list));
@@ -852,6 +891,114 @@
         } else {
             window.IC.showToast(res.error || 'Không lưu được địa điểm.');
         }
+    }
+
+    function openMapLinkModal(card) {
+        if (!mapLinkModal || !mapUrlInput) return;
+        activeMapCard = card;
+        mapUrlInput.value = card.getAttribute('data-ev-map') || '';
+        if (mapSyncAllCheckbox && eventsGrid) {
+            const allCards = Array.from(eventsGrid.querySelectorAll('[data-event-item]'));
+            const addresses = new Set(allCards.map((c) => (c.querySelector('[data-ev-field="address"]')?.textContent || '').trim()));
+            mapSyncAllCheckbox.checked = allCards.length > 1 && addresses.size <= 1;
+        }
+        if (mapModalStatus) {
+            mapModalStatus.className = 'map-modal-status';
+            mapModalStatus.textContent = 'Hệ thống sẽ tự đọc địa chỉ từ liên kết Google Maps, điền vào mục địa chỉ và cập nhật bản đồ hiển thị.';
+        }
+        mapLinkModal.hidden = false;
+        mapUrlInput.focus();
+        mapUrlInput.select();
+    }
+
+    if (mapLinkModal) {
+        mapLinkModal.addEventListener('click', (event) => {
+            if (event.target === mapLinkModal || event.target.closest('[data-map-modal-close]')) {
+                mapLinkModal.hidden = true;
+            }
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !mapLinkModal.hidden) {
+                mapLinkModal.hidden = true;
+            }
+        });
+    }
+
+    if (mapLinkForm && mapUrlInput) {
+        mapLinkForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!activeMapCard) return;
+            const rawUrl = mapUrlInput.value.trim();
+            if (!rawUrl) return;
+
+            if (mapModalSubmit) {
+                mapModalSubmit.disabled = true;
+                mapModalSubmit.textContent = 'Đang đọc địa chỉ...';
+            }
+            if (mapModalStatus) {
+                mapModalStatus.className = 'map-modal-status';
+                mapModalStatus.textContent = 'Đang phân tích liên kết Google Maps và đọc địa chỉ...';
+            }
+
+            try {
+                const fd = new FormData();
+                fd.append('map_url', rawUrl);
+                const res = await window.IC.postForm('/admin/content/resolve-map', fd);
+                if (!res.ok) {
+                    if (mapModalStatus) {
+                        mapModalStatus.className = 'map-modal-status is-error';
+                        mapModalStatus.textContent = res.error || 'Không thể đọc liên kết bản đồ này.';
+                    }
+                    return;
+                }
+
+                const syncAll = Boolean(mapSyncAllCheckbox && mapSyncAllCheckbox.checked);
+                const targetCards = syncAll && eventsGrid
+                    ? Array.from(eventsGrid.querySelectorAll('[data-event-item]'))
+                    : [activeMapCard];
+
+                targetCards.forEach((card) => {
+                    card.setAttribute('data-ev-map', res.map_url || rawUrl);
+                    card.setAttribute('data-ev-coords', res.coords || '');
+
+                    const mapLinkEl = card.querySelector('[data-ev-map-link]');
+                    if (mapLinkEl && (res.map_url || rawUrl)) {
+                        mapLinkEl.setAttribute('href', res.map_url || rawUrl);
+                    }
+
+                    const addrEl = card.querySelector('[data-ev-field="address"]');
+                    if (addrEl && res.address) {
+                        addrEl.textContent = res.address;
+                    }
+
+                    const venueEl = card.querySelector('[data-ev-field="venue"]');
+                    if (venueEl && res.venue) {
+                        const curVenue = (venueEl.textContent || '').trim();
+                        if (!curVenue || curVenue === 'Tên nhà hàng / Tư gia') {
+                            venueEl.textContent = res.venue;
+                        }
+                    }
+
+                    const queryForEmbed = res.embed_query || res.coords || res.address || (addrEl ? addrEl.textContent.trim() : '');
+                    if (queryForEmbed) {
+                        updateCardMapEmbed(card, queryForEmbed, res.address || queryForEmbed);
+                    }
+                });
+
+                await persistEvents();
+                mapLinkModal.hidden = true;
+                window.IC.showToast(
+                    res.address
+                        ? `Đã cập nhật địa chỉ: ${res.address}`
+                        : 'Đã cập nhật liên kết và bản đồ Google Maps.'
+                );
+            } finally {
+                if (mapModalSubmit) {
+                    mapModalSubmit.disabled = false;
+                    mapModalSubmit.textContent = 'Đọc địa chỉ & Cập nhật bản đồ';
+                }
+            }
+        });
     }
 
     if (eventsGrid) {
@@ -873,14 +1020,7 @@
             const card = event.target.closest('[data-event-item]');
             if (!card) return;
             if (event.target.closest('[data-ev-edit-map]')) {
-                const cur = card.getAttribute('data-ev-map') || '';
-                const next = window.prompt('Nhập liên kết Google Maps cho địa điểm này:', cur);
-                if (next !== null) {
-                    card.setAttribute('data-ev-map', next.trim());
-                    const link = card.querySelector('[data-ev-map-link]');
-                    if (link && next.trim()) link.setAttribute('href', next.trim());
-                    persistEvents();
-                }
+                openMapLinkModal(card);
                 return;
             }
             if (event.target.closest('[data-ev-delete]')) {
@@ -896,23 +1036,35 @@
     if (addEventBtn && eventsGrid) {
         addEventBtn.addEventListener('click', () => {
             const card = document.createElement('article');
-            card.className = 'event-card';
+            card.className = 'venue-bundle';
             card.setAttribute('data-event-item', '');
             card.setAttribute('data-ev-date', '2026-12-20');
             card.setAttribute('data-ev-time', '17:30');
             card.setAttribute('data-ev-map', 'https://maps.google.com/');
+            card.setAttribute('data-ev-coords', '');
             card.innerHTML = `
-                <p class="event-time">
-                    <span contenteditable="true" data-ev-field="time">17:30</span> |
-                    <span contenteditable="true" data-ev-field="date">2026-12-20</span>
-                </p>
-                <h3 contenteditable="true" data-ev-field="title">Tiệc Mừng Thân Mật</h3>
-                <p class="event-venue" contenteditable="true" data-ev-field="venue">Tên nhà hàng / Tư gia</p>
-                <p class="event-address" contenteditable="true" data-ev-field="address">Nhập địa chỉ tổ chức</p>
-                <p class="event-dress">Trang phục gợi ý: <span contenteditable="true" data-ev-field="dress_code">Trang phục dự tiệc</span></p>
-                <div class="item-inline-actions">
-                    <button type="button" class="btn btn-outline btn-xs" data-ev-edit-map>Link bản đồ riêng</button>
-                    <button type="button" class="btn btn-danger btn-xs" data-ev-delete>Xóa địa điểm</button>
+                <div class="venue-card-top">
+                    <div class="venue-card-inner">
+                        <p class="event-time">
+                            <span contenteditable="true" data-ev-field="time">17:30</span> &middot;
+                            <span contenteditable="true" data-ev-field="date">2026-12-20</span>
+                        </p>
+                        <h3 contenteditable="true" data-ev-field="title">Tiệc Mừng Thân Mật</h3>
+                        <p class="event-venue" contenteditable="true" data-ev-field="venue">Tên nhà hàng / Tư gia</p>
+                        <p class="event-address" contenteditable="true" data-ev-field="address">Nhập địa chỉ tổ chức</p>
+                        <p class="event-dress">Trang phục gợi ý: <span contenteditable="true" data-ev-field="dress_code">Trang phục dự tiệc</span></p>
+                        <div class="event-actions">
+                            <a href="https://maps.google.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" data-ev-map-link>Chỉ đường Google Maps</a>
+                        </div>
+                        <div class="item-inline-actions">
+                            <button type="button" class="btn btn-outline btn-xs" data-ev-edit-map>Link bản đồ riêng</button>
+                            <button type="button" class="btn btn-danger btn-xs" data-ev-delete>Xóa địa điểm</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="venue-map-strip" data-map-box data-map-query="Việt Nam">
+                    <button type="button" class="venue-map-btn" data-load-map>Xem bản đồ</button>
+                    <p class="venue-map-caption">Nhập địa chỉ hoặc gắn link Google Maps</p>
                 </div>
             `;
             eventsGrid.appendChild(card);

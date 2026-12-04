@@ -101,6 +101,7 @@ $router->post('/admin/content/blocks', [ContentController::class, 'updateBlock']
 $router->post('/admin/content/publish', [ContentController::class, 'publish']);
 $router->post('/admin/content/events', [ContentController::class, 'saveEvents']);
 $router->post('/admin/content/events-ajax', [ContentController::class, 'saveEventsAjax']);
+$router->post('/admin/content/resolve-map', [ContentController::class, 'resolveMapAjax']);
 $router->post('/admin/content/stories', [ContentController::class, 'saveStories']);
 $router->post('/admin/content/stories-ajax', [ContentController::class, 'saveStoriesAjax']);
 $router->post('/admin/content/slot-upload', [ContentController::class, 'uploadSlotImage']);

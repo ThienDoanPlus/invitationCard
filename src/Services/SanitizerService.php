@@ -47,10 +47,11 @@ final class SanitizerService
      */
     public static function extractMapCoords(string $mapUrl): string
     {
+        // Ưu tiên !3d<lat>!4d<lng> (tọa độ ghim chính xác) trước @lat,lng (tâm khung nhìn)
         $patterns = [
-            '/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/',
             '/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/',
             '/[?&](?:q|ll|query)=(-?\d{1,2}\.\d+)(?:,|%2C)(-?\d{1,3}\.\d+)/i',
+            '/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/',
         ];
         foreach ($patterns as $pattern) {
             if (preg_match($pattern, $mapUrl, $m) === 1) {
