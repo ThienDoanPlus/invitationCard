@@ -772,10 +772,15 @@
     const dockCollapse = document.querySelector('[data-dock-collapse]');
     const dock = document.getElementById('ic-editor-dock');
     if (dockCollapse && dock) {
+        const dockCollapseLabel = dockCollapse.querySelector('[data-dock-collapse-label]');
         dockCollapse.addEventListener('click', () => {
             const collapsed = dock.classList.toggle('is-collapsed');
             dockCollapse.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-            dockCollapse.textContent = collapsed ? 'Mở thanh sửa' : 'Thu gọn';
+            if (dockCollapseLabel) {
+                dockCollapseLabel.textContent = collapsed ? 'Mở thanh công cụ' : 'Thu gọn';
+            } else {
+                dockCollapse.textContent = collapsed ? 'Mở thanh công cụ' : 'Thu gọn';
+            }
         });
     }
 })();

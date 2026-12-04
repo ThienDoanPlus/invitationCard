@@ -4,16 +4,21 @@
 
     const publishBtn = document.getElementById('editor-publish-now');
     const draftStatus = document.getElementById('editor-draft-status');
+    const topDraftBar = document.getElementById('editor-top-draft-bar');
 
     function markUnpublished(isUnpublished) {
-        if (!publishBtn) return;
-        publishBtn.classList.toggle('is-live', !isUnpublished);
-        publishBtn.classList.toggle('has-draft', isUnpublished);
-        publishBtn.textContent = isUnpublished ? 'Xuất bản bản nháp ngay' : 'Đã xuất bản mới nhất';
+        if (topDraftBar) {
+            topDraftBar.hidden = !isUnpublished;
+        }
+        if (publishBtn) {
+            publishBtn.classList.toggle('is-live', !isUnpublished);
+            publishBtn.classList.toggle('has-draft', isUnpublished);
+            publishBtn.textContent = isUnpublished ? 'Xuất bản bản nháp ngay' : 'Đã xuất bản mới nhất';
+        }
         if (draftStatus) {
             draftStatus.textContent = isUnpublished
-                ? 'Đang có thay đổi trong bản nháp — bấm Xuất bản để khách mời thấy'
-                : 'Khách mời đang xem phiên bản mới nhất (tự động lưu nháp sau 800ms)';
+                ? 'Đang có thay đổi chưa xuất bản — khách mời chưa thấy bản cập nhật mới nhất'
+                : 'Khách mời đang xem phiên bản mới nhất';
         }
     }
 
@@ -100,10 +105,11 @@
         el.addEventListener('blur', commit);
     });
 
-    // 2. Nút Xuất bản rõ ràng (Draft -> Published theo AC-02.2)
-    if (publishBtn) {
-        publishBtn.addEventListener('click', async () => {
-            publishBtn.disabled = true;
+    // 2. Nút Xuất bản rõ ràng trên thanh thông báo phía trên & thanh công cụ đáy (Draft -> Published theo AC-02.2)
+    const publishTriggers = document.querySelectorAll('[data-editor-publish-trigger]');
+    publishTriggers.forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            publishTriggers.forEach((b) => { b.disabled = true; });
             try {
                 const res = await window.IC.postForm('/admin/content/publish', new FormData());
                 if (res.ok) {
@@ -113,12 +119,65 @@
                     window.IC.showToast(res.error || 'Không thể xuất bản trang cưới.');
                 }
             } finally {
-                publishBtn.disabled = false;
+                publishTriggers.forEach((b) => { b.disabled = false; });
             }
+        });
+    });
+
+    // Hộp thoại thân thiện hỏi áp dụng hiệu ứng gợi ý khi chuyển chủ đề
+    const themeFxModal = document.getElementById('ic-theme-fx-modal');
+    const themeFxTitle = document.getElementById('theme-fx-modal-title');
+    const themeFxDesc = themeFxModal ? themeFxModal.querySelector('[data-theme-fx-desc]') : null;
+    const themeFxEffectName = themeFxModal ? themeFxModal.querySelector('[data-theme-fx-effect-name]') : null;
+    const themeFxAcceptBtn = themeFxModal ? themeFxModal.querySelector('[data-theme-fx-accept]') : null;
+    const themeFxKeepBtn = themeFxModal ? themeFxModal.querySelector('[data-theme-fx-keep]') : null;
+    const themeFxCancelBtn = themeFxModal ? themeFxModal.querySelector('[data-theme-fx-cancel]') : null;
+
+    function askThemeEffectChoice(themeName, effectLabel) {
+        if (!themeFxModal || !themeFxAcceptBtn || !themeFxKeepBtn) {
+            return Promise.resolve('apply');
+        }
+        return new Promise((resolve) => {
+            if (themeFxTitle) {
+                themeFxTitle.textContent = `Chuyển sang giao diện "${themeName}"`;
+            }
+            if (themeFxDesc) {
+                themeFxDesc.textContent = `Chủ đề này kết hợp rất hài hòa với hiệu ứng "${effectLabel}". Bạn muốn áp dụng ngay hay giữ nguyên hiệu ứng hiện tại?`;
+            }
+            if (themeFxEffectName) {
+                themeFxEffectName.textContent = effectLabel;
+            }
+            themeFxModal.hidden = false;
+            themeFxAcceptBtn.focus();
+
+            const finish = (choice) => {
+                themeFxModal.hidden = true;
+                themeFxAcceptBtn.removeEventListener('click', onAccept);
+                themeFxKeepBtn.removeEventListener('click', onKeep);
+                if (themeFxCancelBtn) themeFxCancelBtn.removeEventListener('click', onCancel);
+                themeFxModal.removeEventListener('click', onBackdrop);
+                document.removeEventListener('keydown', onKeyDown);
+                resolve(choice);
+            };
+            const onAccept = () => finish('apply');
+            const onKeep = () => finish('keep');
+            const onCancel = () => finish('cancel');
+            const onBackdrop = (ev) => {
+                if (ev.target === themeFxModal) finish('cancel');
+            };
+            const onKeyDown = (ev) => {
+                if (ev.key === 'Escape') finish('cancel');
+            };
+
+            themeFxAcceptBtn.addEventListener('click', onAccept);
+            themeFxKeepBtn.addEventListener('click', onKeep);
+            if (themeFxCancelBtn) themeFxCancelBtn.addEventListener('click', onCancel);
+            themeFxModal.addEventListener('click', onBackdrop);
+            document.addEventListener('keydown', onKeyDown);
         });
     }
 
-    // 3. Chọn giao diện trực tiếp — hỏi xác nhận trước khi đổi hiệu ứng rơi đi kèm (BR-02.2)
+    // 3. Chọn giao diện trực tiếp — hiển thị hộp thoại thân thiện trước khi đổi hiệu ứng rơi đi kèm (BR-02.2)
     let isSwitchingTheme = false;
     document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
         btn.addEventListener('click', async () => {
@@ -126,9 +185,18 @@
             const theme = btn.getAttribute('data-theme-pick') || '';
             const themeName = btn.getAttribute('data-theme-name') || theme;
             const defaultEffect = btn.getAttribute('data-default-effect') || 'none';
+            const defaultEffectLabel = btn.getAttribute('data-default-effect-label') || defaultEffect;
             if (!theme) return;
 
             const prevTheme = document.documentElement.getAttribute('data-theme') || '';
+            const revertPreview = () => {
+                if (!prevTheme) return;
+                document.documentElement.setAttribute('data-theme', prevTheme);
+                document.querySelectorAll('[data-theme-pick]').forEach((b) => {
+                    b.classList.toggle('is-active', b.getAttribute('data-theme-pick') === prevTheme);
+                });
+            };
+
             isSwitchingTheme = true;
             document.documentElement.setAttribute('data-theme', theme);
             document.querySelectorAll('[data-theme-pick]').forEach((b) => b.classList.toggle('is-active', b === btn));
@@ -137,10 +205,13 @@
             const fxCanvas = document.getElementById('ic-fx-canvas');
             const currentEffect = fxCanvas ? (fxCanvas.getAttribute('data-effect') || 'none') : 'none';
             if (defaultEffect !== currentEffect) {
-                const applyFx = window.confirm(
-                    `Chủ đề "${themeName}" gợi ý hiệu ứng nền phù hợp. Bạn có muốn đổi sang hiệu ứng gợi ý không? (Bấm Hủy để giữ hiệu ứng hiện tại)`
-                );
-                if (applyFx) {
+                const choice = await askThemeEffectChoice(themeName, defaultEffectLabel);
+                if (choice === 'cancel') {
+                    isSwitchingTheme = false;
+                    revertPreview();
+                    return;
+                }
+                if (choice === 'apply') {
                     patch.effect = defaultEffect;
                     if (window.ICFx) window.ICFx.setEffect(defaultEffect);
                     document.querySelectorAll('[data-fx-chip]').forEach((c) => {
@@ -152,12 +223,7 @@
             const saved = await saveAppearance(patch);
             if (!saved) {
                 isSwitchingTheme = false;
-                if (prevTheme) {
-                    document.documentElement.setAttribute('data-theme', prevTheme);
-                    document.querySelectorAll('[data-theme-pick]').forEach((b) => {
-                        b.classList.toggle('is-active', b.getAttribute('data-theme-pick') === prevTheme);
-                    });
-                }
+                revertPreview();
                 return;
             }
 
@@ -733,7 +799,14 @@
                 <div class="timeline-left">
                     <div class="timeline-year" contenteditable="true" data-story-field="year">2026</div>
                     <div class="story-photo-slot media-slot" data-slot-box="story:${idx}" data-zoom="1.00">
-                        <div class="story-photo-empty" data-slot-placeholder="story:${idx}">Chưa có ảnh</div>
+                        <div class="story-photo-empty" data-slot-placeholder="story:${idx}">
+                            <svg class="empty-photo-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+                                <circle cx="8.5" cy="10" r="1.5"/>
+                                <path d="M21 15.5 L16 10.5 L6.5 19"/>
+                            </svg>
+                            <span>Chưa có ảnh</span>
+                        </div>
                         <div class="slot-controls">
                             <button type="button" class="slot-ctrl-btn" data-slot-upload="story:${idx}">Thêm ảnh</button>
                             <button type="button" class="slot-ctrl-btn" data-slot-reposition="story:${idx}" hidden>Căn chỉnh</button>

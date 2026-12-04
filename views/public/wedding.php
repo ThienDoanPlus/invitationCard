@@ -314,9 +314,16 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
         <?php if (($isBlockOn('guest_photos') && ($settings['guest_upload_enabled'] ?? '1') === '1') || $editMode): ?><a href="#anh-khach" data-nav-block="guest_photos" class="<?= !$isBlockOn('guest_photos') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.upload')) ?></a><?php endif; ?>
         <?php if (($isBlockOn('rsvp_wishes') && ($settings['rsvp_enabled'] ?? '1') === '1') || $editMode): ?><a href="#xac-nhan" data-nav-block="rsvp_wishes" class="<?= !$isBlockOn('rsvp_wishes') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.rsvp')) ?></a><a href="#loi-chuc" data-nav-block="rsvp_wishes" class="<?= !$isBlockOn('rsvp_wishes') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.wishes')) ?></a><?php endif; ?>
         <?php if (($isBlockOn('gift') && $giftAccounts !== []) || $editMode): ?><a href="#mung-cuoi" data-nav-block="gift" class="<?= !$isBlockOn('gift') ? 'is-section-hidden-guest' : '' ?>"><?= $e($lang->t('nav.gift')) ?></a><?php endif; ?>
-        <a href="#am-nhac"><?= $e($lang->t('music.credit')) ?></a>
     </nav>
 </header>
+
+<?php if ($editMode): ?>
+<div class="editor-top-draft-bar" id="editor-top-draft-bar" role="status" aria-live="polite" <?= empty($hasUnpublishedChanges) ? 'hidden' : '' ?>>
+    <span class="top-draft-dot" aria-hidden="true"></span>
+    <span class="top-draft-text" id="editor-draft-status">Đang có thay đổi chưa xuất bản — khách mời chưa thấy bản cập nhật mới nhất</span>
+    <button type="button" class="top-draft-publish-btn" data-editor-publish-trigger>Xuất bản ngay</button>
+</div>
+<?php endif; ?>
 
 <main id="dau-trang"
       data-theme-family="<?= $e($themeFamily) ?>"
@@ -898,7 +905,14 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                                                  style="<?= $imgStyle($story) ?>"
                                                  data-slot-img="<?= $e($stSlot) ?>">
                                         <?php else: ?>
-                                            <div class="story-photo-empty" data-slot-placeholder="<?= $e($stSlot) ?>">Chưa có ảnh</div>
+                                            <div class="story-photo-empty" data-slot-placeholder="<?= $e($stSlot) ?>">
+                                                <svg class="empty-photo-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+                                                    <circle cx="8.5" cy="10" r="1.5"/>
+                                                    <path d="M21 15.5 L16 10.5 L6.5 19"/>
+                                                </svg>
+                                                <span>Chưa có ảnh</span>
+                                            </div>
                                         <?php endif; ?>
                                     </div>
                                     <?= $renderSlotControls($stSlot, !empty($story['url']), $story, true) ?>
@@ -950,8 +964,15 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                                      data-slot-img="event">
                             <?php else: ?>
                                 <div class="ceremony-arch-placeholder" data-slot-placeholder="event">
+                                    <?php if ($editMode): ?>
+                                        <svg class="empty-photo-icon empty-photo-icon--lg" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+                                            <circle cx="8.5" cy="10" r="1.5"/>
+                                            <path d="M21 15.5 L16 10.5 L6.5 19"/>
+                                        </svg>
+                                    <?php endif; ?>
                                     <span class="arch-crest"><span data-mono-groom><?= $e($groomInit) ?></span> &amp; <span data-mono-bride><?= $e($brideInit) ?></span></span>
-                                    <p><?= $editMode ? 'Di chuột vào khung để bấm "Thêm ảnh"' : 'Trăm năm hạnh phúc' ?></p>
+                                    <p><?= $editMode ? 'Chưa có ảnh — bấm "Thêm ảnh" bên dưới' : 'Trăm năm hạnh phúc' ?></p>
                                 </div>
                             <?php endif; ?>
                         </div>
@@ -1431,49 +1452,6 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
         </div>
     </section>
     <?php endif; ?>
-
-    <section id="am-nhac" class="section music-section reveal">
-        <div class="container container-narrow">
-            <div class="section-head">
-                <p class="section-kicker"><?= $e($lang->t('music.section_kicker')) ?></p>
-                <h2><?= $e($lang->t('music.section_title')) ?></h2>
-                <?= $renderOrnament() ?>
-            </div>
-
-            <div class="card-panel framed-panel music-showcase-card" data-music-player data-music-preset="<?= $e($activeMusicPreset) ?>">
-                <?= $renderCornerBrackets() ?>
-                <div class="music-showcase-top">
-                    <div class="music-eq" data-music-eq aria-hidden="true">
-                        <span></span><span></span><span></span><span></span>
-                    </div>
-                    <div class="music-meta">
-                        <p class="music-state-tag" data-music-state><?= $e($lang->t('music.paused_state')) ?></p>
-                        <h3 class="music-track-name" data-music-track-title><?= $e($activeMusicTitle) ?></h3>
-                    </div>
-                    <button type="button" class="btn btn-primary btn-sm" data-music-toggle aria-pressed="false">
-                        <span data-music-label><?= $e($lang->t('music.play')) ?></span>
-                    </button>
-                </div>
-
-                <div class="music-controls-row">
-                    <label class="field music-vol-field" style="grid-column: 1 / -1">
-                        <span><?= $e($lang->t('music.volume')) ?></span>
-                        <input type="range" min="0" max="1" step="0.05" value="0.65" data-music-volume>
-                    </label>
-                </div>
-
-                <?php
-                $localTracks = $localTracksList;
-                $builtinTracks = $builtinTracksList;
-                $popularTracks = $popularTracksList;
-                $uploadedTracks = $uploadedTracksList;
-                $activeTrack = $activeTrackInfo;
-                $canManageMusic = $editMode;
-                require __DIR__ . '/partials/music_library.php';
-                ?>
-            </div>
-        </div>
-    </section>
 </main>
 
 <footer class="site-footer site-footer--editorial <?= $editMode ? 'has-editor-dock' : '' ?>">
@@ -1595,7 +1573,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
             </svg>
             <span class="fab-music-pulse" data-music-fab-pulse aria-hidden="true"></span>
         </button>
-        <div class="right-tool-popover right-tool-popover--music" data-right-popover="music" hidden role="dialog" aria-label="<?= $e($lang->t('music.section_title')) ?>">
+        <div class="right-tool-popover right-tool-popover--music" data-right-popover="music" data-music-player data-music-preset="<?= $e($activeMusicPreset) ?>" hidden role="dialog" aria-label="<?= $e($lang->t('music.section_title')) ?>">
             <div class="rtp-music-bar">
                 <div class="rtp-music-meta">
                     <span class="rtp-music-state" data-music-state><?= $e($lang->t('music.paused_state')) ?></span>
@@ -1631,15 +1609,18 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
 <input type="file" id="editor-music-input" class="sr-file-input" accept=".mp3,.m4a,.ogg,audio/*">
 
 <div class="editor-dock" id="ic-editor-dock" role="region" aria-label="Thanh tùy chỉnh trực tiếp trang cưới">
+    <button type="button" class="dock-collapse-handle" data-dock-collapse aria-expanded="true" aria-label="Thu gọn hoặc mở rộng thanh chỉnh sửa">
+        <svg class="dock-collapse-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.5 6 L8 10.5 L12.5 6"/>
+        </svg>
+        <span data-dock-collapse-label>Thu gọn</span>
+    </button>
     <div class="editor-dock-top">
         <div class="dock-status">
-            <button type="button" class="dock-collapse-btn" data-dock-collapse aria-expanded="true">Thu gọn</button>
-            <button type="button" class="dock-pub-btn <?= empty($hasUnpublishedChanges) ? 'is-live' : 'has-draft' ?>" id="editor-publish-now">
+            <button type="button" class="dock-pub-btn <?= empty($hasUnpublishedChanges) ? 'is-live' : 'has-draft' ?>" id="editor-publish-now" data-editor-publish-trigger>
                 <?= empty($hasUnpublishedChanges) ? 'Khách đang xem bản này' : 'Xuất bản bản nháp ngay' ?>
             </button>
-            <span class="dock-tip" id="editor-draft-status">
-                <?= empty($hasUnpublishedChanges) ? 'Chạm vào chữ hoặc ngày giờ để sửa trực tiếp — tự lưu sau 800ms' : 'Đang có thay đổi chưa xuất bản' ?>
-            </span>
+            <span class="dock-tip">Chạm vào chữ hoặc ngày giờ để sửa trực tiếp — tự lưu sau 800ms</span>
         </div>
         <div class="dock-actions">
             <label class="dock-select">
@@ -1685,7 +1666,8 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                     class="theme-chip theme-chip--circle <?= $theme === $tKey ? 'is-active' : '' ?>"
                     data-theme-pick="<?= $e($tKey) ?>"
                     data-theme-name="<?= $e($tInfo['name']) ?>"
-                    data-default-effect="<?= $e($tInfo['default_effect'] ?? 'none') ?>">
+                    data-default-effect="<?= $e($tInfo['default_effect'] ?? 'none') ?>"
+                    data-default-effect-label="<?= $e($effectLabels[$tInfo['default_effect'] ?? 'none'] ?? ($tInfo['default_effect'] ?? 'Tắt hiệu ứng')) ?>">
                 <?php if (!empty($tInfo['badge'])): ?>
                     <span class="theme-badge <?= $tInfo['badge'] === 'Bản online' ? 'theme-badge--online' : '' ?>"><?= $e($tInfo['badge']) ?></span>
                 <?php endif; ?>
@@ -1743,6 +1725,30 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                 <button type="button" class="btn btn-outline btn-sm" data-dt-close>Đóng</button>
             </div>
         </form>
+    </div>
+</div>
+
+<div class="share-modal theme-fx-modal" id="ic-theme-fx-modal" hidden role="dialog" aria-modal="true" aria-labelledby="theme-fx-modal-title">
+    <div class="share-modal-box theme-fx-modal-box">
+        <button type="button" class="share-modal-close theme-fx-modal-close" data-theme-fx-cancel aria-label="Đóng">&times;</button>
+        <div class="theme-fx-modal-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13.6 4.2 C16.8 5.2, 18.8 8.2, 17.5 11.4 C14.5 12.2, 11.5 10.2, 11.2 6.8 C11.1 5.6, 12.2 4.6, 13.6 4.2 Z"/>
+                <path d="M6.4 12.8 C8.8 12.2, 11.2 13.8, 11.5 16.4 C9.1 17.6, 6.4 16.4, 5.6 14.2 C5.4 13.5, 5.8 13, 6.4 12.8 Z"/>
+                <path d="M4.2 8.2 C6.4 7.4, 8.6 8.2, 9.8 9.6"/>
+                <path d="M13.2 17.6 C15.2 16.8, 17.6 17.2, 19.6 15.8"/>
+            </svg>
+        </div>
+        <h3 id="theme-fx-modal-title" class="theme-fx-modal-title">Chuyển sang giao diện mới</h3>
+        <p class="theme-fx-modal-desc" data-theme-fx-desc></p>
+        <div class="theme-fx-suggest-pill" data-theme-fx-pill>
+            <span>Hiệu ứng gợi ý:</span>
+            <strong data-theme-fx-effect-name></strong>
+        </div>
+        <div class="theme-fx-modal-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-theme-fx-accept>Dùng hiệu ứng gợi ý</button>
+            <button type="button" class="btn btn-outline btn-sm" data-theme-fx-keep>Giữ hiệu ứng hiện tại</button>
+        </div>
     </div>
 </div>
 <?php endif; ?>
