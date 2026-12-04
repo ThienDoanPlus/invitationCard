@@ -543,10 +543,13 @@
         slotInput.addEventListener('change', async () => {
             if (!pendingSlot || !slotInput.files || !slotInput.files[0]) return;
             const pickedSlot = pendingSlot;
+            window.IC.showToast('Đang tối ưu và tải ảnh lên...');
+            const readyFile = window.IC.compressImage
+                ? await window.IC.compressImage(slotInput.files[0], 1920, 0.86)
+                : slotInput.files[0];
             const fd = new FormData();
             fd.append('slot', pickedSlot);
-            fd.append('photo', slotInput.files[0]);
-            window.IC.showToast('Đang tải ảnh lên...');
+            fd.append('photo', readyFile);
             const res = await window.IC.postForm('/admin/content/slot-upload', fd);
             slotInput.value = '';
             if (!res.ok) {
@@ -1084,9 +1087,15 @@
         });
         albumInput.addEventListener('change', async () => {
             if (!albumInput.files || !albumInput.files.length) return;
+            window.IC.showToast('Đang nén nhẹ và tải ảnh vào album...');
             const fd = new FormData();
-            Array.from(albumInput.files).forEach((f) => fd.append('photos[]', f));
-            window.IC.showToast('Đang tải ảnh vào album...');
+            const rawFiles = Array.from(albumInput.files);
+            for (const f of rawFiles) {
+                const compressed = window.IC.compressImage
+                    ? await window.IC.compressImage(f, 1920, 0.84)
+                    : f;
+                fd.append('photos[]', compressed);
+            }
             const res = await window.IC.postForm('/admin/content/album-upload', fd);
             if (!res.ok || !Array.isArray(res.photos)) {
                 window.IC.showToast(res.error || 'Tải ảnh thất bại.');

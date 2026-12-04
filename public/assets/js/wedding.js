@@ -783,4 +783,56 @@
             }
         });
     }
+
+    // Nén ảnh trên trình duyệt khách trước khi gửi lên /gui-anh (tối ưu tốc độ & đẩy thẳng Google Drive)
+    const guestUploadForm = document.querySelector('[data-guest-upload-form]');
+    if (guestUploadForm && window.IC) {
+        const fileInput = guestUploadForm.querySelector('[data-guest-upload-files]');
+        const submitBtn = guestUploadForm.querySelector('[data-guest-upload-submit]');
+        const statusEl = guestUploadForm.querySelector('[data-guest-upload-status]');
+
+        guestUploadForm.addEventListener('submit', async (event) => {
+            if (!fileInput || !fileInput.files || !fileInput.files.length) return;
+            event.preventDefault();
+            const picked = Array.from(fileInput.files).slice(0, 5);
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Đang tối ưu và gửi ảnh...';
+            }
+            if (statusEl) {
+                statusEl.textContent = `Đang nén nhẹ ${picked.length} ảnh trước khi tải lên...`;
+            }
+            try {
+                const fd = new FormData();
+                const nameInput = guestUploadForm.querySelector('input[name="guest_name"]');
+                const capInput = guestUploadForm.querySelector('input[name="caption"]');
+                if (nameInput) fd.append('guest_name', nameInput.value);
+                if (capInput) fd.append('caption', capInput.value);
+
+                for (const file of picked) {
+                    const ready = window.IC.compressImage
+                        ? await window.IC.compressImage(file, 1920, 0.84)
+                        : file;
+                    fd.append('photos[]', ready);
+                }
+                if (statusEl) {
+                    statusEl.textContent = 'Đang đẩy ảnh lên kho lưu trữ...';
+                }
+                const res = await window.IC.postForm(guestUploadForm.getAttribute('action') || '/gui-anh', fd);
+                if (res.ok) {
+                    window.IC.showToast(res.message || 'Đã gửi ảnh thành công.');
+                    if (statusEl) statusEl.textContent = res.message || 'Đã gửi ảnh thành công.';
+                    setTimeout(() => window.location.reload(), 700);
+                } else {
+                    window.IC.showToast(res.error || 'Tải ảnh thất bại.');
+                    if (statusEl) statusEl.textContent = res.error || 'Tải ảnh thất bại.';
+                }
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Tải ảnh lên ngay';
+                }
+            }
+        });
+    }
 })();

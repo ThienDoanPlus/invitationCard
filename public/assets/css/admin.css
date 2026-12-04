@@ -719,3 +719,83 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Khu vực cấu hình lưu trữ Google Drive */
+.gdrive-status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.gdrive-status-badge.is-on {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+.gdrive-status-badge.is-off {
+    background: #f4f4f5;
+    color: #52525b;
+    border: 1px solid #d4d4d8;
+}
+
+.gdrive-test-result {
+    font-size: 0.84rem;
+    color: #52525b;
+}
+
+.gdrive-test-result.is-ok {
+    color: #15803d;
+    font-weight: 600;
+}
+
+.gdrive-test-result.is-err {
+    color: #b91c1c;
+    font-weight: 500;
+}
+
+.gdrive-script-details {
+    margin-top: 16px;
+    border: 1px solid #e4e4e7;
+    border-radius: 10px;
+    background: #fafafa;
+    padding: 12px 14px;
+}
+
+.gdrive-script-details > summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #18181b;
+}
+
+.gdrive-guide-body {
+    margin-top: 12px;
+}
+
+.gdrive-steps {
+    margin: 0 0 12px;
+    padding-left: 20px;
+    display: grid;
+    gap: 6px;
+    font-size: 0.86rem;
+    color: #3f3f46;
+    line-height: 1.5;
+}
+
+.gdrive-code-box {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #14171f;
+    color: #e4e4e7;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    max-height: 300px;
+    overflow: auto;
+    white-space: pre;
+}

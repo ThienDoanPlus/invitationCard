@@ -145,6 +145,8 @@ $router->get('/admin/print', [PrintController::class, 'index']);
 
 $router->get('/admin/settings', [SettingsController::class, 'index']);
 $router->post('/admin/settings/save', [SettingsController::class, 'save']);
+$router->post('/admin/settings/gdrive', [SettingsController::class, 'saveGoogleDrive']);
+$router->post('/admin/settings/gdrive-test', [SettingsController::class, 'testGoogleDrive']);
 $router->post('/admin/settings/music', [SettingsController::class, 'uploadMusic']);
 $router->post('/admin/settings/password', [SettingsController::class, 'changePassword']);
 $router->get('/admin/settings/backup', [SettingsController::class, 'backupDb']);

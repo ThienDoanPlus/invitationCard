@@ -617,7 +617,7 @@ final class ContentController extends Controller
                 'title' => SanitizerService::cleanText((string) ($item['title'] ?? ''), 100),
                 'content' => SanitizerService::cleanText((string) ($item['content'] ?? ''), 500),
             ];
-            if (!empty($item['file_key']) && preg_match('/^[0-9a-f]{32}$/', (string) $item['file_key'])) {
+            if (!empty($item['file_key']) && (preg_match('/^[0-9a-f]{32}$/', (string) $item['file_key']) || \InvitationCard\Services\GoogleDriveService::isDriveKey((string) $item['file_key']))) {
                 $entry['file_key'] = (string) $item['file_key'];
                 $entry['ext'] = in_array((string) ($item['ext'] ?? 'jpg'), ['jpg', 'png', 'webp', 'gif'], true)
                     ? (string) $item['ext']

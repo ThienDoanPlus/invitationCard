@@ -7,6 +7,7 @@ namespace InvitationCard\Controllers\Admin;
 use InvitationCard\Core\Controller;
 use InvitationCard\Core\Response;
 use InvitationCard\Models\UserModel;
+use InvitationCard\Services\GoogleDriveService;
 use InvitationCard\Services\Localization;
 use InvitationCard\Services\MusicCatalogService;
 use InvitationCard\Services\SanitizerService;
@@ -33,6 +34,14 @@ final class SettingsController extends Controller
             $uploadedTracks
         );
 
+        $gdriveSecret = trim($this->settings->get('gdrive_secret'));
+        if ($gdriveSecret === '') {
+            $gdriveSecret = 'ic_' . bin2hex(random_bytes(16));
+            $this->settings->set('gdrive_secret', $gdriveSecret);
+        }
+        $gdriveConfig = GoogleDriveService::config($this->settings);
+        $gdriveConfig['secret'] = $gdriveSecret;
+
         $this->view('admin/settings', [
             'title' => 'Cài đặt hệ thống',
             'activeNav' => 'settings',
@@ -47,6 +56,8 @@ final class SettingsController extends Controller
             'popularTracks' => MusicCatalogService::popularTracks(),
             'uploadedTracks' => $uploadedTracks,
             'activeTrack' => $activeTrack,
+            'gdrive' => $gdriveConfig,
+            'gdriveScript' => GoogleDriveService::appsScriptTemplate($gdriveSecret, $gdriveConfig['folder_id']),
         ], 'admin');
     }
 
@@ -253,5 +264,58 @@ final class SettingsController extends Controller
         }
 
         Response::downloadContent($data, 'invitationCard-backup-' . date('Ymd-His') . '.db', 'application/octet-stream');
+    }
+
+    public function saveGoogleDrive(): void
+    {
+        $this->requireAdmin();
+        $this->requireCsrf();
+
+        $enabled = $this->request->input('gdrive_enabled') === '1';
+        $webhookUrl = trim($this->request->rawInput('gdrive_webhook_url'));
+        $secret = trim($this->request->rawInput('gdrive_secret'));
+        $folderRaw = trim($this->request->rawInput('gdrive_folder_id'));
+        $folderId = GoogleDriveService::extractFolderId($folderRaw);
+        $scopeGuest = $this->request->input('gdrive_scope_guest') === '1' ? '1' : '0';
+        $scopeAlbum = $this->request->input('gdrive_scope_album') === '1' ? '1' : '0';
+        $fallbackLocal = $this->request->input('gdrive_fallback_local') === '1' ? '1' : '0';
+
+        if ($secret === '') {
+            $secret = 'ic_' . bin2hex(random_bytes(16));
+        }
+
+        if ($enabled && !GoogleDriveService::isValidWebhookUrl($webhookUrl)) {
+            $this->app->session()->flash('error', 'URL Google Apps Script chưa hợp lệ (phải bắt đầu bằng https://script.google.com/macros/...).');
+            Response::redirect('/admin/settings#luu-tru-anh');
+        }
+
+        $this->settings->setMany([
+            'gdrive_enabled' => $enabled ? '1' : '0',
+            'gdrive_webhook_url' => $webhookUrl,
+            'gdrive_secret' => $secret,
+            'gdrive_folder_id' => $folderId,
+            'gdrive_scope_guest' => $scopeGuest,
+            'gdrive_scope_album' => $scopeAlbum,
+            'gdrive_fallback_local' => $fallbackLocal,
+        ]);
+
+        $msg = $enabled
+            ? 'Đã bật chế độ đẩy ảnh trực tiếp sang Google Drive của cặp đôi (0 MB lưu trên máy chủ).'
+            : 'Đã lưu cấu hình Google Drive (hiện đang ở chế độ lưu trên máy chủ).';
+        $this->app->session()->flash('success', $msg);
+        Response::redirect('/admin/settings#luu-tru-anh');
+    }
+
+    public function testGoogleDrive(): void
+    {
+        $this->requireAdmin();
+        $this->requireCsrf();
+
+        $webhookUrl = trim($this->request->rawInput('gdrive_webhook_url'));
+        $secret = trim($this->request->rawInput('gdrive_secret'));
+        $folderId = trim($this->request->rawInput('gdrive_folder_id'));
+
+        $result = GoogleDriveService::testConnection($webhookUrl, $secret, $folderId);
+        Response::json($result, $result['ok'] ? 200 : 422);
     }
 }

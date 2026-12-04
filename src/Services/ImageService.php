@@ -96,13 +96,69 @@ final class ImageService
 
         $safeBucket = $bucket === 'guest_photos' ? 'guest_photos' : 'photos';
         $fileKey = bin2hex(random_bytes(16));
+        $ext = self::ALLOWED_MIME[$magicMime];
+
+        // Nếu cặp đôi đã bật lưu trữ Google Drive cho nhóm ảnh này: nén gọn và đẩy thẳng sang Drive (0 MB trên ổ cứng máy chủ)
+        if (GoogleDriveService::isEnabledFor($safeBucket)) {
+            $driveBytes = '';
+            $finalW = $width;
+            $finalH = $height;
+            $uploadExt = $ext;
+            $uploadMime = $magicMime;
+
+            if (function_exists('imagecreatetruecolor')) {
+                $img = self::loadGd($tmpPath, $magicMime);
+                if ($img === null) {
+                    return ['ok' => false, 'error' => 'Không thể giải mã dữ liệu ảnh, vui lòng chọn tệp khác.', 'code' => 400];
+                }
+                $img = self::fixOrientation($img, $tmpPath, $magicMime);
+                $finalW = imagesx($img);
+                $finalH = imagesy($img);
+
+                $tmpOut = tempnam(sys_get_temp_dir(), 'ic_gd_');
+                if ($tmpOut !== false) {
+                    self::saveResized($img, $tmpOut, self::MEDIUM_PX, 86);
+                    $driveBytes = (string) @file_get_contents($tmpOut);
+                    @unlink($tmpOut);
+                    $uploadExt = 'jpg';
+                    $uploadMime = 'image/jpeg';
+                }
+                imagedestroy($img);
+            }
+
+            if ($driveBytes === '') {
+                $driveBytes = (string) @file_get_contents($tmpPath);
+            }
+
+            $driveName = $safeBucket . '_' . date('Ymd_His') . '_' . substr($fileKey, 0, 8) . '.' . $uploadExt;
+            $pushed = GoogleDriveService::uploadBinary($driveBytes, $driveName, $uploadMime, $safeBucket);
+            if ($pushed['ok']) {
+                return [
+                    'ok' => true,
+                    'file_key' => $pushed['file_key'],
+                    'ext' => $uploadExt,
+                    'width' => $finalW,
+                    'height' => $finalH,
+                    'size_bytes' => $pushed['size_bytes'],
+                ];
+            }
+
+            $driveCfg = GoogleDriveService::config();
+            if (!$driveCfg['fallback_local']) {
+                return [
+                    'ok' => false,
+                    'error' => 'Không thể đẩy ảnh lên Google Drive: ' . $pushed['error'],
+                    'code' => 502,
+                ];
+            }
+        }
+
         $subDir = substr($fileKey, 0, 2);
         $destDir = App::get()->basePath('storage/uploads/' . $safeBucket . '/' . $subDir);
         if (!is_dir($destDir) && !mkdir($destDir, 0755, true)) {
             return ['ok' => false, 'error' => 'Không thể khởi tạo thư mục lưu trữ ảnh.', 'code' => 500];
         }
 
-        $ext = self::ALLOWED_MIME[$magicMime];
         $origPath = $destDir . '/' . $fileKey . '_o.' . $ext;
         $medPath = $destDir . '/' . $fileKey . '_m.jpg';
         $thumbPath = $destDir . '/' . $fileKey . '_t.jpg';
@@ -158,6 +214,11 @@ final class ImageService
 
     public static function removePhoto(string $fileKey, string $ext, string $bucket = 'photos'): void
     {
+        if (GoogleDriveService::isDriveKey($fileKey)) {
+            GoogleDriveService::deleteFile($fileKey);
+            return;
+        }
+
         $safeBucket = $bucket === 'guest_photos' ? 'guest_photos' : 'photos';
         $subDir = substr($fileKey, 0, 2);
         $dir = App::get()->basePath('storage/uploads/' . $safeBucket . '/' . $subDir);
@@ -171,6 +232,10 @@ final class ImageService
 
     public static function url(string $fileKey, string $size = 'm', string $ext = 'jpg', string $bucket = 'photos'): string
     {
+        if (GoogleDriveService::isDriveKey($fileKey)) {
+            return GoogleDriveService::imageUrl($fileKey, $size);
+        }
+
         $safeBucket = $bucket === 'guest_photos' ? 'guest_photos' : 'photos';
         $sub = substr($fileKey, 0, 2);
         $suffix = $size === 'o' ? '_o.' . $ext : '_' . $size . '.jpg';

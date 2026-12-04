@@ -255,6 +255,101 @@
     </form>
 </section>
 
+<section id="luu-tru-anh" class="panel">
+    <?php
+    $gd = $gdrive ?? [
+        'enabled' => false,
+        'webhook_url' => '',
+        'secret' => '',
+        'folder_id' => '',
+        'scope_guest' => true,
+        'scope_album' => true,
+        'fallback_local' => false,
+    ];
+    ?>
+    <div class="panel-head">
+        <div>
+            <h2>Lưu trữ ảnh trên Google Drive của cặp đôi</h2>
+            <p class="muted" style="margin:4px 0 0">Khách và quản trị vẫn tải ảnh ngay trên web — ảnh được nén nhẹ trên trình duyệt rồi đẩy thẳng vào Google Drive cá nhân (15 GB miễn phí), máy chủ không tốn dung lượng.</p>
+        </div>
+        <span class="gdrive-status-badge <?= !empty($gd['enabled']) ? 'is-on' : 'is-off' ?>">
+            <?= !empty($gd['enabled']) ? 'Đang đẩy sang Google Drive' : 'Đang lưu trên máy chủ' ?>
+        </span>
+    </div>
+
+    <form method="post" action="/admin/settings/gdrive" class="stack-form" id="gdrive-settings-form">
+        <?= $csrf() ?>
+        <div class="check-grid">
+            <label class="check-field">
+                <input type="checkbox" name="gdrive_enabled" value="1" <?= !empty($gd['enabled']) ? 'checked' : '' ?>>
+                <span><strong>Bật đẩy ảnh trực tiếp lên Google Drive</strong></span>
+            </label>
+            <label class="check-field">
+                <input type="checkbox" name="gdrive_scope_guest" value="1" <?= !empty($gd['scope_guest']) ? 'checked' : '' ?>>
+                <span>Áp dụng cho Gửi ảnh kỷ niệm khách mời (/gui-anh)</span>
+            </label>
+            <label class="check-field">
+                <input type="checkbox" name="gdrive_scope_album" value="1" <?= !empty($gd['scope_album']) ? 'checked' : '' ?>>
+                <span>Áp dụng cho Album Ảnh Cưới &amp; ảnh trên thiệp</span>
+            </label>
+            <label class="check-field">
+                <input type="checkbox" name="gdrive_fallback_local" value="1" <?= !empty($gd['fallback_local']) ? 'checked' : '' ?>>
+                <span>Tự lưu dự phòng vào máy chủ nếu Drive tạm gián đoạn</span>
+            </label>
+        </div>
+
+        <label class="field">
+            <span>URL Google Apps Script Web App</span>
+            <input type="url"
+                   name="gdrive_webhook_url"
+                   id="gdrive-webhook-url"
+                   value="<?= $e((string) ($gd['webhook_url'] ?? '')) ?>"
+                   placeholder="https://script.google.com/macros/s/AKfycb.../exec">
+        </label>
+
+        <div class="form-row-2">
+            <label class="field">
+                <span>ID hoặc liên kết thư mục Google Drive gốc (tùy chọn)</span>
+                <input type="text"
+                       name="gdrive_folder_id"
+                       id="gdrive-folder-id"
+                       value="<?= $e((string) ($gd['folder_id'] ?? '')) ?>"
+                       placeholder="Để trống để tự tạo thư mục InvitationCard - Kho Anh Cuoi">
+            </label>
+            <label class="field">
+                <span>Mã bảo mật (Secret Token)</span>
+                <input type="text"
+                       name="gdrive_secret"
+                       id="gdrive-secret"
+                       value="<?= $e((string) ($gd['secret'] ?? '')) ?>"
+                       required>
+            </label>
+        </div>
+
+        <div class="row-actions">
+            <button type="submit" class="btn btn-primary btn-sm">Lưu cấu hình Google Drive</button>
+            <button type="button" class="btn btn-outline btn-sm" data-gdrive-test>Kiểm tra kết nối</button>
+            <span class="gdrive-test-result" data-gdrive-test-result role="status" aria-live="polite"></span>
+        </div>
+    </form>
+
+    <details class="gdrive-script-details">
+        <summary>Hướng dẫn thiết lập Google Drive miễn phí trong 2 phút &amp; Mã Google Apps Script (Code.gs)</summary>
+        <div class="gdrive-guide-body">
+            <ol class="gdrive-steps">
+                <li>Truy cập <a href="https://script.google.com/" target="_blank" rel="noopener noreferrer">script.google.com</a> bằng tài khoản Google của cặp đôi, bấm <strong>Dự án mới</strong>.</li>
+                <li>Xóa mã mẫu và dán toàn bộ đoạn mã bên dưới vào tệp <code>Code.gs</code>, sau đó bấm <strong>Lưu</strong>.</li>
+                <li>Bấm <strong>Triển khai (Deploy)</strong> &rarr; <strong>Tùy chọn triển khai mới</strong> &rarr; chọn loại <strong>Ứng dụng web (Web app)</strong>. Chọn Thực thi dưới tên: <strong>Tôi (Me)</strong> và Ai có quyền truy cập: <strong>Bất kỳ ai (Anyone)</strong> &rarr; bấm <strong>Triển khai</strong> và cấp quyền truy cập Drive.</li>
+                <li>Sao chép <strong>URL ứng dụng web</strong> (dạng <code>https://script.google.com/macros/s/.../exec</code>), dán vào ô phía trên, bấm <strong>Kiểm tra kết nối</strong> rồi bật lưu trữ.</li>
+            </ol>
+            <div class="row-actions" style="margin-bottom:8px">
+                <button type="button" class="btn btn-outline btn-xs" data-gdrive-copy-script>Sao chép mã Apps Script</button>
+            </div>
+            <pre class="gdrive-code-box"><code id="gdrive-apps-script-code"><?= $e((string) ($gdriveScript ?? '')) ?></code></pre>
+        </div>
+    </details>
+</section>
+
 <div class="admin-grid-2">
     <section id="nhac-nen" class="panel">
         <div class="panel-head">

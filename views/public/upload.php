@@ -26,7 +26,7 @@ $upBrideInit = SanitizerService::extractInitial((string) ($settings['bride_name'
         </div>
 
         <?php if ($enabled): ?>
-            <form method="post" action="/gui-anh" enctype="multipart/form-data" class="card-panel">
+            <form method="post" action="/gui-anh" enctype="multipart/form-data" class="card-panel" data-guest-upload-form>
                 <?= $csrf() ?>
                 <label class="field">
                     <span>Tên người gửi</span>
@@ -37,10 +37,11 @@ $upBrideInit = SanitizerService::extractInitial((string) ($settings['bride_name'
                     <input type="text" name="caption" maxlength="200" placeholder="Ví dụ: Khoảnh khắc bàn tiệc số 3">
                 </label>
                 <label class="field">
-                    <span>Chọn từ 1 đến 5 ảnh (JPG, PNG, WEBP — tối đa 10 MB/ảnh)</span>
-                    <input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple required>
+                    <span>Chọn từ 1 đến 5 ảnh (JPG, PNG, WEBP — tối đa 10 MB/ảnh, tự nén tối ưu trước khi gửi)</span>
+                    <input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple required data-guest-upload-files>
                 </label>
-                <button type="submit" class="btn btn-primary btn-block">Tải ảnh lên ngay</button>
+                <p class="form-note" data-guest-upload-status aria-live="polite" style="margin:6px 0 12px"></p>
+                <button type="submit" class="btn btn-primary btn-block" data-guest-upload-submit>Tải ảnh lên ngay</button>
             </form>
         <?php else: ?>
             <div class="empty-gallery-card">

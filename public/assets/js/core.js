@@ -79,10 +79,58 @@
         }
     });
 
+    // Nén ảnh ngay trên trình duyệt trước khi gửi lên máy chủ / Google Drive (giảm ~90% dung lượng và tăng tốc tải lên)
+    async function compressImage(file, maxSide = 1920, quality = 0.84) {
+        if (!file || !file.type || !file.type.startsWith('image/')) return file;
+        if (file.type === 'image/gif' || file.size <= 350 * 1024) return file;
+
+        try {
+            const bitmap = await new Promise((resolve, reject) => {
+                const img = new Image();
+                const objUrl = URL.createObjectURL(file);
+                img.onload = () => {
+                    URL.revokeObjectURL(objUrl);
+                    resolve(img);
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(objUrl);
+                    reject(new Error('decode_failed'));
+                };
+                img.src = objUrl;
+            });
+
+            const w = bitmap.naturalWidth || bitmap.width;
+            const h = bitmap.naturalHeight || bitmap.height;
+            if (!w || !h) return file;
+
+            const scale = Math.min(1, maxSide / Math.max(w, h));
+            const nw = Math.max(1, Math.round(w * scale));
+            const nh = Math.max(1, Math.round(h * scale));
+
+            const canvas = document.createElement('canvas');
+            canvas.width = nw;
+            canvas.height = nh;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return file;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, nw, nh);
+            ctx.drawImage(bitmap, 0, 0, nw, nh);
+
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+            if (!blob || blob.size >= file.size) return file;
+
+            const baseName = (file.name || 'photo').replace(/\.[^.]+$/, '');
+            return new File([blob], baseName + '.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+        } catch (_) {
+            return file;
+        }
+    }
+
     window.IC = {
         csrfToken,
         showToast,
         postForm,
         copyText,
+        compressImage,
     };
 })();

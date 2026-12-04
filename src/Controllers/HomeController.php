@@ -190,6 +190,15 @@ final class HomeController extends Controller
         foreach ($photos as $idx => $photo) {
             $key = (string) $photo['file_key'];
             $ext = (string) $photo['ext'];
+            if (\InvitationCard\Services\GoogleDriveService::isDriveKey($key)) {
+                $remoteUrl = \InvitationCard\Services\GoogleDriveService::imageUrl($key, 'm');
+                $bin = @file_get_contents($remoteUrl);
+                if (is_string($bin) && $bin !== '') {
+                    $driveId = \InvitationCard\Services\GoogleDriveService::extractDriveId($key);
+                    $zip->addFromString(sprintf('%03d_%s.jpg', $idx + 1, substr($driveId, 0, 16)), $bin);
+                }
+                continue;
+            }
             $path = $this->app->basePath('storage/uploads/photos/' . substr($key, 0, 2) . '/' . $key . '_o.' . $ext);
             if (is_file($path)) {
                 $zip->addFile($path, sprintf('%03d_%s.%s', $idx + 1, $key, $ext));
