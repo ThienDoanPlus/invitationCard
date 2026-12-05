@@ -159,6 +159,7 @@ final class LandingController extends Controller
         $this->view('public/home', [
             'title' => 'invitationCard — ' . $this->lang->t('home.hero_title'),
             'metaDescription' => $this->lang->t('home.hero_sub'),
+            'theme' => 'hoang-kim',
             'showcaseItems' => $showcaseItems,
             'guides' => self::GUIDES,
             'faqs' => $faqs,
@@ -170,6 +171,7 @@ final class LandingController extends Controller
         $this->view('public/guide', [
             'title' => $this->lang->t('home.guide_kicker') . ' — invitationCard',
             'metaDescription' => $this->lang->t('home.guide_title'),
+            'theme' => 'hoang-kim',
             'guides' => self::GUIDES,
             'article' => null,
             'articleSlug' => '',
@@ -188,6 +190,7 @@ final class LandingController extends Controller
         $this->view('public/guide', [
             'title' => $article['title'] . ' — Cẩm nang cưới',
             'metaDescription' => $article['excerpt'],
+            'theme' => 'hoang-kim',
             'guides' => self::GUIDES,
             'article' => $article,
             'articleSlug' => $slug,

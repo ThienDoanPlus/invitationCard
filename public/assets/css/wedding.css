@@ -3,7 +3,7 @@
     position: sticky;
     top: 0;
     z-index: 140;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    background: color-mix(in srgb, var(--bg) 95%, transparent);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
 }
@@ -36,7 +36,7 @@
 }
 
 .site-nav a {
-    color: var(--text-muted);
+    color: color-mix(in srgb, var(--text) 88%, var(--text-muted));
     font-weight: 500;
 }
 

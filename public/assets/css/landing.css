@@ -3,9 +3,10 @@
     position: sticky;
     top: 0;
     z-index: 140;
-    background: rgba(251, 248, 242, 0.92);
+    background: rgba(251, 248, 242, 0.97);
     backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(140, 110, 74, 0.18);
+    border-bottom: 1px solid rgba(140, 110, 74, 0.24);
+    color: #251e16;
 }
 
 .lp-header-inner {
@@ -21,48 +22,70 @@
     align-items: center;
     gap: 10px;
     text-decoration: none;
-    color: var(--text);
+    color: #251e16;
 }
 
 .lp-brand-mark {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    border: 1px solid var(--accent);
+    border: 1.5px solid #8b6935;
     display: grid;
     place-items: center;
     font-family: var(--font-display);
     font-size: 0.72rem;
-    color: var(--accent);
+    font-weight: 700;
+    color: #8b6935;
 }
 
 .lp-brand-text {
     font-family: var(--font-display);
     font-size: 1.2rem;
     font-weight: 600;
+    color: #251e16;
 }
 
 .lp-nav {
     display: flex;
     align-items: center;
     gap: 20px;
-    font-size: 0.88rem;
+    font-size: 0.9rem;
 }
 
 .lp-nav a {
-    color: var(--text-muted);
-    font-weight: 500;
+    color: #3a2f24;
+    font-weight: 600;
     text-decoration: none;
+    transition: color 0.16s ease;
 }
 
 .lp-nav a:hover {
-    color: var(--accent);
+    color: #8b6935;
 }
 
 .lp-header-actions {
     display: flex;
     align-items: center;
     gap: 10px;
+}
+
+.lp-header .btn-outline {
+    color: #2f251b;
+    border-color: rgba(139, 105, 53, 0.55);
+    background: rgba(255, 255, 255, 0.85);
+}
+
+.lp-header .btn-outline:hover {
+    background: #8b6935;
+    border-color: #8b6935;
+    color: #ffffff;
+}
+
+.lp-header .ic-dd-trigger,
+.lp-header .lp-menu-toggle {
+    background: #ffffff;
+    color: #251e16;
+    border-color: rgba(139, 105, 53, 0.36);
 }
 
 .lp-hero {

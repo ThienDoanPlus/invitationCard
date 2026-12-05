@@ -1843,7 +1843,7 @@
     top: 0;
     left: 0;
     right: 0;
-    background: linear-gradient(180deg, rgba(16, 13, 10, 0.56) 0%, rgba(16, 13, 10, 0) 100%);
+    background: linear-gradient(180deg, rgba(16, 13, 10, 0.68) 0%, rgba(16, 13, 10, 0.12) 78%, rgba(16, 13, 10, 0) 100%);
     backdrop-filter: none;
     border-bottom-color: transparent;
 }
@@ -4428,7 +4428,7 @@
     top: 0;
     left: 0;
     right: 0;
-    background: linear-gradient(180deg, rgba(16, 26, 36, 0.45) 0%, rgba(16, 26, 36, 0) 100%);
+    background: linear-gradient(180deg, rgba(16, 26, 36, 0.64) 0%, rgba(16, 26, 36, 0.1) 78%, rgba(16, 26, 36, 0) 100%);
     backdrop-filter: none;
     border-bottom-color: transparent;
 }
