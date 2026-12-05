@@ -1102,6 +1102,7 @@
                 return;
             }
             if (photoGrid) {
+                photoGrid.querySelectorAll('.photo-item--demo').forEach((demoEl) => demoEl.remove());
                 res.photos.forEach((p) => {
                     const fig = document.createElement('figure');
                     fig.className = 'photo-item';

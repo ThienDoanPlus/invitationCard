@@ -182,17 +182,23 @@ $dotDate = $dayNum . '.' . $monthNum . '.' . $yearNum;
 $hasHeroUpload = !empty($heroSlot['url']);
 $hasHeroLeftUpload = !empty($heroLeftSlot['url']);
 $hasHeroRightUpload = !empty($heroRightSlot['url']);
+$hasGroomUpload = !empty($groomSlot['url']);
+$hasBrideUpload = !empty($brideSlot['url']);
+$hasEventUpload = !empty($eventSlot['url']);
+$hasQuoteUpload = !empty($quoteSlot['url']);
+
 $heroDisplayUrl = $hasHeroUpload ? (string) $heroSlot['url'] : '/assets/img/demo-wedding-main.jpg';
-$sideLeftUrl = $hasHeroLeftUpload
-    ? (string) $heroLeftSlot['url']
-    : (!empty($groomSlot['url'])
-        ? (string) $groomSlot['url']
-        : (!empty($photos[0]) ? ImageService::url((string) $photos[0]['file_key'], 'm', (string) $photos[0]['ext']) : '/assets/img/demo-wedding-left.jpg'));
-$sideRightUrl = $hasHeroRightUpload
-    ? (string) $heroRightSlot['url']
-    : (!empty($brideSlot['url'])
-        ? (string) $brideSlot['url']
-        : (!empty($photos[1]) ? ImageService::url((string) $photos[1]['file_key'], 'm', (string) $photos[1]['ext']) : '/assets/img/demo-wedding-right.jpg'));
+$sideLeftUrl = $hasHeroLeftUpload ? (string) $heroLeftSlot['url'] : '/assets/img/demo-wedding-left.jpg';
+$sideRightUrl = $hasHeroRightUpload ? (string) $heroRightSlot['url'] : '/assets/img/demo-wedding-right.jpg';
+$groomDisplayUrl = $hasGroomUpload ? (string) $groomSlot['url'] : '/assets/img/demo-wedding-left.jpg';
+$brideDisplayUrl = $hasBrideUpload ? (string) $brideSlot['url'] : '/assets/img/demo-wedding-right.jpg';
+$eventDisplayUrl = $hasEventUpload ? (string) $eventSlot['url'] : '/assets/img/demo-wedding-main.jpg';
+$quoteDisplayUrl = $hasQuoteUpload ? (string) $quoteSlot['url'] : '/assets/img/demo-wedding-right.jpg';
+$demoAlbumPhotos = [
+    ['url' => '/assets/img/demo-wedding-main.jpg', 'caption' => 'Khoảnh khắc tay trong tay tại nhà kính ngập tràn hoa trắng'],
+    ['url' => '/assets/img/demo-wedding-left.jpg', 'caption' => 'Nắng sớm dịu dàng giữa khu vườn hoa hồng'],
+    ['url' => '/assets/img/demo-wedding-right.jpg', 'caption' => 'Hoàng hôn rực rỡ cùng voan cưới bay trong gió'],
+];
 
 $heroVariant = match ($theme) {
     'bac-ha', 'oai-huong', 'hoang-hon' => 'scrapbook',
@@ -816,17 +822,13 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                 <article class="person-card person-card--editorial">
                     <div class="ribbon-badge"><span><?= $e($lang->t('couple.groom_side')) ?></span></div>
                     <div class="slot-frame-wrap person-photo-wrap">
-                        <div class="person-photo-slot media-slot <?= !empty($groomSlot['url']) ? 'has-image' : '' ?>" data-slot-box="groom" data-zoom="<?= sprintf('%.2f', (float) ($groomSlot['zoom'] ?? 1.0)) ?>">
-                            <?php if (!empty($groomSlot['url'])): ?>
-                                <img src="<?= $e($groomSlot['url']) ?>"
-                                     alt="Ảnh chú rể"
-                                     style="<?= $imgStyle($groomSlot) ?>"
-                                     data-slot-img="groom">
-                            <?php else: ?>
-                                <div class="person-monogram" data-slot-placeholder="groom" data-mono-groom aria-hidden="true"><?= $e($groomInit) ?></div>
-                            <?php endif; ?>
+                        <div class="person-photo-slot media-slot has-image" data-slot-box="groom" data-zoom="<?= sprintf('%.2f', (float) ($groomSlot['zoom'] ?? 1.0)) ?>">
+                            <img src="<?= $e($groomDisplayUrl) ?>"
+                                 alt="Ảnh chú rể"
+                                 style="<?= $hasGroomUpload ? $imgStyle($groomSlot) : 'object-position: 42% 28%; transform: scale(1.00); transform-origin: 42% 28%;' ?>"
+                                 data-slot-img="groom">
                         </div>
-                        <?= $renderSlotControls('groom', !empty($groomSlot['url']), $groomSlot, true) ?>
+                        <?= $renderSlotControls('groom', $hasGroomUpload, $groomSlot, true) ?>
                     </div>
                     <p class="person-role"><?= $e($lang->t('couple.groom_role')) ?></p>
                     <h3 class="person-name"<?= $editableAttr('groom_name') ?>><?= $e($groom) ?></h3>
@@ -847,17 +849,13 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                 <article class="person-card person-card--editorial">
                     <div class="ribbon-badge"><span><?= $e($lang->t('couple.bride_side')) ?></span></div>
                     <div class="slot-frame-wrap person-photo-wrap">
-                        <div class="person-photo-slot media-slot <?= !empty($brideSlot['url']) ? 'has-image' : '' ?>" data-slot-box="bride" data-zoom="<?= sprintf('%.2f', (float) ($brideSlot['zoom'] ?? 1.0)) ?>">
-                            <?php if (!empty($brideSlot['url'])): ?>
-                                <img src="<?= $e($brideSlot['url']) ?>"
-                                     alt="Ảnh cô dâu"
-                                     style="<?= $imgStyle($brideSlot) ?>"
-                                     data-slot-img="bride">
-                            <?php else: ?>
-                                <div class="person-monogram" data-slot-placeholder="bride" data-mono-bride aria-hidden="true"><?= $e($brideInit) ?></div>
-                            <?php endif; ?>
+                        <div class="person-photo-slot media-slot has-image" data-slot-box="bride" data-zoom="<?= sprintf('%.2f', (float) ($brideSlot['zoom'] ?? 1.0)) ?>">
+                            <img src="<?= $e($brideDisplayUrl) ?>"
+                                 alt="Ảnh cô dâu"
+                                 style="<?= $hasBrideUpload ? $imgStyle($brideSlot) : 'object-position: 56% 26%; transform: scale(1.00); transform-origin: 56% 26%;' ?>"
+                                 data-slot-img="bride">
                         </div>
-                        <?= $renderSlotControls('bride', !empty($brideSlot['url']), $brideSlot, true) ?>
+                        <?= $renderSlotControls('bride', $hasBrideUpload, $brideSlot, true) ?>
                     </div>
                     <p class="person-role"><?= $e($lang->t('couple.bride_role')) ?></p>
                     <h3 class="person-name"<?= $editableAttr('bride_name') ?>><?= $e($bride) ?></h3>
@@ -955,27 +953,13 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
             <div class="ceremony-showcase-card">
                 <div class="ceremony-arch-col">
                     <div class="slot-frame-wrap" style="width:100%;display:flex;flex-direction:column;align-items:center">
-                        <div class="ceremony-arch-window media-slot <?= !empty($eventSlot['url']) ? 'has-image' : '' ?>" data-slot-box="event" data-zoom="<?= sprintf('%.2f', (float) ($eventSlot['zoom'] ?? 1.0)) ?>">
-                            <?php if (!empty($eventSlot['url'])): ?>
-                                <img src="<?= $e($eventSlot['url']) ?>"
-                                     alt="Ảnh lễ thành hôn"
-                                     style="<?= $imgStyle($eventSlot) ?>"
-                                     data-slot-img="event">
-                            <?php else: ?>
-                                <div class="ceremony-arch-placeholder" data-slot-placeholder="event">
-                                    <?php if ($editMode): ?>
-                                        <svg class="empty-photo-icon empty-photo-icon--lg" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <rect x="3" y="5" width="18" height="14" rx="2.5"/>
-                                            <circle cx="8.5" cy="10" r="1.5"/>
-                                            <path d="M21 15.5 L16 10.5 L6.5 19"/>
-                                        </svg>
-                                    <?php endif; ?>
-                                    <span class="arch-crest"><span data-mono-groom><?= $e($groomInit) ?></span> &amp; <span data-mono-bride><?= $e($brideInit) ?></span></span>
-                                    <p><?= $editMode ? 'Chưa có ảnh — bấm "Thêm ảnh" bên dưới' : 'Trăm năm hạnh phúc' ?></p>
-                                </div>
-                            <?php endif; ?>
+                        <div class="ceremony-arch-window media-slot has-image" data-slot-box="event" data-zoom="<?= sprintf('%.2f', (float) ($eventSlot['zoom'] ?? 1.0)) ?>">
+                            <img src="<?= $e($eventDisplayUrl) ?>"
+                                 alt="Ảnh lễ thành hôn"
+                                 style="<?= $hasEventUpload ? $imgStyle($eventSlot) : 'object-position: 50% 35%; transform: scale(1.00); transform-origin: 50% 35%;' ?>"
+                                 data-slot-img="event">
                         </div>
-                        <?= $renderSlotControls('event', !empty($eventSlot['url']), $eventSlot, true) ?>
+                        <?= $renderSlotControls('event', $hasEventUpload, $eventSlot, true) ?>
                     </div>
                 </div>
 
@@ -1098,14 +1082,12 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
     </section>
     <?php endif; ?>
 
-    <section class="quote-fullbleed reveal <?= !empty($quoteSlot['url']) ? 'has-bg-image' : '' ?>" data-slot-box="quote" data-zoom="<?= sprintf('%.2f', (float) ($quoteSlot['zoom'] ?? 1.0)) ?>">
-        <?php if (!empty($quoteSlot['url'])): ?>
-            <img class="quote-bg-img"
-                 src="<?= $e($quoteSlot['url']) ?>"
-                 alt="Ảnh trích dẫn"
-                 style="<?= $imgStyle($quoteSlot) ?>"
-                 data-slot-img="quote">
-        <?php endif; ?>
+    <section class="quote-fullbleed reveal has-bg-image" data-slot-box="quote" data-zoom="<?= sprintf('%.2f', (float) ($quoteSlot['zoom'] ?? 1.0)) ?>">
+        <img class="quote-bg-img"
+             src="<?= $e($quoteDisplayUrl) ?>"
+             alt="Ảnh trích dẫn"
+             style="<?= $hasQuoteUpload ? $imgStyle($quoteSlot) : 'object-position: 50% 35%; transform: scale(1.00); transform-origin: 50% 35%;' ?>"
+             data-slot-img="quote">
         <div class="quote-fullbleed-scrim" aria-hidden="true"></div>
         <div class="container quote-fullbleed-inner">
             <span class="quote-rule" aria-hidden="true"></span>
@@ -1114,7 +1096,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
             </blockquote>
             <span class="quote-rule" aria-hidden="true"></span>
         </div>
-        <?= $renderSlotControls('quote', !empty($quoteSlot['url']), $quoteSlot, false) ?>
+        <?= $renderSlotControls('quote', $hasQuoteUpload, $quoteSlot, false) ?>
     </section>
 
     <?php if ($isBlockOn('gallery') || $editMode): ?>
@@ -1139,27 +1121,31 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
             <?php endif; ?>
 
             <div class="photo-grid" id="wedding-photo-grid" data-lightbox-gallery>
-                <?php foreach ($photos as $photo): ?>
-                    <?php
-                    $thumbUrl = ImageService::url((string) $photo['file_key'], 't', (string) $photo['ext']);
-                    $medUrl = ImageService::url((string) $photo['file_key'], 'm', (string) $photo['ext']);
-                    ?>
-                    <figure class="photo-item" data-photo-id="<?= (int) $photo['id'] ?>">
-                        <a href="<?= $e($medUrl) ?>" data-lightbox-item data-caption="<?= $e($photo['caption'] ?: $photo['guest_name']) ?>">
-                            <img src="<?= $e($thumbUrl) ?>" alt="<?= $e($photo['caption'] ?: 'Ảnh cưới') ?>" loading="lazy" decoding="async">
-                        </a>
-                        <?php if ($editMode): ?>
-                            <button type="button" class="photo-delete-btn" data-album-delete="<?= (int) $photo['id'] ?>" title="Xóa ảnh khỏi album">Xóa</button>
-                        <?php endif; ?>
-                    </figure>
-                <?php endforeach; ?>
+                <?php if ($photos !== []): ?>
+                    <?php foreach ($photos as $photo): ?>
+                        <?php
+                        $thumbUrl = ImageService::url((string) $photo['file_key'], 't', (string) $photo['ext']);
+                        $medUrl = ImageService::url((string) $photo['file_key'], 'm', (string) $photo['ext']);
+                        ?>
+                        <figure class="photo-item" data-photo-id="<?= (int) $photo['id'] ?>">
+                            <a href="<?= $e($medUrl) ?>" data-lightbox-item data-caption="<?= $e($photo['caption'] ?: $photo['guest_name']) ?>">
+                                <img src="<?= $e($thumbUrl) ?>" alt="<?= $e($photo['caption'] ?: 'Ảnh cưới') ?>" loading="lazy" decoding="async">
+                            </a>
+                            <?php if ($editMode): ?>
+                                <button type="button" class="photo-delete-btn" data-album-delete="<?= (int) $photo['id'] ?>" title="Xóa ảnh khỏi album">Xóa</button>
+                            <?php endif; ?>
+                        </figure>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <?php foreach ($demoAlbumPhotos as $demoItem): ?>
+                        <figure class="photo-item photo-item--demo">
+                            <a href="<?= $e($demoItem['url']) ?>" data-lightbox-item data-caption="<?= $e($demoItem['caption']) ?>">
+                                <img src="<?= $e($demoItem['url']) ?>" alt="<?= $e($demoItem['caption']) ?>" loading="lazy" decoding="async">
+                            </a>
+                        </figure>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </div>
-
-            <?php if ($photos === [] && !$editMode): ?>
-                <div class="empty-gallery-card">
-                    <p><?= $e($lang->t('gallery.empty')) ?></p>
-                </div>
-            <?php endif; ?>
 
             <?php if ($editMode): ?>
                 <div class="inline-add-wrap">
