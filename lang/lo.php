@@ -146,7 +146,7 @@ return [
     'auth.register_subtitle' => 'ເປີດພື້ນທີ່ສ່ວນຕົວເພື່ອປັບແຕ່ງບັດເຊີນ ລາຍຊື່ແຂກ ແລະ ຄຳອວຍພອນ',
     'auth.register_submit' => 'ສ້າງບັນຊີດຽວນີ້',
     'auth.display_name' => 'ຊື່ສະແດງ ຫຼື ຊື່ຄູ່ບ່າວສາວ',
-    'auth.display_name_ph' => 'ຕົວຢ່າງ: Doan & Tuyet Anh',
+    'auth.display_name_ph' => 'ຕົວຢ່າງ: Kiet & Thanh Thuy',
     'auth.username' => 'ຊື່ຜູ້ໃຊ້',
     'auth.username_ph' => 'ປ້ອນຊື່ຜູ້ໃຊ້ຂອງທ່ານ',
     'auth.register_username_ph' => 'ຕົວຢ່າງ: doan.anh2026',

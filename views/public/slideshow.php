@@ -5,10 +5,10 @@
 /** @var callable $asset */
 use InvitationCard\Services\SanitizerService;
 
-$ssGroom = (string) ($settings['groom_name'] ?? 'Nguyễn Thiện Đoan');
-$ssBride = (string) ($settings['bride_name'] ?? 'Nguyễn Thị Tuyết Anh');
-$ssGroomInit = SanitizerService::extractInitial($ssGroom, 'Đ');
-$ssBrideInit = SanitizerService::extractInitial($ssBride, 'A');
+$ssGroom = (string) ($settings['groom_name'] ?? 'Nguyễn Tuấn Kiệt');
+$ssBride = (string) ($settings['bride_name'] ?? 'Nguyễn Thị Thanh Thúy');
+$ssGroomInit = SanitizerService::extractInitial($ssGroom, 'K');
+$ssBrideInit = SanitizerService::extractInitial($ssBride, 'T');
 ?>
 <div class="slideshow-shell" data-slideshow-root data-upload-url="<?= $e($uploadUrl) ?>">
     <header class="ss-header">

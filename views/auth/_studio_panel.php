@@ -53,9 +53,9 @@ $isRegister = ($authMode ?? 'login') === 'register';
                         <img src="/assets/img/demo-wedding-main.jpg" alt="" loading="eager">
                     </div>
                     <p class="atelier-card-kicker">SAVE THE DATE</p>
-                    <p class="atelier-card-names">Đoan <span>&amp;</span> Tuyết Anh</p>
+                    <p class="atelier-card-names">Tuấn Kiệt <span>&amp;</span> Thanh Thúy</p>
                     <p class="atelier-card-date">20 &middot; 12 &middot; 2026</p>
-                    <div class="atelier-wax-seal"><span>Đ &amp; A</span></div>
+                    <div class="atelier-wax-seal"><span>K &amp; T</span></div>
                 </div>
             </div>
 

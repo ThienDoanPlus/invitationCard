@@ -48,7 +48,7 @@
     function syncMirroredFields(field, value, sourceEl) {
         if (field === 'groom_name' || field === 'bride_name') {
             const isGroom = field === 'groom_name';
-            const initial = extractInitial(value, isGroom ? 'Đ' : 'A');
+            const initial = extractInitial(value, isGroom ? 'K' : 'T');
             const monoSel = isGroom ? '[data-mono-groom]' : '[data-mono-bride]';
             document.querySelectorAll(monoSel).forEach((node) => {
                 node.textContent = initial;

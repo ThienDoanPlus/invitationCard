@@ -3,7 +3,7 @@
 ## 1. Tổng quan dự án
 
 - **Tên dự án:** invitationCard
-- **Đối tượng phục vụ chính:** Lễ thành hôn của Nguyễn Thiện Đoan và Nguyễn Thị Tuyết Anh.
+- **Đối tượng phục vụ chính:** Lễ thành hôn của Nguyễn Tuấn Kiệt và Nguyễn Thị Thanh Thúy.
 - **Mục tiêu:** Xây dựng nền tảng thiệp cưới điện tử và quản lý sự kiện cưới hiện đại, toàn quyền sở hữu mã nguồn, không mã hóa, không phụ thuộc vào hạ tầng bên thứ ba, nâng cao trải nghiệm khách mời và tối ưu công tác tổ chức tiệc cưới cho gia chủ.
 
 ## 2. Nhóm người dùng mục tiêu

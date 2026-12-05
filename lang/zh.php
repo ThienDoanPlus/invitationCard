@@ -146,7 +146,7 @@ return [
     'auth.register_subtitle' => '开启专属空间，自由定制婚礼请柬、宾客名单与祝福墙',
     'auth.register_submit' => '立即创建账号',
     'auth.display_name' => '显示名称或新人姓名',
-    'auth.display_name_ph' => '例如：Doan & Tuyet Anh',
+    'auth.display_name_ph' => '例如：Kiet & Thanh Thuy',
     'auth.username' => '用户名',
     'auth.username_ph' => '请输入用户名',
     'auth.register_username_ph' => '例如：doan.anh2026',

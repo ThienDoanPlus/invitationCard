@@ -10,14 +10,14 @@ use InvitationCard\Tests\TestRunner;
 return static function (TestRunner $t): void {
     $t->suite('NFR-04 & FR-05: Bảo mật XSS, Magic Bytes Upload và Rate Limiter', static function (TestRunner $t): void {
         $t->test('NFR-04: SanitizerService loại bỏ hoàn toàn payload XSS <script>, <iframe> và HTML nguy hiểm', static function (TestRunner $t): void {
-            $dirty = 'Chúc mừng <script>alert("xss")</script> <b>Đoan & Anh</b> <iframe src="http://evil.test"></iframe>';
+            $dirty = 'Chúc mừng <script>alert("xss")</script> <b>Kiệt & Thúy</b> <iframe src="http://evil.test"></iframe>';
             $clean = SanitizerService::cleanText($dirty, 200);
             $t->assertNotContains('<script>', $clean);
             $t->assertNotContains('alert(', $clean);
             $t->assertNotContains('<iframe', $clean);
             $t->assertNotContains('<b>', $clean);
             $t->assertContains('Chúc mừng', $clean);
-            $t->assertContains('Đoan & Anh', $clean);
+            $t->assertContains('Kiệt & Thúy', $clean);
         });
 
         $t->test('NFR-04: Chặn URL javascript:, giữ URL hợp lệ và tách tọa độ Google Maps', static function (TestRunner $t): void {

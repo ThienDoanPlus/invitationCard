@@ -40,8 +40,8 @@ use InvitationCard\Services\ThemeIconService;
 use InvitationCard\Services\ThemeSectionMotifService;
 
 $sc = $siteContent ?? [];
-$groom = (string) ($sc['groom_name'] ?? $settings['groom_name'] ?? 'Nguyễn Thiện Đoan');
-$bride = (string) ($sc['bride_name'] ?? $settings['bride_name'] ?? 'Nguyễn Thị Tuyết Anh');
+$groom = (string) ($sc['groom_name'] ?? $settings['groom_name'] ?? 'Nguyễn Tuấn Kiệt');
+$bride = (string) ($sc['bride_name'] ?? $settings['bride_name'] ?? 'Nguyễn Thị Thanh Thúy');
 $groomParents = (string) ($sc['groom_parents'] ?? $settings['groom_parents'] ?? '');
 $brideParents = (string) ($sc['bride_parents'] ?? $settings['bride_parents'] ?? '');
 $groomBio = (string) ($sc['groom_bio'] ?? $settings['groom_bio'] ?? '');
@@ -174,8 +174,8 @@ $shareText = 'Trân trọng kính mời đến chung vui trong lễ thành hôn 
 $guestPhotosList = $guestPhotos ?? [];
 $primaryEvent = $events[0] ?? null;
 
-$groomInit = SanitizerService::extractInitial($groom, 'Đ');
-$brideInit = SanitizerService::extractInitial($bride, 'A');
+$groomInit = SanitizerService::extractInitial($groom, 'K');
+$brideInit = SanitizerService::extractInitial($bride, 'T');
 
 $slashDate = $dayNum . '/' . $monthNum . '/' . $yearNum;
 $dotDate = $dayNum . '.' . $monthNum . '.' . $yearNum;

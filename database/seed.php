@@ -5,7 +5,7 @@ declare(strict_types=1);
 use InvitationCard\Core\Database;
 
 /**
- * Khởi tạo dữ liệu mặc định cho lễ cưới Nguyễn Thiện Đoan và Nguyễn Thị Tuyết Anh.
+ * Khởi tạo dữ liệu mặc định cho lễ cưới Nguyễn Tuấn Kiệt và Nguyễn Thị Thanh Thúy.
  */
 return static function (Database $db): void {
     $now = date('Y-m-d H:i:s');
@@ -17,7 +17,7 @@ return static function (Database $db): void {
             [
                 'admin',
                 password_hash('DoanAnh@2026', PASSWORD_DEFAULT),
-                'Nguyễn Thiện Đoan & Nguyễn Thị Tuyết Anh',
+                'Nguyễn Tuấn Kiệt & Nguyễn Thị Thanh Thúy',
                 $now,
             ]
         );
@@ -71,8 +71,8 @@ return static function (Database $db): void {
         $defaults = [
             'setup_done' => '1',
             'is_published' => '1',
-            'groom_name' => 'Nguyễn Thiện Đoan',
-            'bride_name' => 'Nguyễn Thị Tuyết Anh',
+            'groom_name' => 'Nguyễn Tuấn Kiệt',
+            'bride_name' => 'Nguyễn Thị Thanh Thúy',
             'groom_parents' => 'Ông Nguyễn Văn ... & Bà ...',
             'bride_parents' => 'Ông Nguyễn Văn ... & Bà ...',
             'groom_bio' => 'Trưởng thành, điềm đạm và luôn trân trọng từng khoảnh khắc bên gia đình cùng người thương.',
@@ -101,13 +101,13 @@ return static function (Database $db): void {
             'gift_groom_bank_bin' => '970436',
             'gift_groom_bank_name' => 'Vietcombank',
             'gift_groom_account' => '1027210627',
-            'gift_groom_holder' => 'NGUYEN THIEN DOAN',
+            'gift_groom_holder' => 'NGUYEN TUAN KIET',
             'gift_groom_branch' => 'PGD Sông Vệ',
             'gift_groom_qr_image' => '/assets/img/qr-vietcombank.jpg',
             'gift_bride_bank_bin' => '',
             'gift_bride_bank_name' => '',
             'gift_bride_account' => '',
-            'gift_bride_holder' => 'NGUYEN THI TUYET ANH',
+            'gift_bride_holder' => 'NGUYEN THI THANH THUY',
             'gift_bride_branch' => '',
             'music_file' => '',
             'music_title' => 'Nhạc nền lễ cưới',
@@ -126,7 +126,7 @@ return static function (Database $db): void {
     if ((int) $db->fetchColumn('SELECT COUNT(*) FROM albums') === 0) {
         $db->execute(
             'INSERT INTO albums (title, slug, description, visibility, allow_guest_upload, sort_order, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-            ['Album Ảnh Cưới', 'anh-cuoi', 'Những khoảnh khắc lưu giữ hành trình tình yêu của Thiện Đoan và Tuyết Anh.', 'public', 0, 1, $now]
+            ['Album Ảnh Cưới', 'anh-cuoi', 'Những khoảnh khắc lưu giữ hành trình tình yêu của Tuấn Kiệt và Thanh Thúy.', 'public', 0, 1, $now]
         );
         $db->execute(
             'INSERT INTO albums (title, slug, description, visibility, allow_guest_upload, sort_order, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
@@ -170,7 +170,7 @@ return static function (Database $db): void {
             [
                 'Gia đình & Bạn bè',
                 'Lời chúc khởi đầu',
-                'Chúc Nguyễn Thiện Đoan và Nguyễn Thị Tuyết Anh trăm năm hạnh phúc, luôn yêu thương, thấu hiểu và đồng hành cùng nhau trên mọi chặng đường.',
+                'Chúc Nguyễn Tuấn Kiệt và Nguyễn Thị Thanh Thúy trăm năm hạnh phúc, luôn yêu thương, thấu hiểu và đồng hành cùng nhau trên mọi chặng đường.',
                 'approved',
                 $now,
             ]

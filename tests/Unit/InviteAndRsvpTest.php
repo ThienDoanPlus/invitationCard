@@ -58,11 +58,11 @@ return static function (TestRunner $t): void {
             $rendered = InviteModel::renderInviteTemplate(
                 'Kính mời {xung_ho} {ten} dự lễ cưới của {cap_doi} ngày {ngay}.',
                 ['salutation' => 'Anh', 'name' => 'Quốc Bảo'],
-                'Nguyễn Thiện Đoan & Nguyễn Thị Tuyết Anh',
+                'Nguyễn Tuấn Kiệt & Nguyễn Thị Thanh Thúy',
                 '20/12/2026'
             );
             $t->assertSame(
-                'Kính mời Anh Quốc Bảo dự lễ cưới của Nguyễn Thiện Đoan & Nguyễn Thị Tuyết Anh ngày 20/12/2026.',
+                'Kính mời Anh Quốc Bảo dự lễ cưới của Nguyễn Tuấn Kiệt & Nguyễn Thị Thanh Thúy ngày 20/12/2026.',
                 $rendered
             );
         });

@@ -5,8 +5,8 @@
 /** @var string $guestUploadUrl */
 /** @var string $homeUrl */
 /** @var callable $e */
-$groom = $settings['groom_name'] ?? 'Nguyễn Thiện Đoan';
-$bride = $settings['bride_name'] ?? 'Nguyễn Thị Tuyết Anh';
+$groom = $settings['groom_name'] ?? 'Nguyễn Tuấn Kiệt';
+$bride = $settings['bride_name'] ?? 'Nguyễn Thị Thanh Thúy';
 $date = !empty($settings['wedding_date']) ? date('d . m . Y', strtotime((string) $settings['wedding_date'])) : '';
 ?>
 

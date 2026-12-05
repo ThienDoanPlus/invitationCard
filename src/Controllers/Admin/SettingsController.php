@@ -74,8 +74,8 @@ final class SettingsController extends Controller
             $defaultLang = 'vi';
         }
 
-        $groomName = SanitizerService::cleanText($this->request->rawInput('groom_name', 'Nguyễn Thiện Đoan'), 80) ?: 'Nguyễn Thiện Đoan';
-        $brideName = SanitizerService::cleanText($this->request->rawInput('bride_name', 'Nguyễn Thị Tuyết Anh'), 80) ?: 'Nguyễn Thị Tuyết Anh';
+        $groomName = SanitizerService::cleanText($this->request->rawInput('groom_name', 'Nguyễn Tuấn Kiệt'), 80) ?: 'Nguyễn Tuấn Kiệt';
+        $brideName = SanitizerService::cleanText($this->request->rawInput('bride_name', 'Nguyễn Thị Thanh Thúy'), 80) ?: 'Nguyễn Thị Thanh Thúy';
         $isPublished = $this->request->input('is_published') === '1' ? '1' : '0';
 
         $pairs = [

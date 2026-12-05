@@ -15,17 +15,17 @@ return static function (TestRunner $t): void {
             $settings = new SettingModel($db);
             $svc = new SiteConfigService($db, $settings);
 
-            $badEmpty = $svc->runOnboardingWizard('', 'Nguyễn Thị Tuyết Anh', '2026-12-20');
+            $badEmpty = $svc->runOnboardingWizard('', 'Nguyễn Thị Thanh Thúy', '2026-12-20');
             $t->assertFalse($badEmpty['ok'], 'Phải từ chối khi thiếu tên Chú rể.');
 
-            $badDate = $svc->runOnboardingWizard('Nguyễn Thiện Đoan', 'Nguyễn Thị Tuyết Anh', '2026-02-30');
+            $badDate = $svc->runOnboardingWizard('Nguyễn Tuấn Kiệt', 'Nguyễn Thị Thanh Thúy', '2026-02-30');
             $t->assertFalse($badDate['ok'], 'Phải từ chối ngày dương lịch không tồn tại.');
 
-            $ok = $svc->runOnboardingWizard('Nguyễn Thiện Đoan', 'Nguyễn Thị Tuyết Anh', '2026-12-20');
+            $ok = $svc->runOnboardingWizard('Nguyễn Tuấn Kiệt', 'Nguyễn Thị Thanh Thúy', '2026-12-20');
             $t->assertTrue($ok['ok']);
             $draft = $svc->draft();
-            $t->assertSame('Nguyễn Thiện Đoan', $draft['groom_name']);
-            $t->assertSame('Nguyễn Thị Tuyết Anh', $draft['bride_name']);
+            $t->assertSame('Nguyễn Tuấn Kiệt', $draft['groom_name']);
+            $t->assertSame('Nguyễn Thị Thanh Thúy', $draft['bride_name']);
             $t->assertSame('2026-12-20', $draft['wedding_date']);
             $t->assertContains('Bính Ngọ', (string) $draft['wedding_lunar']);
             $t->assertFalse((bool) $draft['blocks']['gift'], 'BR-02.1: Khối mừng cưới phải tắt mặc định sau khởi tạo.');
@@ -64,7 +64,7 @@ return static function (TestRunner $t): void {
             // Chuyển giao diện không làm mất dữ liệu văn bản (Data-Theme Separation)
             $svc->patchDraft(['theme' => 'pho-hoi']);
             $t->assertSame('Bản nháp đang chỉnh sửa thử nghiệm', $svc->draft()['hero_subtitle']);
-            $t->assertSame('Nguyễn Thiện Đoan', $svc->draft()['groom_name']);
+            $t->assertSame('Nguyễn Tuấn Kiệt', $svc->draft()['groom_name']);
 
             // Xuất bản -> Khách thấy ngay dữ liệu mới
             $svc->publish();

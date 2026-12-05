@@ -146,7 +146,7 @@ return [
     'auth.register_subtitle' => 'Ouvrez votre espace privé pour personnaliser faire-part, invités et livre d’or',
     'auth.register_submit' => 'Créer mon compte',
     'auth.display_name' => 'Nom affiché ou prénoms du couple',
-    'auth.display_name_ph' => 'Ex. : Doan & Tuyet Anh',
+    'auth.display_name_ph' => 'Ex. : Kiet & Thanh Thuy',
     'auth.username' => 'Nom d’utilisateur',
     'auth.username_ph' => 'Saisissez votre nom d’utilisateur',
     'auth.register_username_ph' => 'Ex. : doan.anh2026',

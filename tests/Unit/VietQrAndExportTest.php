@@ -9,17 +9,17 @@ use InvitationCard\Tests\TestRunner;
 
 return static function (TestRunner $t): void {
     $t->suite('VietQR EMVCo, Xuất Excel .xlsx (AC-04.2) và Lịch ICS', static function (TestRunner $t): void {
-        $t->test('VietQR tĩnh khớp chính xác 100% mã QR Vietcombank 1027210627 của NGUYEN THIEN DOAN', static function (TestRunner $t): void {
+        $t->test('VietQR tĩnh khớp chính xác 100% mã QR Vietcombank 1027210627 của NGUYEN TUAN KIET', static function (TestRunner $t): void {
             $expected = '00020101021138540010A00000072701240006970436011010272106270208QRIBFTTA53037045802VN63041981';
             $actual = VietQrService::buildPayload('970436', '1027210627');
             $t->assertSame($expected, $actual);
         });
 
         $t->test('VietQR động sinh đúng số tiền, nội dung không dấu và mã kiểm tra CRC16-CCITT', static function (TestRunner $t): void {
-            $payload = VietQrService::buildPayload('970436', '1027210627', 1000000, 'Chúc mừng hạnh phúc Đoan & Anh!');
+            $payload = VietQrService::buildPayload('970436', '1027210627', 1000000, 'Chúc mừng hạnh phúc Kiệt & Thúy!');
             $t->assertContains('010212', $payload, 'QR động phải có Point of Initiation Method 12.');
             $t->assertContains('54071000000', $payload, 'Thiếu thẻ số tiền 1000000.');
-            $t->assertContains('chuc mung hanh phuc doan anh', $payload, 'Nội dung phải được bỏ dấu tiếng Việt.');
+            $t->assertContains('chuc mung hanh phuc kiet thuy', $payload, 'Nội dung phải được bỏ dấu tiếng Việt.');
 
             $body = substr($payload, 0, -4);
             $crc = substr($payload, -4);
@@ -30,7 +30,7 @@ return static function (TestRunner $t): void {
             $binary = XlsxExporter::build(
                 ['Khách mời', 'Trạng thái', 'Thực đơn', 'Ghi chú'],
                 [
-                    ['Nguyễn Thiện Đoan & Nguyễn Thị Tuyết Anh', 'Tham dự', 'Ăn chay', 'Bàn VIP <1>'],
+                    ['Nguyễn Tuấn Kiệt & Nguyễn Thị Thanh Thúy', 'Tham dự', 'Ăn chay', 'Bàn VIP <1>'],
                     ['Trần Minh Quân', 'Từ chối', 'Tiêu chuẩn', 'Gửi lời chúc mừng hạnh phúc'],
                 ]
             );
@@ -47,7 +47,7 @@ return static function (TestRunner $t): void {
             @unlink($tmp);
 
             $t->assertContains('spreadsheetml', $typesXml);
-            $t->assertContains('Nguyễn Thiện Đoan &amp; Nguyễn Thị Tuyết Anh', $sheetXml);
+            $t->assertContains('Nguyễn Tuấn Kiệt &amp; Nguyễn Thị Thanh Thúy', $sheetXml);
             $t->assertContains('Ăn chay', $sheetXml);
             $t->assertContains('Bàn VIP &lt;1&gt;', $sheetXml);
         });
@@ -55,7 +55,7 @@ return static function (TestRunner $t): void {
         $t->test('IcsGenerator tạo tệp lịch VCALENDAR chuẩn RFC 5545 và URL Google Calendar', static function (TestRunner $t): void {
             $ics = IcsGenerator::buildEvent(
                 'le-thanh-hon',
-                'Lễ Thành Hôn - Đoan & Tuyết Anh',
+                'Lễ Thành Hôn - Tuấn Kiệt & Thanh Thúy',
                 '2026-12-20',
                 '11:00',
                 '14:00',

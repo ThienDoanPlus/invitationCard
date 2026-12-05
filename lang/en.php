@@ -146,7 +146,7 @@ return [
     'auth.register_subtitle' => 'Open your private atelier to customize invitations, guests, and wishes',
     'auth.register_submit' => 'Create account',
     'auth.display_name' => 'Display name or couple names',
-    'auth.display_name_ph' => 'e.g. Doan & Tuyet Anh',
+    'auth.display_name_ph' => 'e.g. Kiet & Thanh Thuy',
     'auth.username' => 'Username',
     'auth.username_ph' => 'Enter your username',
     'auth.register_username_ph' => 'e.g. doan.anh2026',

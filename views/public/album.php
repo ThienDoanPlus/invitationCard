@@ -7,8 +7,8 @@
 use InvitationCard\Services\ImageService;
 use InvitationCard\Services\SanitizerService;
 
-$alGroomInit = SanitizerService::extractInitial((string) ($settings['groom_name'] ?? 'Nguyễn Thiện Đoan'), 'Đ');
-$alBrideInit = SanitizerService::extractInitial((string) ($settings['bride_name'] ?? 'Nguyễn Thị Tuyết Anh'), 'A');
+$alGroomInit = SanitizerService::extractInitial((string) ($settings['groom_name'] ?? 'Nguyễn Tuấn Kiệt'), 'K');
+$alBrideInit = SanitizerService::extractInitial((string) ($settings['bride_name'] ?? 'Nguyễn Thị Thanh Thúy'), 'T');
 ?>
 <header class="site-header">
     <div class="container header-inner">

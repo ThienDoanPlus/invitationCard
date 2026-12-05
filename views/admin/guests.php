@@ -11,7 +11,7 @@
 
 use InvitationCard\Models\InviteModel;
 
-$couple = ($settings['groom_name'] ?? 'Nguyễn Thiện Đoan') . ' & ' . ($settings['bride_name'] ?? 'Nguyễn Thị Tuyết Anh');
+$couple = ($settings['groom_name'] ?? 'Nguyễn Tuấn Kiệt') . ' & ' . ($settings['bride_name'] ?? 'Nguyễn Thị Thanh Thúy');
 $weddingDate = !empty($settings['wedding_date']) ? date('d/m/Y', strtotime((string) $settings['wedding_date'])) : '20/12/2026';
 $defaultTemplate = 'Trân trọng kính mời {xung_ho} {ten} đến chung vui trong lễ thành hôn của {cap_doi} vào ngày {ngay}.';
 ?>

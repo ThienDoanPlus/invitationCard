@@ -146,7 +146,7 @@ return [
     'auth.register_subtitle' => 'Khởi tạo không gian riêng để cá nhân hóa thiệp cưới, danh sách khách và lời chúc',
     'auth.register_submit' => 'Tạo tài khoản ngay',
     'auth.display_name' => 'Tên hiển thị hoặc tên cặp đôi',
-    'auth.display_name_ph' => 'Ví dụ: Đoan & Tuyết Anh',
+    'auth.display_name_ph' => 'Ví dụ: Tuấn Kiệt & Thanh Thúy',
     'auth.username' => 'Tên đăng nhập',
     'auth.username_ph' => 'Nhập tên đăng nhập của bạn',
     'auth.register_username_ph' => 'Ví dụ: doan.anh2026',

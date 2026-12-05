@@ -23,7 +23,7 @@
     <path d="M110 202 C110 166, 120 142, 132 142 C144 142, 154 166, 154 202 Z" fill="#3B3126" opacity="0.72"/>
     <circle cx="160" cy="121" r="12" fill="#FFFDF8" opacity="0.95"/>
     <path d="M140 202 C144 168, 150 146, 160 146 C172 146, 184 170, 190 202 Z" fill="#FFFFFF" opacity="0.95"/>
-    <text x="143" y="226" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#6D5B45">Thiện Đoan &amp; Tuyết Anh</text>
+    <text x="143" y="226" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#6D5B45">Tuấn Kiệt &amp; Thanh Thúy</text>
   </g>
 
   <!-- Right form card: Name + Solar/Lunar Date -->
@@ -31,9 +31,9 @@
     <rect x="218" y="42" width="222" height="196" rx="14" fill="#FFFFFF" stroke="#E4D4BA"/>
     <text x="238" y="70" font-family="system-ui, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.4" fill="#A88743">KHỞI TẠO 3 BƯỚC</text>
     <rect x="238" y="82" width="182" height="32" rx="8" fill="#FAF6EE" stroke="#DEC8A3"/>
-    <text x="250" y="102" font-family="Georgia, serif" font-size="12" fill="#251E16">Nguyễn Thiện Đoan</text>
+    <text x="250" y="102" font-family="Georgia, serif" font-size="12" fill="#251E16">Nguyễn Tuấn Kiệt</text>
     <rect x="238" y="122" width="182" height="32" rx="8" fill="#FAF6EE" stroke="#DEC8A3"/>
-    <text x="250" y="142" font-family="Georgia, serif" font-size="12" fill="#251E16">Nguyễn Thị Tuyết Anh</text>
+    <text x="250" y="142" font-family="Georgia, serif" font-size="12" fill="#251E16">Nguyễn Thị Thanh Thúy</text>
     <!-- Date + auto lunar pill -->
     <rect x="238" y="164" width="182" height="54" rx="10" fill="#F4EFE4" stroke="#D5BC91"/>
     <text x="252" y="185" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#251E16">20 / 12 / 2026 · 11:00</text>

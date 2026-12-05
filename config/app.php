@@ -477,7 +477,7 @@ return [
             'self' => 'chúng tôi',
             'we' => 'chúng tôi',
             'greeting' => 'Trân trọng kính mời {name}',
-            'body' => 'Trân trọng kính mời {name} đến chung vui và chúc phúc cho lễ thành hôn của Nguyễn Thiện Đoan và Nguyễn Thị Tuyết Anh.',
+            'body' => 'Trân trọng kính mời {name} đến chung vui và chúc phúc cho lễ thành hôn của Nguyễn Tuấn Kiệt và Nguyễn Thị Thanh Thúy.',
         ],
     ],
     'banks' => [
@@ -506,7 +506,7 @@ return [
         'bank_bin' => '970436',
         'bank_name' => 'Vietcombank',
         'account_number' => '1027210627',
-        'account_holder' => 'NGUYEN THIEN DOAN',
+        'account_holder' => 'NGUYEN TUAN KIET',
         'branch' => 'PGD Sông Vệ',
         'static_image' => '/assets/img/qr-vietcombank.jpg',
     ],

@@ -15,7 +15,7 @@ PORT="${IC_PORT:-8686}"
 BIND="${IC_BIND:-localhost}"
 
 echo "============================================================"
-echo "  invitationCard - Nguyen Thien Doan & Nguyen Thi Tuyet Anh"
+echo "  invitationCard - Nguyen Tuan Kiet & Nguyen Thi Thanh Thuy"
 echo "  Trang cuoi : http://${BIND}:${PORT}"
 echo "  Quan tri   : http://${BIND}:${PORT}/admin"
 echo "  Nhan Ctrl+C de dung may chu"

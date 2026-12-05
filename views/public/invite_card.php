@@ -35,8 +35,8 @@ $vipCardStyles = [
     'zen-letter', 'velvet-rose-box', 'glass-frost', 'mediterranean-arch', 'emerald-box',
 ];
 $isVipCard = in_array($cardStyle, $vipCardStyles, true);
-$cardGroomInit = $groomInit ?? 'Đ';
-$cardBrideInit = $brideInit ?? 'A';
+$cardGroomInit = $groomInit ?? 'K';
+$cardBrideInit = $brideInit ?? 'T';
 $cardHeroUrl = $heroDisplayUrl ?? '/assets/img/demo-wedding-main.jpg';
 $cardDotDate = $dotDate ?? ($dayNum . '.' . $monthNum . '.' . $yearNum);
 $vipGuestDisplay = $invite !== null ? $voice['display_name'] : 'Quý khách';

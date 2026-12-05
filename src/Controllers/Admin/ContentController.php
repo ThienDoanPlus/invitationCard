@@ -127,8 +127,8 @@ final class ContentController extends Controller
             $cardStyle = 'wax-seal';
         }
 
-        $groom = (string) ($siteContent['groom_name'] ?? $this->settings->get('groom_name', 'Nguyễn Thiện Đoan'));
-        $bride = (string) ($siteContent['bride_name'] ?? $this->settings->get('bride_name', 'Nguyễn Thị Tuyết Anh'));
+        $groom = (string) ($siteContent['groom_name'] ?? $this->settings->get('groom_name', 'Nguyễn Tuấn Kiệt'));
+        $bride = (string) ($siteContent['bride_name'] ?? $this->settings->get('bride_name', 'Nguyễn Thị Thanh Thúy'));
         $weddingDate = (string) ($siteContent['wedding_date'] ?? $this->settings->get('wedding_date', '2026-12-20'));
         $weddingTime = (string) ($siteContent['wedding_time'] ?? $this->settings->get('wedding_time', '11:00'));
         $weddingLunar = LunarCalendar::fromSolarString($weddingDate);
@@ -149,8 +149,8 @@ final class ContentController extends Controller
             );
         }
 
-        $groomInit = SanitizerService::extractInitial($groom, 'Đ');
-        $brideInit = SanitizerService::extractInitial($bride, 'A');
+        $groomInit = SanitizerService::extractInitial($groom, 'K');
+        $brideInit = SanitizerService::extractInitial($bride, 'T');
         $events = (array) ($siteContent['events'] ?? $this->settings->events());
         $invite = null;
         $voice = InviteModel::buildVoice(null);

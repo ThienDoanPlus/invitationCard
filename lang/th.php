@@ -146,7 +146,7 @@ return [
     'auth.register_subtitle' => 'เปิดพื้นที่ส่วนตัวเพื่อปรับแต่งการ์ดเชิญ รายชื่อแขก และคำอวยพร',
     'auth.register_submit' => 'สร้างบัญชีทันที',
     'auth.display_name' => 'ชื่อที่แสดง หรือชื่อคู่บ่าวสาว',
-    'auth.display_name_ph' => 'เช่น Doan & Tuyet Anh',
+    'auth.display_name_ph' => 'เช่น Kiet & Thanh Thuy',
     'auth.username' => 'ชื่อผู้ใช้',
     'auth.username_ph' => 'กรอกชื่อผู้ใช้ของคุณ',
     'auth.register_username_ph' => 'เช่น doan.anh2026',

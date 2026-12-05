@@ -361,8 +361,8 @@ final class HomeController extends Controller
         $siteContent = $editMode ? $siteConfig->draft() : $siteConfig->published();
         $blocks = (array) ($siteContent['blocks'] ?? []);
 
-        $groomName = (string) ($siteContent['groom_name'] ?? $this->settings->get('groom_name', 'Nguyễn Thiện Đoan'));
-        $brideName = (string) ($siteContent['bride_name'] ?? $this->settings->get('bride_name', 'Nguyễn Thị Tuyết Anh'));
+        $groomName = (string) ($siteContent['groom_name'] ?? $this->settings->get('groom_name', 'Nguyễn Tuấn Kiệt'));
+        $brideName = (string) ($siteContent['bride_name'] ?? $this->settings->get('bride_name', 'Nguyễn Thị Thanh Thúy'));
         $weddingDate = (string) ($siteContent['wedding_date'] ?? $this->settings->get('wedding_date', '2026-12-20'));
 
         $events = (array) ($siteContent['events'] ?? []);
@@ -396,7 +396,7 @@ final class HomeController extends Controller
                 'label' => $this->lang->t('couple.groom_side'),
                 'bank_name' => $this->settings->get('gift_groom_bank_name', 'Vietcombank'),
                 'account' => $groomAcct,
-                'holder' => $this->settings->get('gift_groom_holder', 'NGUYEN THIEN DOAN'),
+                'holder' => $this->settings->get('gift_groom_holder', 'NGUYEN TUAN KIET'),
                 'branch' => $this->settings->get('gift_groom_branch', 'PGD Sông Vệ'),
                 'qr_image' => $this->settings->get('gift_groom_qr_image', '/assets/img/qr-vietcombank.jpg'),
                 'payload' => VietQrService::buildPayload($groomBin, $groomAcct),
@@ -408,7 +408,7 @@ final class HomeController extends Controller
                 'label' => $this->lang->t('couple.bride_side'),
                 'bank_name' => $this->settings->get('gift_bride_bank_name'),
                 'account' => $brideAcct,
-                'holder' => $this->settings->get('gift_bride_holder', 'NGUYEN THI TUYET ANH'),
+                'holder' => $this->settings->get('gift_bride_holder', 'NGUYEN THI THANH THUY'),
                 'branch' => $this->settings->get('gift_bride_branch'),
                 'qr_image' => '',
                 'payload' => VietQrService::buildPayload($brideBin, $brideAcct),

@@ -1,6 +1,6 @@
 # invitationCard
 
-Hệ thống trang cưới trực tuyến và thiệp mời cá nhân hóa dành cho lễ thành hôn của **Nguyễn Thiện Đoan** và **Nguyễn Thị Tuyết Anh**.
+Hệ thống trang cưới trực tuyến và thiệp mời cá nhân hóa dành cho lễ thành hôn của **Nguyễn Tuấn Kiệt** và **Nguyễn Thị Thanh Thúy**.
 
 Dự án được xây dựng hoàn toàn bằng PHP 8+ thuần theo kiến trúc MVC chuẩn PSR-4, mã nguồn mở hoàn toàn (không mã hóa, không phụ thuộc máy chủ bên thứ ba), tối ưu trải nghiệm hiển thị trên di động, bảo mật chặt chẽ và dễ dàng triển khai trên máy cá nhân, Docker hoặc dịch vụ lưu trữ web tiêu chuẩn.
 
@@ -13,7 +13,7 @@ Dự án được xây dựng hoàn toàn bằng PHP 8+ thuần theo kiến trú
 - **Thông tin sự kiện và Âm lịch Việt Nam:** Tự động quy đổi ngày Âm lịch (thuật toán Hồ Ngọc Đức), đếm ngược trực tiếp đến giờ lễ, chỉ đường Google Maps và tải lịch sự kiện định dạng `.ics` (tương thích iOS, Android, Outlook, Google Calendar).
 - **Xác nhận tham dự (RSVP) nâng cao:** Ghi nhận trạng thái tham dự, số lượng người đi cùng, địa điểm tham dự (nhà trai / nhà gái / cả hai) và yêu cầu thực đơn (thông thường / ăn chay / ghi chú dị ứng).
 - **Sổ lời chúc và Album ảnh kỷ niệm:** Lightbox toàn màn hình, hỗ trợ mật khẩu bảo vệ trang hoặc từng album, khách quét mã QR tại sảnh tiệc để gửi ảnh kỷ niệm (`/gui-anh`).
-- **Mừng cưới VietQR chuẩn EMVCo ngoại tuyến:** Tích hợp sẵn tài khoản Vietcombank `1027210627` (NGUYEN THIEN DOAN - PGD Sông Vệ) cùng ảnh mã QR gốc và bộ sinh mã QR động ngoại tuyến theo số tiền và lời nhắn của khách mời.
+- **Mừng cưới VietQR chuẩn EMVCo ngoại tuyến:** Tích hợp sẵn tài khoản Vietcombank `1027210627` (NGUYEN TUAN KIET - PGD Sông Vệ) cùng ảnh mã QR gốc và bộ sinh mã QR động ngoại tuyến theo số tiền và lời nhắn của khách mời.
 - **Đa ngôn ngữ:** Chuyển đổi linh hoạt giữa Tiếng Việt và Tiếng Anh.
 
 ### Quản trị và vận hành tiệc cưới
@@ -55,7 +55,7 @@ docker compose up -d --build
 
 ## Tài khoản quản trị mặc định
 
-Khi khởi động lần đầu, hệ thống tự động tạo cơ sở dữ liệu và dữ liệu mẫu cho lễ cưới của Nguyễn Thiện Đoan và Nguyễn Thị Tuyết Anh:
+Khi khởi động lần đầu, hệ thống tự động tạo cơ sở dữ liệu và dữ liệu mẫu cho lễ cưới của Nguyễn Tuấn Kiệt và Nguyễn Thị Thanh Thúy:
 - **Trang quản trị:** `/admin`
 - **Tên đăng nhập:** `admin`
 - **Mật khẩu mặc định:** `DoanAnh@2026` (khuyến nghị đổi ngay sau lần đăng nhập đầu tiên tại mục Cài đặt -> Đổi mật khẩu, hoặc dùng lệnh CLI bên dưới).

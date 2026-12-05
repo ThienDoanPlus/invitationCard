@@ -225,8 +225,8 @@ final class SiteConfigService
         $lunar = LunarCalendar::fromSolarString((string) ($s['wedding_date'] ?? '2026-12-20'));
 
         return [
-            'groom_name' => $s['groom_name'] ?? 'Nguyễn Thiện Đoan',
-            'bride_name' => $s['bride_name'] ?? 'Nguyễn Thị Tuyết Anh',
+            'groom_name' => $s['groom_name'] ?? 'Nguyễn Tuấn Kiệt',
+            'bride_name' => $s['bride_name'] ?? 'Nguyễn Thị Thanh Thúy',
             'groom_parents' => $s['groom_parents'] ?? '',
             'bride_parents' => $s['bride_parents'] ?? '',
             'groom_bio' => $s['groom_bio'] ?? '',

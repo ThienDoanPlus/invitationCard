@@ -18,11 +18,11 @@
             <?= $csrf() ?>
             <label class="field">
                 <span>Tên Chú rể (bắt buộc)</span>
-                <input type="text" name="groom_name" required maxlength="80" value="<?= $e((string) ($draft['groom_name'] ?? 'Nguyễn Thiện Đoan')) ?>" placeholder="Ví dụ: Nguyễn Thiện Đoan">
+                <input type="text" name="groom_name" required maxlength="80" value="<?= $e((string) ($draft['groom_name'] ?? 'Nguyễn Tuấn Kiệt')) ?>" placeholder="Ví dụ: Nguyễn Tuấn Kiệt">
             </label>
             <label class="field">
                 <span>Tên Cô dâu (bắt buộc)</span>
-                <input type="text" name="bride_name" required maxlength="80" value="<?= $e((string) ($draft['bride_name'] ?? 'Nguyễn Thị Tuyết Anh')) ?>" placeholder="Ví dụ: Nguyễn Thị Tuyết Anh">
+                <input type="text" name="bride_name" required maxlength="80" value="<?= $e((string) ($draft['bride_name'] ?? 'Nguyễn Thị Thanh Thúy')) ?>" placeholder="Ví dụ: Nguyễn Thị Thanh Thúy">
             </label>
             <label class="field">
                 <span>Ngày cưới Dương lịch (bắt buộc)</span>

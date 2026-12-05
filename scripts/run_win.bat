@@ -16,7 +16,7 @@ if errorlevel 1 (
 )
 
 echo ============================================================
-echo   invitationCard - Nguyen Thien Doan ^& Nguyen Thi Tuyet Anh
+echo   invitationCard - Nguyen Tuan Kiet ^& Nguyen Thi Thanh Thuy
 echo   Trang cuoi : http://localhost:%PORT%
 echo   Quan tri   : http://localhost:%PORT%/admin
 echo   Dong cua so nay de dung may chu
