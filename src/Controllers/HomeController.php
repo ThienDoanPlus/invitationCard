@@ -340,7 +340,10 @@ final class HomeController extends Controller
     private function renderWeddingPage(?array $invite): void
     {
         $isAdmin = $this->currentAdmin() !== null;
-        $isGuestPreview = $this->request->query('preview') === 'guest' || $this->request->query('xem') === 'khach';
+        $isDemoOrInvite = $this->request->path() === '/demo' || $invite !== null;
+        $isGuestPreview = $this->request->query('preview') === 'guest'
+            || $this->request->query('xem') === 'khach'
+            || $isDemoOrInvite;
         $editMode = $isAdmin && !$isGuestPreview;
         $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
 

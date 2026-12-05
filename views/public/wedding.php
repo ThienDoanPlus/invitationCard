@@ -1466,10 +1466,11 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
 </button>
 <?php endif; ?>
 
-<audio id="wedding-audio" loop preload="none" <?= $customMusicUrl !== '' ? 'src="' . $e($customMusicUrl) . '" data-custom-src="' . $e($customMusicUrl) . '"' : '' ?>></audio>
+<audio id="wedding-audio" data-music-player data-music-preset="<?= $e($activeMusicPreset) ?>" loop preload="none" <?= $customMusicUrl !== '' ? 'src="' . $e($customMusicUrl) . '" data-custom-src="' . $e($customMusicUrl) . '"' : '' ?>></audio>
 
-<!-- Cụm 3 nút công cụ dạng icon tinh gọn nằm cố định bên phải màn hình -->
-<div class="floating-right-stack <?= $editMode ? 'has-editor-dock' : '' ?>" role="toolbar" aria-label="Công cụ trang cưới">
+<?php if ($editMode): ?>
+<!-- Cụm 3 nút công cụ dạng icon tinh gọn nằm cố định bên phải màn hình (chỉ hiển thị ở chế độ chỉnh sửa) -->
+<div class="floating-right-stack has-editor-dock" role="toolbar" aria-label="Công cụ trang cưới">
     <?php if ($editMode && !empty($onboardingChecklist)): ?>
     <div class="fab-icon-anchor" data-right-tool="todo">
         <button type="button"
@@ -1589,8 +1590,6 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
         </div>
     </div>
 </div>
-
-<?php if ($editMode): ?>
 <input type="file" id="editor-slot-input" class="sr-file-input" accept="image/jpeg,image/png,image/webp,image/gif">
 <input type="file" id="editor-music-input" class="sr-file-input" accept=".mp3,.m4a,.ogg,audio/*">
 
