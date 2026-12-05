@@ -72,6 +72,19 @@ final class Database
 
     public function migrateAndSeed(): void
     {
+        $this->migrateOnly();
+
+        $seedFile = $this->basePath . '/database/seed.php';
+        if (is_file($seedFile)) {
+            $seeder = require $seedFile;
+            if (is_callable($seeder)) {
+                $seeder($this);
+            }
+        }
+    }
+
+    public function migrateOnly(): void
+    {
         $this->pdo->exec('CREATE TABLE IF NOT EXISTS app_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)');
         $applied = $this->pdo->query('SELECT name FROM app_migrations')->fetchAll(PDO::FETCH_COLUMN);
         $done = array_flip(is_array($applied) ? $applied : []);
@@ -105,12 +118,15 @@ final class Database
                 throw $e;
             }
         }
+    }
 
-        $seedFile = $this->basePath . '/database/seed.php';
-        if (is_file($seedFile)) {
-            $seeder = require $seedFile;
-            if (is_callable($seeder)) {
-                $seeder($this);
+    public function checkpointWal(): void
+    {
+        if ($this->driver === 'sqlite') {
+            try {
+                $this->pdo->exec('PRAGMA wal_checkpoint(TRUNCATE)');
+            } catch (\Throwable) {
+                // Bỏ qua nếu đang không ở chế độ WAL
             }
         }
     }

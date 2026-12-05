@@ -9,6 +9,51 @@
 /** @var callable $csrf */
 ?>
 
+<?php if (!empty($activeTenant)): ?>
+<section class="panel stack-form" id="duong-dan-rieng">
+    <div class="panel-head">
+        <div>
+            <h2>Đường dẫn thiệp cưới riêng (Multi-Tenant)</h2>
+            <p class="muted">Mỗi cặp đôi sở hữu một không gian cơ sở dữ liệu tách biệt và bộ đường dẫn chia sẻ riêng cho khách mời.</p>
+        </div>
+        <a href="<?= $e($publicHomePath ?? '/thiep-cuoi') ?>" target="_blank" class="btn btn-outline btn-sm">Mở trang khách xem</a>
+    </div>
+
+    <div class="form-row-2">
+        <div class="field">
+            <span>Link thiệp chính thức gửi khách</span>
+            <div class="copy-row">
+                <input type="text" readonly value="<?= $e($publicWeddingUrl ?? '') ?>">
+                <button type="button" class="btn btn-outline btn-sm" data-copy-text="<?= $e($publicWeddingUrl ?? '') ?>">Sao chép</button>
+            </div>
+        </div>
+        <div class="field">
+            <span>Link khách gửi ảnh kỷ niệm (QR bàn tiệc)</span>
+            <div class="copy-row">
+                <input type="text" readonly value="<?= $e(($baseUrl ?? '') . ($tenantPrefix ?? '') . '/gui-anh') ?>">
+                <button type="button" class="btn btn-outline btn-sm" data-copy-text="<?= $e(($baseUrl ?? '') . ($tenantPrefix ?? '') . '/gui-anh') ?>">Sao chép</button>
+            </div>
+        </div>
+    </div>
+
+    <form method="post" action="/admin/settings/slug" class="inline-form" style="margin-top:8px">
+        <?= $csrf() ?>
+        <label class="field" style="flex:1;min-width:240px">
+            <span>Tùy chỉnh tên đường dẫn (slug: chữ thường không dấu, số và dấu gạch ngang)</span>
+            <input type="text"
+                   name="wedding_slug"
+                   required
+                   minlength="3"
+                   maxlength="48"
+                   pattern="[a-zA-Z0-9-]{3,48}"
+                   value="<?= $e((string) ($activeTenant['slug'] ?? '')) ?>"
+                   placeholder="minh-hoang-thu-ha">
+        </label>
+        <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-end">Cập nhật đường dẫn</button>
+    </form>
+</section>
+<?php endif; ?>
+
 <form method="post" action="/admin/settings/save" class="panel stack-form">
     <?= $csrf() ?>
     <div class="panel-head">

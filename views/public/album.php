@@ -9,14 +9,16 @@ use InvitationCard\Services\SanitizerService;
 
 $alGroomInit = SanitizerService::extractInitial((string) ($settings['groom_name'] ?? 'Nguyễn Tuấn Kiệt'), 'K');
 $alBrideInit = SanitizerService::extractInitial((string) ($settings['bride_name'] ?? 'Nguyễn Thị Thanh Thúy'), 'T');
+$tPrefix = (string) ($tenantPrefix ?? '');
+$tHome = (string) ($publicHomePath ?? '/thiep-cuoi');
 ?>
 <header class="site-header">
     <div class="container header-inner">
-        <a href="/thiep-cuoi" class="monogram-link"><span class="monogram-text"><?= $e($alGroomInit . ' & ' . $alBrideInit) ?></span></a>
+        <a href="<?= $e($tHome) ?>" class="monogram-link"><span class="monogram-text"><?= $e($alGroomInit . ' & ' . $alBrideInit) ?></span></a>
         <div class="header-actions">
-            <a href="/" class="btn btn-outline btn-sm">Quay lại trang cưới</a>
+            <a href="<?= $e($tHome) ?>" class="btn btn-outline btn-sm">Quay lại trang cưới</a>
             <?php if (($settings['album_download_enabled'] ?? '1') === '1' && $photos !== []): ?>
-                <a href="/album/<?= $e(rawurlencode((string) $album['slug'])) ?>/zip" class="btn btn-primary btn-sm">Tải cả album (.zip)</a>
+                <a href="<?= $e($tPrefix) ?>/album/<?= $e(rawurlencode((string) $album['slug'])) ?>/zip" class="btn btn-primary btn-sm">Tải cả album (.zip)</a>
             <?php endif; ?>
         </div>
     </div>

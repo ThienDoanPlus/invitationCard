@@ -12,6 +12,7 @@ use InvitationCard\Services\Localization;
 use InvitationCard\Services\MusicCatalogService;
 use InvitationCard\Services\SanitizerService;
 use InvitationCard\Services\SiteConfigService;
+use InvitationCard\Services\TenantService;
 
 /**
  * Cài đặt thông tin lễ cưới, tài khoản VietQR, nhạc nền, bảo mật mật khẩu và sao lưu dữ liệu.
@@ -234,7 +235,7 @@ final class SettingsController extends Controller
             Response::redirect('/admin/settings#bao-mat');
         }
 
-        $userModel = new UserModel($this->app->db());
+        $userModel = new UserModel($this->app->masterDb());
         $userModel->updatePassword((int) $admin['id'], $new);
         $updated = $userModel->find((int) $admin['id']);
         $session = $this->app->session();
@@ -243,6 +244,23 @@ final class SettingsController extends Controller
 
         $this->app->session()->flash('success', 'Đã đổi mật khẩu quản trị thành công. Các phiên đăng nhập khác đã được đăng xuất.');
         Response::redirect('/admin/settings#bao-mat');
+    }
+
+    public function updateSlug(): void
+    {
+        $admin = $this->requireAdmin();
+        $this->requireCsrf();
+
+        $rawSlug = trim($this->request->input('wedding_slug'));
+        $result = TenantService::renameSlug($this->app, (int) $admin['id'], $rawSlug);
+        if (!$result['ok']) {
+            $this->app->session()->flash('error', (string) ($result['error'] ?? 'Không thể cập nhật đường dẫn thiệp cưới.'));
+            Response::redirect('/admin/settings#duong-dan-rieng');
+        }
+
+        $newSlug = (string) ($result['wedding']['slug'] ?? '');
+        $this->app->session()->flash('success', 'Đã cập nhật đường dẫn thiệp cưới riêng thành: ' . $this->request->baseUrl() . '/w/' . $newSlug);
+        Response::redirect('/admin/settings#duong-dan-rieng');
     }
 
     public function backupDb(): void
@@ -263,7 +281,8 @@ final class SettingsController extends Controller
             $data = (string) file_get_contents($db->sqlitePath());
         }
 
-        Response::downloadContent($data, 'invitationCard-backup-' . date('Ymd-His') . '.db', 'application/octet-stream');
+        $slugPart = $this->app->tenantSlug() !== '' ? '-' . $this->app->tenantSlug() : '';
+        Response::downloadContent($data, 'invitationCard' . $slugPart . '-backup-' . date('Ymd-His') . '.db', 'application/octet-stream');
     }
 
     public function saveGoogleDrive(): void

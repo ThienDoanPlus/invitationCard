@@ -10,7 +10,7 @@ $ssBride = (string) ($settings['bride_name'] ?? 'Nguyễn Thị Thanh Thúy');
 $ssGroomInit = SanitizerService::extractInitial($ssGroom, 'K');
 $ssBrideInit = SanitizerService::extractInitial($ssBride, 'T');
 ?>
-<div class="slideshow-shell" data-slideshow-root data-upload-url="<?= $e($uploadUrl) ?>">
+<div class="slideshow-shell" data-slideshow-root data-upload-url="<?= $e($uploadUrl) ?>" data-feed-url="<?= $e($feedUrl ?? '/api/slideshow') ?>">
     <header class="ss-header">
         <div>
             <p class="ss-kicker">Lễ Thành Hôn</p>
@@ -19,7 +19,7 @@ $ssBrideInit = SanitizerService::extractInitial($ssBride, 'T');
         <div class="ss-controls">
             <button type="button" class="btn btn-outline btn-sm" id="ss-toggle-play">Tạm dừng</button>
             <button type="button" class="btn btn-outline btn-sm" id="ss-fullscreen">Toàn màn hình</button>
-            <a href="/" class="btn btn-ghost btn-sm">Thoát</a>
+            <a href="<?= $e($exitUrl ?? '/') ?>" class="btn btn-ghost btn-sm">Thoát</a>
         </div>
     </header>
 

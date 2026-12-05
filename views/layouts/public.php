@@ -41,7 +41,7 @@ $activeTheme = $theme ?? ($settings['theme'] ?? 'hoang-kim');
 
     <div id="ic-toast" class="ic-toast" role="status" aria-live="polite" hidden></div>
 
-    <script>window.IC_I18N = <?= json_encode($lang->clientMessages(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
+    <script>window.IC_I18N = <?= json_encode($lang->clientMessages(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;window.IC_TENANT_PREFIX = <?= json_encode((string) ($tenantPrefix ?? ''), JSON_UNESCAPED_SLASHES) ?>;</script>
     <script src="<?= $e($asset('assets/js/core.js')) ?>" defer></script>
     <script src="<?= $e($asset('assets/js/dropdown.js')) ?>" defer></script>
     <script src="<?= $e($asset('assets/js/qr.js')) ?>" defer></script>

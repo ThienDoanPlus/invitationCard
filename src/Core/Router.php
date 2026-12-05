@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace InvitationCard\Core;
 
+use InvitationCard\Services\TenantService;
+
 /**
- * Bộ định tuyến HTTP hỗ trợ tham số biểu thức chính quy và phân biệt phương thức GET/POST.
+ * Bộ định tuyến HTTP hỗ trợ tham số biểu thức chính quy, kích hoạt không gian Multi-Tenant theo slug và phân biệt GET/POST.
  */
 final class Router
 {
@@ -60,6 +62,14 @@ final class Router
                     if (is_string($key)) {
                         $params[$key] = $val;
                     }
+                }
+                if (isset($params['tenant'])) {
+                    $tenantSlug = strtolower(trim((string) $params['tenant']));
+                    $wedding = TenantService::findBySlug(App::get()->masterDb(), $tenantSlug);
+                    if ($wedding === null) {
+                        Response::notFound();
+                    }
+                    App::get()->activateTenant($wedding, false);
                 }
                 [$class, $action] = $route['handler'];
                 $controller = new $class($request);

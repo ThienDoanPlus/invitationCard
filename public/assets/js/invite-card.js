@@ -97,7 +97,8 @@
                     fd.append('invite_id', inviteId);
                     fd.append('status', status);
                     fd.append('guests', status === 'yes' ? '1' : '0');
-                    const res = await window.IC.postForm('/xac-nhan', fd);
+                    const tenantPrefix = typeof window.IC_TENANT_PREFIX === 'string' ? window.IC_TENANT_PREFIX : '';
+                    const res = await window.IC.postForm(tenantPrefix + '/xac-nhan', fd);
                     if (res.ok) {
                         if (promptBox) promptBox.hidden = true;
                         if (!doneBox) {

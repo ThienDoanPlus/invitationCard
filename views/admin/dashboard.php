@@ -84,11 +84,17 @@ $pendPct = max(0, 100 - $yesPct - $noPct);
         </div>
 
         <div class="quick-link-box">
-            <p class="field-label">Đường dẫn trang cưới chính thức</p>
+            <p class="field-label"><?= !empty($activeTenant) ? 'Đường dẫn thiệp cưới riêng của bạn (gửi cho khách)' : 'Đường dẫn trang cưới chính thức' ?></p>
             <div class="copy-row">
-                <input type="text" readonly value="<?= $e($baseUrl . '/thiep-cuoi') ?>">
-                <button type="button" class="btn btn-outline btn-sm" data-copy-text="<?= $e($baseUrl . '/thiep-cuoi') ?>">Sao chép</button>
+                <input type="text" readonly value="<?= $e($publicWeddingUrl ?? ($baseUrl . '/thiep-cuoi')) ?>">
+                <button type="button" class="btn btn-outline btn-sm" data-copy-text="<?= $e($publicWeddingUrl ?? ($baseUrl . '/thiep-cuoi')) ?>">Sao chép</button>
+                <a href="<?= $e($publicHomePath ?? '/thiep-cuoi') ?>" target="_blank" class="btn btn-primary btn-sm">Mở link</a>
             </div>
+            <?php if (!empty($activeTenant)): ?>
+                <p class="muted" style="margin-top:6px;font-size:12.5px">
+                    Dữ liệu của bạn được tách biệt hoàn toàn. Muốn đổi tên đường dẫn? <a href="/admin/settings#duong-dan-rieng">Đổi đường dẫn tại đây</a>.
+                </p>
+            <?php endif; ?>
         </div>
     </section>
 
@@ -155,8 +161,9 @@ $pendPct = max(0, 100 - $yesPct - $noPct);
                 </tr>
             </thead>
             <tbody>
+                <?php $tPrefix = (string) ($tenantPrefix ?? ''); ?>
                 <?php foreach ($recentInvites as $inv): ?>
-                    <?php $link = !empty($inv['slug']) ? $baseUrl . '/' . (string) $inv['slug'] : ''; ?>
+                    <?php $link = !empty($inv['slug']) ? $baseUrl . ($tPrefix !== '' ? $tPrefix . '/' . (string) $inv['slug'] : '/' . (string) $inv['slug']) : ''; ?>
                     <tr>
                         <td><strong><?= $e(trim((string) $inv['salutation'] . ' ' . (string) $inv['name'])) ?></strong></td>
                         <td><?= $inv['side'] === 'bride' ? 'Nhà gái' : 'Nhà trai' ?></td>

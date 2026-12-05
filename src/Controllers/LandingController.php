@@ -85,6 +85,11 @@ final class LandingController extends Controller
 
     public function index(): void
     {
+        if ($this->app->activeTenant() !== null && $this->app->tenantViaSubdomain()) {
+            (new HomeController($this->request))->index();
+            return;
+        }
+
         $themes = $this->app->config('themes', []);
         $cardStyles = $this->app->config('card_styles', []);
 

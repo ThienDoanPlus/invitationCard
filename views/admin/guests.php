@@ -153,10 +153,13 @@ $defaultTemplate = 'Trân trọng kính mời {xung_ho} {ten} đến chung vui t
                 </tr>
             </thead>
             <tbody>
+                <?php $tPrefix = (string) ($tenantPrefix ?? ''); ?>
                 <?php foreach ($invites as $inv): ?>
                     <?php
                     $fullName = trim((string) $inv['salutation'] . ' ' . (string) $inv['name']);
-                    $link = !empty($inv['slug']) ? $baseUrl . '/' . (string) $inv['slug'] : $baseUrl . '/';
+                    $link = !empty($inv['slug'])
+                        ? $baseUrl . ($tPrefix !== '' ? $tPrefix . '/' . (string) $inv['slug'] : '/' . (string) $inv['slug'])
+                        : ($publicWeddingUrl ?? ($baseUrl . '/'));
                     $tpl = !empty($inv['custom_message']) ? (string) $inv['custom_message'] : $defaultTemplate;
                     $inviteMsg = InviteModel::renderInviteTemplate($tpl, $inv, $couple, $weddingDate) . ' Thiệp mời riêng: ' . $link;
                     $maxG = max(1, (int) ($inv['max_guests'] ?? 4));

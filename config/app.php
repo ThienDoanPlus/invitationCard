@@ -11,6 +11,7 @@ return [
         'session_name' => 'ic_session',
         'session_lifetime' => (int) (getenv('SESSION_LIFETIME') ?: 1209600),
         'upload_max_mb' => (int) (getenv('UPLOAD_MAX_MB') ?: 25),
+        'root_domain' => getenv('APP_ROOT_DOMAIN') ?: '',
     ],
     'db' => [
         'driver' => getenv('DB_DRIVER') ?: 'sqlite',

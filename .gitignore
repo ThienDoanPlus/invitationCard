@@ -6,6 +6,8 @@ storage/database/*.db-shm
 storage/database/*.db-journal
 storage/database/backups/*
 !storage/database/backups/.gitkeep
+storage/tenants/*
+!storage/tenants/.gitkeep
 storage/sessions/*
 !storage/sessions/.gitkeep
 storage/logs/*

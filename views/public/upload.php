@@ -9,11 +9,13 @@ use InvitationCard\Services\SanitizerService;
 
 $upGroomInit = SanitizerService::extractInitial((string) ($settings['groom_name'] ?? 'Nguyễn Tuấn Kiệt'), 'K');
 $upBrideInit = SanitizerService::extractInitial((string) ($settings['bride_name'] ?? 'Nguyễn Thị Thanh Thúy'), 'T');
+$tPrefix = (string) ($tenantPrefix ?? '');
+$tHome = (string) ($publicHomePath ?? '/thiep-cuoi');
 ?>
 <header class="site-header">
     <div class="container header-inner">
-        <a href="/thiep-cuoi" class="monogram-link"><span class="monogram-text"><?= $e($upGroomInit . ' & ' . $upBrideInit) ?></span></a>
-        <a href="/thiep-cuoi" class="btn btn-outline btn-sm">Quay lại trang cưới</a>
+        <a href="<?= $e($tHome) ?>" class="monogram-link"><span class="monogram-text"><?= $e($upGroomInit . ' & ' . $upBrideInit) ?></span></a>
+        <a href="<?= $e($tHome) ?>" class="btn btn-outline btn-sm">Quay lại trang cưới</a>
     </div>
 </header>
 
@@ -26,7 +28,7 @@ $upBrideInit = SanitizerService::extractInitial((string) ($settings['bride_name'
         </div>
 
         <?php if ($enabled): ?>
-            <form method="post" action="/gui-anh" enctype="multipart/form-data" class="card-panel" data-guest-upload-form>
+            <form method="post" action="<?= $e($tPrefix) ?>/gui-anh" enctype="multipart/form-data" class="card-panel" data-guest-upload-form>
                 <?= $csrf() ?>
                 <label class="field">
                     <span>Tên người gửi</span>

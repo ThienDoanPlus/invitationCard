@@ -173,7 +173,10 @@ final class GuestAdminController extends Controller
                 'allergy' => 'Dị ứng: ' . (string) $row['dietary_note'],
                 default => 'Tiêu chuẩn',
             };
-            $link = !empty($row['slug']) ? $baseUrl . '/moi/' . (string) $row['slug'] : '';
+            $prefix = $this->app->publicPrefix();
+            $link = !empty($row['slug'])
+                ? $baseUrl . ($prefix !== '' ? $prefix . '/' . (string) $row['slug'] : '/moi/' . (string) $row['slug'])
+                : '';
 
             fputcsv($fp, [
                 (string) $row['salutation'],
@@ -223,7 +226,10 @@ final class GuestAdminController extends Controller
                 'allergy' => 'Dị ứng: ' . (string) $row['dietary_note'],
                 default => 'Tiêu chuẩn',
             };
-            $link = !empty($row['slug']) ? $baseUrl . '/moi/' . (string) $row['slug'] : '';
+            $prefix = $this->app->publicPrefix();
+            $link = !empty($row['slug'])
+                ? $baseUrl . ($prefix !== '' ? $prefix . '/' . (string) $row['slug'] : '/moi/' . (string) $row['slug'])
+                : '';
 
             $dataRows[] = [
                 (string) $row['salutation'],

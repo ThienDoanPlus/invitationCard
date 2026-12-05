@@ -168,8 +168,12 @@ $groomSlot = $slotImages['groom'] ?? null;
 $brideSlot = $slotImages['bride'] ?? null;
 $eventSlot = $slotImages['event'] ?? null;
 $quoteSlot = $slotImages['quote'] ?? null;
-$shareUrl = $baseUrl . ($invite && !empty($invite['slug']) ? '/' . (string) $invite['slug'] : '/thiep-cuoi');
-$uploadQrUrl = $baseUrl . '/gui-anh';
+$tPrefix = (string) ($tenantPrefix ?? '');
+$tHome = (string) ($publicHomePath ?? '/thiep-cuoi');
+$shareUrl = $baseUrl . ($invite && !empty($invite['slug'])
+    ? ($tPrefix !== '' ? $tPrefix . '/' . (string) $invite['slug'] : '/' . (string) $invite['slug'])
+    : $tHome);
+$uploadQrUrl = $baseUrl . $tPrefix . '/gui-anh';
 $shareText = 'Trân trọng kính mời đến chung vui trong lễ thành hôn của ' . $groom . ' và ' . $bride . ' (' . $formattedDate . '). Xem thiệp cưới trực tuyến: ' . $shareUrl;
 $guestPhotosList = $guestPhotos ?? [];
 $primaryEvent = $events[0] ?? null;
@@ -312,7 +316,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                         <option value="<?= $e($lCode) ?>" <?= $lang->code() === $lCode ? 'selected' : '' ?>><?= $e($lLabel) ?></option>
                     <?php endforeach; ?>
                 </select>
-                <?php if (!empty($adminUser)): ?>
+                <?php if (!empty($isTenantOwner)): ?>
                     <a href="/admin" class="nav-admin-link"><?= $e($lang->t('nav.admin')) ?></a>
                 <?php endif; ?>
                 <button type="button" class="wd-menu-toggle" data-wd-menu-toggle aria-expanded="false" aria-controls="wd-mobile-nav"><?= $e($lang->t('nav.menu')) ?></button>
@@ -991,7 +995,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
 
                     <div class="ceremony-actions">
                         <?php if ($primaryEvent !== null): ?>
-                            <a href="/calendar/<?= $e(rawurlencode((string) ($primaryEvent['id'] ?? 'su-kien-1'))) ?>" class="btn btn-primary btn-sm">
+                            <a href="<?= $e($tPrefix) ?>/calendar/<?= $e(rawurlencode((string) ($primaryEvent['id'] ?? 'su-kien-1'))) ?>" class="btn btn-primary btn-sm">
                                 <?= $e($lang->t('ceremony.add_calendar')) ?>
                             </a>
                         <?php endif; ?>
@@ -1049,7 +1053,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                                     <a href="<?= $e($mapLink) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" data-ev-map-link>
                                         <?= $e($lang->t('venue.directions')) ?>
                                     </a>
-                                    <a href="/calendar/<?= $e(rawurlencode((string) ($ev['id'] ?? 'su-kien-1'))) ?>" class="btn btn-outline btn-sm">
+                                    <a href="<?= $e($tPrefix) ?>/calendar/<?= $e(rawurlencode((string) ($ev['id'] ?? 'su-kien-1'))) ?>" class="btn btn-outline btn-sm">
                                         <?= $e($lang->t('ceremony.add_calendar')) ?>
                                     </a>
                                 </div>
@@ -1112,7 +1116,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
             <?php if ($albums !== []): ?>
                 <div class="album-pills">
                     <?php foreach ($albums as $al): ?>
-                        <a href="/album/<?= $e(rawurlencode((string) $al['slug'])) ?>" class="album-pill">
+                        <a href="<?= $e($tPrefix) ?>/album/<?= $e(rawurlencode((string) $al['slug'])) ?>" class="album-pill">
                             <span><?= $e($al['title']) ?></span>
                             <small><?= (int) $al['photo_count'] ?> <?= $e($lang->t('gallery.photos_unit')) ?></small>
                         </a>
@@ -1180,7 +1184,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                     </div>
                 <?php endif; ?>
 
-                <form method="post" action="/xac-nhan" class="card-panel framed-panel rsvp-form" data-ajax-form="rsvp">
+                <form method="post" action="<?= $e($tPrefix) ?>/xac-nhan" class="card-panel framed-panel rsvp-form" data-ajax-form="rsvp">
                     <?= $renderCornerBrackets() ?>
                     <?= $csrf() ?>
                     <input type="hidden" name="invite_id" value="<?= $invite ? (int) $invite['id'] : 0 ?>">
@@ -1275,7 +1279,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                 </div>
 
                 <div class="wishes-layout">
-                    <form method="post" action="/loi-chuc" class="card-panel framed-panel wish-form" data-ajax-form="wish">
+                    <form method="post" action="<?= $e($tPrefix) ?>/loi-chuc" class="card-panel framed-panel wish-form" data-ajax-form="wish">
                         <?= $renderCornerBrackets() ?>
                         <?= $csrf() ?>
                         <input type="text" name="website_hp" value="" class="hp-field" tabindex="-1" autocomplete="off">
@@ -1342,8 +1346,8 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                     <h3><?= $e($lang->t('guest_photo.heading')) ?></h3>
                     <p><?= $e($lang->t('guest_photo.desc')) ?></p>
                     <div class="row-actions">
-                        <a href="/gui-anh" class="btn btn-primary btn-sm"><?= $e($lang->t('guest_photo.upload_now')) ?></a>
-                        <a href="/trinh-chieu" target="_blank" class="btn btn-outline btn-sm"><?= $e($lang->t('guest_photo.slideshow')) ?></a>
+                        <a href="<?= $e($tPrefix) ?>/gui-anh" class="btn btn-primary btn-sm"><?= $e($lang->t('guest_photo.upload_now')) ?></a>
+                        <a href="<?= $e($tPrefix) ?>/trinh-chieu" target="_blank" class="btn btn-outline btn-sm"><?= $e($lang->t('guest_photo.slideshow')) ?></a>
                     </div>
                 </div>
             </div>
@@ -1448,12 +1452,12 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
         <p class="footer-closing"<?= $editableAttr('closing_note') ?>><?= $e($closingNote) ?></p>
         <p class="footer-music-credit"><?= $e($lang->t('music.credit')) ?>: <?= $e($activeMusicTitle) ?></p>
         <div class="footer-links">
-            <a href="/"><?= $e($lang->t('nav.home')) ?></a>
+            <a href="<?= $e($tHome) ?>"><?= $e($lang->t('nav.home')) ?></a>
             <?php if (($settings['slideshow_enabled'] ?? '1') === '1'): ?>
-                <a href="/trinh-chieu"><?= $e($lang->t('guest_photo.slideshow')) ?></a>
+                <a href="<?= $e($tPrefix) ?>/trinh-chieu"><?= $e($lang->t('guest_photo.slideshow')) ?></a>
             <?php endif; ?>
             <?php if (($settings['guest_upload_enabled'] ?? '1') === '1'): ?>
-                <a href="/gui-anh"><?= $e($lang->t('nav.upload')) ?></a>
+                <a href="<?= $e($tPrefix) ?>/gui-anh"><?= $e($lang->t('nav.upload')) ?></a>
             <?php endif; ?>
             <a href="/admin"><?= $e($lang->t('nav.admin')) ?></a>
         </div>
@@ -1639,7 +1643,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                 <span>Cỡ chữ</span>
                 <input type="number" id="editor-card-size" min="14" max="32" value="<?= $cardSize ?>" style="width:56px">
             </label>
-            <a href="<?= $e($currentPath) ?>?xem=khach" class="dock-pill-link">Xem như khách</a>
+            <a href="<?= !empty($activeTenant) ? $e($tHome) : $e($currentPath) . '?xem=khach' ?>" target="<?= !empty($activeTenant) ? '_blank' : '_self' ?>" class="dock-pill-link">Xem như khách</a>
             <a href="/admin" class="dock-pill-link">Quản trị</a>
             <button type="button" class="btn btn-primary btn-xs" id="editor-open-share">Gửi cho khách</button>
         </div>

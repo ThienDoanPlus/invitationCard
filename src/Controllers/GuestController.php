@@ -134,7 +134,7 @@ final class GuestController extends Controller
         }
 
         $this->app->session()->flash('success', $msg);
-        Response::redirect('/#loi-chuc');
+        Response::redirect($this->app->publicHomePath() . '#loi-chuc');
     }
 
     public function uploadPage(): void
@@ -229,7 +229,7 @@ final class GuestController extends Controller
         }
 
         $this->app->session()->flash('success', $msg);
-        Response::redirect('/gui-anh');
+        Response::redirect($this->tenantUrl('gui-anh'));
     }
 
     private function succeed(string $message): never
@@ -238,7 +238,7 @@ final class GuestController extends Controller
             Response::json(['ok' => true, 'message' => $message]);
         }
         $this->app->session()->flash('success', $message);
-        Response::redirect('/');
+        Response::redirect($this->app->publicHomePath());
     }
 
     private function fail(string $error, int $status = 400): never

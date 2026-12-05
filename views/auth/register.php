@@ -2,6 +2,8 @@
 /** @var string $error */
 /** @var string $displayName */
 /** @var string $username */
+/** @var string $weddingSlug */
+/** @var string $baseUrl */
 /** @var array<string, mixed>|null $loggedInAdmin */
 /** @var array<string, string> $supportedLangs */
 /** @var \InvitationCard\Services\Localization $lang */
@@ -95,6 +97,21 @@
                 </label>
 
                 <label class="auth-field">
+                    <span class="auth-field-label">Đường dẫn thiệp cưới riêng (tùy chọn)</span>
+                    <span class="auth-input-wrap">
+                        <svg class="auth-input-ic" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8.5 11.5 L11.5 8.5 M7.2 14.5 L5.5 16.2 A2.8 2.8 0 0 1 1.5 12.2 L4.8 8.9 A2.8 2.8 0 0 1 8.8 8.9 M12.8 5.5 L14.5 3.8 A2.8 2.8 0 0 1 18.5 7.8 L15.2 11.1 A2.8 2.8 0 0 1 11.2 11.1" stroke-linecap="round"/></svg>
+                        <input type="text"
+                               name="wedding_slug"
+                               maxlength="48"
+                               pattern="[a-zA-Z0-9-]{3,48}"
+                               value="<?= $e($weddingSlug ?? '') ?>"
+                               data-slug-input
+                               placeholder="Ví dụ: kiet-thuy (để trống sẽ tự tạo từ tên cặp đôi)">
+                    </span>
+                    <span class="auth-field-hint">Link gửi khách: <strong><?= $e($baseUrl) ?>/w/<span data-slug-preview><?= $e(($weddingSlug ?? '') !== '' ? $weddingSlug : 'ten-cap-doi') ?></span></strong></span>
+                </label>
+
+                <label class="auth-field">
                     <span class="auth-field-label"><?= $e($lang->t('auth.password')) ?></span>
                     <span class="auth-input-wrap">
                         <svg class="auth-input-ic" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4.2" y="9" width="11.6" height="7.8" rx="2"/><path d="M6.8 9 V6.4 A3.2 3.2 0 0 1 13.2 6.4 V9"/></svg>
@@ -152,3 +169,28 @@
         </div>
     </main>
 </div>
+<script>
+(function () {
+    const form = document.querySelector('[data-register-form]');
+    if (!form) return;
+    const nameInput = form.querySelector('input[name="display_name"]');
+    const slugInput = form.querySelector('[data-slug-input]');
+    const preview = form.querySelector('[data-slug-preview]');
+    if (!nameInput || !slugInput || !preview) return;
+    let manual = slugInput.value.trim() !== '';
+    const toSlug = (v) => v.toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
+    nameInput.addEventListener('input', () => {
+        if (manual) return;
+        const s = toSlug(nameInput.value);
+        slugInput.value = s;
+        preview.textContent = s || 'ten-cap-doi';
+    });
+    slugInput.addEventListener('input', () => {
+        manual = slugInput.value.trim() !== '';
+        const s = toSlug(slugInput.value);
+        preview.textContent = s || 'ten-cap-doi';
+    });
+})();
+</script>

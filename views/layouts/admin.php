@@ -54,8 +54,11 @@ $navItems = [
         </nav>
         <div class="admin-sidebar-footer">
             <a href="/thiep-cuoi" target="_blank" class="btn btn-outline btn-sm btn-block">Mở trang sửa trực tiếp</a>
+            <?php if (!empty($activeTenant)): ?>
+                <a href="<?= $e($publicHomePath ?? '/thiep-cuoi') ?>" target="_blank" class="btn btn-primary btn-sm btn-block">Xem link thiệp công khai</a>
+            <?php endif; ?>
             <a href="/" target="_blank" class="btn btn-ghost btn-sm btn-block">Trang giới thiệu (40 mẫu)</a>
-            <a href="/trinh-chieu" target="_blank" class="btn btn-outline btn-sm btn-block">Mở màn trình chiếu</a>
+            <a href="<?= $e(($tenantPrefix ?? '') . '/trinh-chieu') ?>" target="_blank" class="btn btn-outline btn-sm btn-block">Mở màn trình chiếu</a>
             <form method="post" action="/admin/logout">
                 <?= $csrf() ?>
                 <button type="submit" class="btn btn-ghost btn-sm btn-block">Đăng xuất</button>

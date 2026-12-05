@@ -18,9 +18,11 @@
     let wishIdx = 0;
     let playing = true;
 
+    const feedUrl = root.getAttribute('data-feed-url') || '/api/slideshow';
+
     async function refreshFeed() {
         try {
-            const res = await fetch('/api/slideshow', { cache: 'no-store' });
+            const res = await fetch(feedUrl, { cache: 'no-store' });
             const data = await res.json();
             if (!data.ok) return;
             photos = Array.isArray(data.photos) ? data.photos : [];

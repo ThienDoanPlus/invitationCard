@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace InvitationCard\Core;
 
+use InvitationCard\Services\TenantService;
+
 /**
- * Bộ điều phối trung tâm: quản lý cấu hình, kết nối cơ sở dữ liệu và tài nguyên dùng chung.
+ * Bộ điều phối trung tâm: quản lý cấu hình, kết nối cơ sở dữ liệu (trung tâm + Multi-Tenant) và tài nguyên dùng chung.
  */
 final class App
 {
@@ -14,7 +16,13 @@ final class App
     private string $basePath;
     /** @var array<string, mixed> */
     private array $config;
+    private Database $masterDb;
     private Database $db;
+    /** @var array<string, Database> */
+    private array $tenantDbs = [];
+    /** @var array<string, mixed>|null */
+    private ?array $activeTenant = null;
+    private bool $tenantViaSubdomain = false;
     private Session $session;
 
     private function __construct(string $basePath)
@@ -25,8 +33,9 @@ final class App
 
         date_default_timezone_set((string) ($this->config['app']['timezone'] ?? 'Asia/Ho_Chi_Minh'));
 
-        $this->db = new Database($this->basePath, $this->config['db']);
-        $this->db->migrateAndSeed();
+        $this->masterDb = new Database($this->basePath, $this->config['db']);
+        $this->masterDb->migrateAndSeed();
+        $this->db = $this->masterDb;
 
         $this->session = new Session($this->basePath, $this->config['app']);
     }
@@ -69,9 +78,88 @@ final class App
         return $value;
     }
 
+    public function masterDb(): Database
+    {
+        return $this->masterDb;
+    }
+
     public function db(): Database
     {
         return $this->db;
+    }
+
+    /** @return array<string, mixed>|null */
+    public function activeTenant(): ?array
+    {
+        return $this->activeTenant;
+    }
+
+    public function tenantSlug(): string
+    {
+        return (string) ($this->activeTenant['slug'] ?? '');
+    }
+
+    public function tenantViaSubdomain(): bool
+    {
+        return $this->tenantViaSubdomain;
+    }
+
+    public function publicPrefix(): string
+    {
+        if ($this->activeTenant === null || $this->tenantViaSubdomain) {
+            return '';
+        }
+
+        return '/w/' . rawurlencode((string) $this->activeTenant['slug']);
+    }
+
+    public function publicHomePath(): string
+    {
+        if ($this->activeTenant !== null) {
+            return $this->tenantViaSubdomain ? '/' : '/w/' . rawurlencode((string) $this->activeTenant['slug']);
+        }
+
+        return '/thiep-cuoi';
+    }
+
+    /** @param array<string, mixed> $wedding */
+    public function activateTenant(array $wedding, bool $viaSubdomain = false): void
+    {
+        $slug = (string) ($wedding['slug'] ?? '');
+        if ($slug === '' || (int) ($wedding['is_master'] ?? 0) === 1) {
+            $this->resetToMaster();
+            return;
+        }
+
+        if (!isset($this->tenantDbs[$slug])) {
+            $this->tenantDbs[$slug] = TenantService::ensureDatabaseReady(
+                $this,
+                $slug,
+                (string) ($wedding['title'] ?? '')
+            );
+        }
+
+        $this->db = $this->tenantDbs[$slug];
+        $this->activeTenant = $wedding;
+        $this->tenantViaSubdomain = $viaSubdomain;
+    }
+
+    public function resetToMaster(): void
+    {
+        $this->db = $this->masterDb;
+        $this->activeTenant = null;
+        $this->tenantViaSubdomain = false;
+    }
+
+    public function releaseTenantDb(string $slug): void
+    {
+        if (isset($this->tenantDbs[$slug])) {
+            $this->tenantDbs[$slug]->checkpointWal();
+            if ($this->db === $this->tenantDbs[$slug]) {
+                $this->resetToMaster();
+            }
+            unset($this->tenantDbs[$slug]);
+        }
     }
 
     public function session(): Session

@@ -70,7 +70,7 @@ use InvitationCard\Services\ImageService;
 <section class="panel">
     <div class="panel-head">
         <h2>Tải ảnh vào: <?= $e($selectedAlbum['title']) ?></h2>
-        <a href="/album/<?= $e(rawurlencode((string) $selectedAlbum['slug'])) ?>" target="_blank" class="btn btn-outline btn-sm">Xem trang album</a>
+        <a href="<?= $e(($tenantPrefix ?? '') . '/album/' . rawurlencode((string) $selectedAlbum['slug'])) ?>" target="_blank" class="btn btn-outline btn-sm">Xem trang album</a>
     </div>
 
     <form method="post" action="/admin/albums/upload" enctype="multipart/form-data" class="inline-form">

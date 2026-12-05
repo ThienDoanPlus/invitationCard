@@ -24,8 +24,8 @@ final class PrintController extends Controller
             'events' => $this->settings->events(),
             'weddingLunar' => LunarCalendar::fromSolarString($this->settings->get('wedding_date')),
             'invites' => array_slice($inviteModel->listAll(), 0, 50),
-            'guestUploadUrl' => $this->request->baseUrl() . '/gui-anh',
-            'homeUrl' => $this->request->baseUrl() . '/',
+            'guestUploadUrl' => $this->request->baseUrl() . $this->tenantUrl('gui-anh'),
+            'homeUrl' => $this->request->baseUrl() . $this->app->publicHomePath(),
         ], 'admin');
     }
 }

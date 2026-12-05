@@ -155,7 +155,8 @@
                     return;
                 }
                 const params = new URLSearchParams({ side, amount: String(amount), note });
-                const res = await fetch('/api/vietqr?' + params.toString(), { credentials: 'same-origin' });
+                const tenantPrefix = typeof window.IC_TENANT_PREFIX === 'string' ? window.IC_TENANT_PREFIX : '';
+                const res = await fetch(tenantPrefix + '/api/vietqr?' + params.toString(), { credentials: 'same-origin' });
                 const data = await res.json().catch(() => ({ ok: false }));
                 if (data.ok && data.payload && dynamicBox && window.ICQr) {
                     dynamicBox.innerHTML = window.ICQr.toSvg(data.payload);

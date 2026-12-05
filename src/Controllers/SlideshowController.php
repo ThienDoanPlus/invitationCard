@@ -19,7 +19,7 @@ final class SlideshowController extends Controller
 {
     public function index(): void
     {
-        if ($this->settings->get('slideshow_enabled', '1') !== '1' && $this->currentAdmin() === null) {
+        if ($this->settings->get('slideshow_enabled', '1') !== '1' && !$this->isCurrentTenantOwner()) {
             Response::notFound();
         }
 
@@ -29,7 +29,9 @@ final class SlideshowController extends Controller
 
         $this->view('public/slideshow', [
             'title' => 'Trình chiếu tiệc cưới - ' . $couple,
-            'uploadUrl' => $this->request->baseUrl() . '/gui-anh',
+            'uploadUrl' => $this->request->baseUrl() . $this->tenantUrl('gui-anh'),
+            'feedUrl' => $this->tenantUrl('api/slideshow'),
+            'exitUrl' => $this->app->publicHomePath(),
         ], 'bare');
     }
 

@@ -22,6 +22,7 @@ use InvitationCard\Core\Autoloader;
 use InvitationCard\Core\Request;
 use InvitationCard\Core\Response;
 use InvitationCard\Core\Router;
+use InvitationCard\Services\TenantService;
 
 $basePath = dirname(__DIR__);
 require_once $basePath . '/src/Core/Autoloader.php';
@@ -81,6 +82,25 @@ $router->post('/upload-photo', [GuestController::class, 'upload']);
 
 $router->get('/trinh-chieu', [SlideshowController::class, 'index']);
 $router->get('/api/slideshow', [SlideshowController::class, 'feed']);
+
+// Tuyến đường Multi-Tenant riêng cho từng cặp đôi theo cấu trúc /w/{tenant}/...
+$router->get('/w/{tenant}', [HomeController::class, 'index']);
+$router->get('/w/{tenant}/moi/{slug}', [HomeController::class, 'invite']);
+$router->post('/w/{tenant}/unlock', [HomeController::class, 'unlockSite']);
+$router->get('/w/{tenant}/album/{slug}', [HomeController::class, 'album']);
+$router->post('/w/{tenant}/album/{slug}/unlock', [HomeController::class, 'unlockAlbum']);
+$router->get('/w/{tenant}/album/{slug}/zip', [HomeController::class, 'downloadAlbumZip']);
+$router->get('/w/{tenant}/calendar/{id}', [HomeController::class, 'calendar']);
+$router->get('/w/{tenant}/api/vietqr', [HomeController::class, 'vietqrPayload']);
+$router->post('/w/{tenant}/xac-nhan', [GuestController::class, 'rsvp']);
+$router->post('/w/{tenant}/loi-chuc', [GuestController::class, 'wish']);
+$router->get('/w/{tenant}/gui-anh', [GuestController::class, 'uploadPage']);
+$router->post('/w/{tenant}/gui-anh', [GuestController::class, 'upload']);
+$router->get('/w/{tenant}/upload-photo', [GuestController::class, 'uploadPage']);
+$router->post('/w/{tenant}/upload-photo', [GuestController::class, 'upload']);
+$router->get('/w/{tenant}/trinh-chieu', [SlideshowController::class, 'index']);
+$router->get('/w/{tenant}/api/slideshow', [SlideshowController::class, 'feed']);
+$router->get('/w/{tenant}/{slug}', [HomeController::class, 'invite']);
 
 // Tuyến đường xác thực và quản trị
 $router->any('/login', [AuthController::class, 'login']);
@@ -145,6 +165,7 @@ $router->get('/admin/print', [PrintController::class, 'index']);
 
 $router->get('/admin/settings', [SettingsController::class, 'index']);
 $router->post('/admin/settings/save', [SettingsController::class, 'save']);
+$router->post('/admin/settings/slug', [SettingsController::class, 'updateSlug']);
 $router->post('/admin/settings/gdrive', [SettingsController::class, 'saveGoogleDrive']);
 $router->post('/admin/settings/gdrive-test', [SettingsController::class, 'testGoogleDrive']);
 $router->post('/admin/settings/music', [SettingsController::class, 'uploadMusic']);
@@ -154,4 +175,24 @@ $router->get('/admin/settings/backup', [SettingsController::class, 'backupDb']);
 // Đường dẫn rút gọn cho thiệp mời cá nhân hóa theo slug ở cấp gốc
 $router->get('/{slug}', [HomeController::class, 'invite']);
 
-$router->dispatch(new Request());
+$request = new Request();
+
+// Hỗ trợ tùy chọn Wildcard Subdomain (<slug>.<domain>) khi triển khai tên miền thật
+$reqPath = $request->path();
+if (!str_starts_with($reqPath, '/admin')
+    && !str_starts_with($reqPath, '/w/')
+    && !str_starts_with($reqPath, '/media/')
+    && !in_array($reqPath, ['/login', '/register', '/dang-nhap', '/dang-ky', '/health'], true)) {
+    $subSlug = TenantService::resolveSubdomainSlug(
+        (string) ($_SERVER['HTTP_HOST'] ?? ''),
+        (string) $app->config('app.root_domain', '')
+    );
+    if ($subSlug !== '') {
+        $subWedding = TenantService::findBySlug($app->masterDb(), $subSlug);
+        if ($subWedding !== null) {
+            $app->activateTenant($subWedding, true);
+        }
+    }
+}
+
+$router->dispatch($request);

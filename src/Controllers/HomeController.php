@@ -45,14 +45,14 @@ final class HomeController extends Controller
         if ($invite === null) {
             $redirected = $inviteModel->findByOldSlug($slug);
             if ($redirected !== null && !empty($redirected['slug'])) {
-                Response::redirect('/moi/' . rawurlencode((string) $redirected['slug']), 301);
+                Response::redirect($this->tenantUrl('moi/' . rawurlencode((string) $redirected['slug'])), 301);
             }
             // BR-03.2: Slug không tồn tại sẽ tự động fallback về lời chào chung thay vì báo lỗi 404.
             $this->renderWeddingPage(null);
             return;
         }
 
-        if ($this->currentAdmin() === null) {
+        if (!$this->isCurrentTenantOwner()) {
             $inviteModel->markOpened((int) $invite['id']);
         }
 
@@ -64,27 +64,28 @@ final class HomeController extends Controller
         $this->requireCsrf();
         $limiter = new RateLimiter($this->app->db());
         $ip = $this->request->ip();
+        $fallbackHome = $this->app->publicHomePath();
 
         if (!$limiter->allowed('site_unlock', $ip)) {
             $this->app->session()->flash('error', 'Bạn đã thử quá nhiều lần. Vui lòng đợi 15 phút.');
-            Response::redirect('/');
+            Response::redirect($fallbackHome);
         }
 
         $password = $this->request->rawInput('password');
         $hash = $this->settings->get('site_password_hash');
         if ($hash !== '' && password_verify($password, $hash)) {
             $limiter->clear('site_unlock', $ip);
-            $this->app->session()->set('site_unlocked', true);
-            $next = $this->request->input('next', '/thiep-cuoi');
+            $this->app->session()->set($this->tenantSessionKey('site_unlocked'), true);
+            $next = $this->request->input('next', $fallbackHome);
             if (!str_starts_with($next, '/') || str_starts_with($next, '//')) {
-                $next = '/thiep-cuoi';
+                $next = $fallbackHome;
             }
             Response::redirect($next);
         }
 
         $limiter->hit('site_unlock', $ip);
         $this->app->session()->flash('error', 'Mật khẩu truy cập trang chưa chính xác.');
-        Response::redirect('/');
+        Response::redirect($fallbackHome);
     }
 
     /** @param array<string, string> $params */
@@ -94,22 +95,24 @@ final class HomeController extends Controller
         $slug = (string) ($params['slug'] ?? '');
         $albumModel = new AlbumModel($this->app->db());
         $album = $albumModel->findBySlug($slug);
-        if ($album === null || ($album['visibility'] === 'hidden' && $this->currentAdmin() === null)) {
+        $isOwner = $this->isCurrentTenantOwner();
+        if ($album === null || ($album['visibility'] === 'hidden' && !$isOwner)) {
             Response::notFound();
         }
 
+        $albumPath = $this->tenantUrl('album/' . rawurlencode($slug));
         if (!$this->isAlbumUnlocked($album)) {
             $this->view('public/locked', [
                 'title' => 'Album được bảo vệ mật khẩu',
-                'actionUrl' => '/album/' . rawurlencode($slug) . '/unlock',
+                'actionUrl' => $albumPath . '/unlock',
                 'heading' => 'Album: ' . (string) $album['title'],
                 'subtitle' => 'Vui lòng nhập mật khẩu để xem hình ảnh trong album này.',
-                'next' => '/album/' . rawurlencode($slug),
+                'next' => $albumPath,
             ], 'bare');
         }
 
         $photoModel = new PhotoModel($this->app->db());
-        $photos = $photoModel->byAlbum((int) $album['id'], $this->currentAdmin() === null);
+        $photos = $photoModel->byAlbum((int) $album['id'], !$isOwner);
 
         $this->view('public/album', [
             'title' => (string) $album['title'],
@@ -130,37 +133,40 @@ final class HomeController extends Controller
             Response::notFound();
         }
 
+        $albumPath = $this->tenantUrl('album/' . rawurlencode($slug));
         $limiter = new RateLimiter($this->app->db());
         $ip = $this->request->ip();
         if (!$limiter->allowed('album_unlock', $ip)) {
             $this->app->session()->flash('error', 'Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.');
-            Response::redirect('/album/' . rawurlencode($slug));
+            Response::redirect($albumPath);
         }
 
         $password = $this->request->rawInput('password');
         if (!empty($album['password_hash']) && password_verify($password, (string) $album['password_hash'])) {
             $limiter->clear('album_unlock', $ip);
-            $unlocked = (array) $this->app->session()->get('unlocked_albums', []);
+            $sessionKey = $this->tenantSessionKey('unlocked_albums');
+            $unlocked = (array) $this->app->session()->get($sessionKey, []);
             $unlocked[] = (int) $album['id'];
-            $this->app->session()->set('unlocked_albums', array_values(array_unique($unlocked)));
-            Response::redirect('/album/' . rawurlencode($slug));
+            $this->app->session()->set($sessionKey, array_values(array_unique($unlocked)));
+            Response::redirect($albumPath);
         }
 
         $limiter->hit('album_unlock', $ip);
         $this->app->session()->flash('error', 'Mật khẩu album chưa chính xác.');
-        Response::redirect('/album/' . rawurlencode($slug));
+        Response::redirect($albumPath);
     }
 
     /** @param array<string, string> $params */
     public function downloadAlbumZip(array $params): void
     {
         $this->guardSiteLock();
-        if ($this->settings->get('album_download_enabled', '1') !== '1' && $this->currentAdmin() === null) {
+        $isOwner = $this->isCurrentTenantOwner();
+        if ($this->settings->get('album_download_enabled', '1') !== '1' && !$isOwner) {
             Response::notFound();
         }
         if (!class_exists(\ZipArchive::class)) {
             $this->app->session()->flash('error', 'Máy chủ chưa kích hoạt tiện ích nén ZIP.');
-            Response::redirect('/album/' . rawurlencode((string) ($params['slug'] ?? '')));
+            Response::redirect($this->tenantUrl('album/' . rawurlencode((string) ($params['slug'] ?? ''))));
         }
 
         $albumModel = new AlbumModel($this->app->db());
@@ -173,7 +179,7 @@ final class HomeController extends Controller
         $photos = $photoModel->byAlbum((int) $album['id'], true);
         if ($photos === []) {
             $this->app->session()->flash('error', 'Album hiện chưa có ảnh để tải xuống.');
-            Response::redirect('/album/' . rawurlencode((string) $album['slug']));
+            Response::redirect($this->tenantUrl('album/' . rawurlencode((string) $album['slug'])));
         }
 
         $tmpZip = tempnam(sys_get_temp_dir(), 'ic_zip_');
@@ -339,22 +345,25 @@ final class HomeController extends Controller
     /** @param array<string, mixed>|null $invite */
     private function renderWeddingPage(?array $invite): void
     {
-        $isAdmin = $this->currentAdmin() !== null;
-        $isDemoOrInvite = $this->request->path() === '/demo' || $invite !== null;
+        $isOwner = $this->isCurrentTenantOwner();
+        $path = $this->request->path();
+        $isPublicTenantRoute = str_starts_with($path, '/w/') || $this->app->tenantViaSubdomain();
+        $isDemoOrInvite = $path === '/demo' || $this->request->query('demo') === '1' || $invite !== null;
         $isGuestPreview = $this->request->query('preview') === 'guest'
             || $this->request->query('xem') === 'khach'
-            || $isDemoOrInvite;
-        $editMode = $isAdmin && !$isGuestPreview;
+            || $isDemoOrInvite
+            || $isPublicTenantRoute;
+        $editMode = $isOwner && !$isGuestPreview;
         $siteConfig = new SiteConfigService($this->app->db(), $this->settings);
 
-        if (!$isAdmin && $this->settings->get('is_published', '1') !== '1') {
+        if (!$isOwner && $this->settings->get('is_published', '1') !== '1') {
             $pub = $siteConfig->published();
             $this->view('public/locked', [
                 'title' => 'Trang cưới đang được hoàn thiện',
                 'heading' => (string) ($pub['groom_name'] ?? '') . ' & ' . (string) ($pub['bride_name'] ?? ''),
                 'subtitle' => 'Trang thiệp cưới đang được cập nhật nội dung và sẽ sớm mở đón Quý khách.',
                 'actionUrl' => '',
-                'next' => '/',
+                'next' => $this->app->publicHomePath(),
             ], 'bare', 503);
         }
 
@@ -453,7 +462,7 @@ final class HomeController extends Controller
             $voice['greeting']
         );
 
-        $checklistSummary = $isAdmin ? (new ChecklistModel($this->app->db()))->summary() : null;
+        $checklistSummary = $isOwner ? (new ChecklistModel($this->app->db()))->summary() : null;
         $onboardingChecklist = $editMode ? $siteConfig->onboardingChecklist() : null;
         $hasUnpublishedChanges = $editMode ? $siteConfig->hasUnpublishedChanges() : false;
 
@@ -473,7 +482,7 @@ final class HomeController extends Controller
             $uploadedTracks
         );
 
-        if ($isAdmin && !headers_sent()) {
+        if ($isOwner && !headers_sent()) {
             header('Cache-Control: no-store, no-cache, must-revalidate, private');
             header('Pragma: no-cache');
         }
@@ -520,16 +529,16 @@ final class HomeController extends Controller
 
     private function guardSiteLock(): void
     {
-        if ($this->currentAdmin() !== null) {
+        if ($this->isCurrentTenantOwner()) {
             return;
         }
         $hash = $this->settings->get('site_password_hash');
-        if ($hash !== '' && !$this->app->session()->get('site_unlocked', false)) {
+        if ($hash !== '' && !$this->app->session()->get($this->tenantSessionKey('site_unlocked'), false)) {
             $this->view('public/locked', [
                 'title' => 'Trang cưới riêng tư',
                 'heading' => $this->settings->get('groom_name') . ' & ' . $this->settings->get('bride_name'),
                 'subtitle' => 'Trang thiệp cưới này yêu cầu mật khẩu từ gia chủ để xem thông tin chi tiết.',
-                'actionUrl' => '/unlock',
+                'actionUrl' => $this->tenantUrl('unlock'),
                 'next' => $this->request->path(),
             ], 'bare');
         }
@@ -538,11 +547,11 @@ final class HomeController extends Controller
     /** @param array<string, mixed> $album */
     private function isAlbumUnlocked(array $album): bool
     {
-        if ($this->currentAdmin() !== null || $album['visibility'] === 'public') {
+        if ($this->isCurrentTenantOwner() || $album['visibility'] === 'public') {
             return true;
         }
         if ($album['visibility'] === 'password') {
-            $unlocked = (array) $this->app->session()->get('unlocked_albums', []);
+            $unlocked = (array) $this->app->session()->get($this->tenantSessionKey('unlocked_albums'), []);
             return in_array((int) $album['id'], $unlocked, true);
         }
 
