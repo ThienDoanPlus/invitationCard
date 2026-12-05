@@ -209,6 +209,12 @@
     margin: 10px auto 0;
 }
 
+.band-flourish {
+    display: block;
+    margin: 6px auto 8px;
+    color: #c79a44;
+}
+
 .band-date {
     margin: 0;
     font-size: 0.86rem;
@@ -284,6 +290,27 @@
     display: none;
 }
 
+.sheet-filigree-corner {
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    color: color-mix(in srgb, var(--accent) 72%, #c9a14d);
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.85;
+}
+
+.sheet-filigree-corner.is-tl { top: 14px; left: 14px; }
+.sheet-filigree-corner.is-tr { top: 14px; right: 14px; transform: scaleX(-1); }
+.sheet-filigree-corner.is-bl { bottom: 14px; left: 14px; transform: scaleY(-1); }
+.sheet-filigree-corner.is-br { bottom: 14px; right: 14px; transform: scale(-1); }
+
+/* Ẩn 2 góc trên ở dạng vòm cong để không chạm mép bo tròn; hiện đủ 4 góc ở thiệp vuông/chữ nhật & VIP */
+.invite-overlay:not(.is-vip-sheet):not(.style-minimal-frame):not(.style-editorial-issue):not(.style-cinema-ticket):not(.style-zen-letter) .sheet-filigree-corner.is-tl,
+.invite-overlay:not(.is-vip-sheet):not(.style-minimal-frame):not(.style-editorial-issue):not(.style-cinema-ticket):not(.style-zen-letter) .sheet-filigree-corner.is-tr {
+    display: none;
+}
+
 .sheet-ornament {
     display: block;
     margin: 0 auto 12px;
@@ -302,6 +329,24 @@
 .sheet-crest-sprig {
     flex-shrink: 0;
     opacity: 0.88;
+}
+
+.sheet-crest-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 0 auto 16px;
+    color: var(--accent);
+}
+
+.sheet-crest-wing {
+    flex-shrink: 0;
+    opacity: 0.88;
+}
+
+.sheet-crest-wing.is-right {
+    transform: scaleX(-1);
 }
 
 .sheet-crest {
@@ -372,6 +417,18 @@
 .sheet-bottom-ornament svg {
     display: block;
     max-width: 100%;
+}
+
+.sheet-divider-svg {
+    display: block;
+    max-width: 100%;
+}
+
+.sheet-footer-ornament {
+    display: block;
+    margin: 14px auto 14px;
+    color: var(--accent);
+    opacity: 0.85;
 }
 
 .sheet-ceremony-label {
