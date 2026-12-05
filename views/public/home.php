@@ -292,12 +292,12 @@ $defaultItem = $showcaseItems[4] ?? $showcaseItems[0];
                 <?php foreach ($guides as $gSlug => $guide): ?>
                     <a href="/cam-nang/<?= $e($gSlug) ?>"
                        class="lp-guide-cover-card"
-                       aria-label="<?= $e($guide['title']) ?>"
-                       title="<?= $e($guide['title']) ?>">
+                       aria-label="<?= $e($guide['title']) ?>">
                         <img src="<?= $e($asset((string) ($guide['image'] ?? 'assets/img/landing/guide-kinh-nghiem.jpg'))) ?>"
                              alt="<?= $e($guide['title']) ?>"
                              loading="lazy">
-                        <span class="lp-guide-cover-hover" aria-hidden="true">
+                        <span class="lp-guide-cover-badge"><?= $e($guide['category']) ?> &middot; <?= $e($guide['read_time']) ?></span>
+                        <span class="lp-guide-cover-overlay">
                             <strong><?= $e($guide['title']) ?></strong>
                             <em><?= $e($lang->t('home.guide_read')) ?></em>
                         </span>
