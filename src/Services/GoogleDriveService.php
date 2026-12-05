@@ -48,9 +48,20 @@ final class GoogleDriveService
         return '';
     }
 
-    public static function isValidWebhookUrl(string $url): bool
+    public static function normalizeWebhookUrl(string $url): string
     {
         $clean = trim($url);
+        if ($clean === '') {
+            return '';
+        }
+
+        // Bỏ đoạn /u/0/ (phát sinh khi trình duyệt đăng nhập nhiều tài khoản Google)
+        return preg_replace('#^(https://script\.google\.com/macros)/u/\d+/(s/)#i', '$1/$2', $clean) ?? $clean;
+    }
+
+    public static function isValidWebhookUrl(string $url): bool
+    {
+        $clean = self::normalizeWebhookUrl($url);
         if ($clean === '' || filter_var($clean, FILTER_VALIDATE_URL) === false) {
             return false;
         }
@@ -89,7 +100,7 @@ final class GoogleDriveService
             $settings = new SettingModel(App::get()->db());
         }
 
-        $webhook = trim($settings->get('gdrive_webhook_url'));
+        $webhook = self::normalizeWebhookUrl($settings->get('gdrive_webhook_url'));
         $secret = trim($settings->get('gdrive_secret'));
         $enabled = $settings->get('gdrive_enabled', '0') === '1'
             && self::isValidWebhookUrl($webhook)
@@ -190,10 +201,17 @@ final class GoogleDriveService
      */
     public static function testConnection(string $webhookUrl, string $secret, string $folderId = ''): array
     {
-        if (!self::isValidWebhookUrl($webhookUrl)) {
+        $normalized = self::normalizeWebhookUrl($webhookUrl);
+        if (!self::isValidWebhookUrl($normalized)) {
             return [
                 'ok' => false,
                 'message' => 'URL phải là đường dẫn Google Apps Script hợp lệ (bắt đầu bằng https://script.google.com/macros/...).',
+            ];
+        }
+        if (str_ends_with((string) (parse_url($normalized, PHP_URL_PATH) ?? ''), '/dev')) {
+            return [
+                'ok' => false,
+                'message' => 'Bạn đang dán URL chạy thử (/dev). Vui lòng dùng URL ứng dụng web chính thức kết thúc bằng /exec.',
             ];
         }
         if (trim($secret) === '') {
@@ -203,7 +221,7 @@ final class GoogleDriveService
             ];
         }
 
-        $resp = self::postJson(trim($webhookUrl), [
+        $resp = self::postJson($normalized, [
             'action' => 'ping',
             'token' => trim($secret),
             'folder_id' => self::extractFolderId($folderId),

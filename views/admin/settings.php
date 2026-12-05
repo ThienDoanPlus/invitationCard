@@ -337,11 +337,23 @@
         <summary>Hướng dẫn thiết lập Google Drive miễn phí trong 2 phút &amp; Mã Google Apps Script (Code.gs)</summary>
         <div class="gdrive-guide-body">
             <ol class="gdrive-steps">
-                <li>Truy cập <a href="https://script.google.com/" target="_blank" rel="noopener noreferrer">script.google.com</a> bằng tài khoản Google của cặp đôi, bấm <strong>Dự án mới</strong>.</li>
+                <li>Truy cập <a href="https://script.google.com/" target="_blank" rel="noopener noreferrer">script.google.com</a> bằng tài khoản Gmail cá nhân của cặp đôi, bấm <strong>Dự án mới</strong>.</li>
                 <li>Xóa mã mẫu và dán toàn bộ đoạn mã bên dưới vào tệp <code>Code.gs</code>, sau đó bấm <strong>Lưu</strong>.</li>
                 <li>Bấm <strong>Triển khai (Deploy)</strong> &rarr; <strong>Tùy chọn triển khai mới</strong> &rarr; chọn loại <strong>Ứng dụng web (Web app)</strong>. Chọn Thực thi dưới tên: <strong>Tôi (Me)</strong> và Ai có quyền truy cập: <strong>Bất kỳ ai (Anyone)</strong> &rarr; bấm <strong>Triển khai</strong> và cấp quyền truy cập Drive.</li>
-                <li>Sao chép <strong>URL ứng dụng web</strong> (dạng <code>https://script.google.com/macros/s/.../exec</code>), dán vào ô phía trên, bấm <strong>Kiểm tra kết nối</strong> rồi bật lưu trữ.</li>
+                <li>Sao chép <strong>URL ứng dụng web</strong> (dạng <code>https://script.google.com/macros/s/.../exec</code>), dán vào ô phía trên, bấm <strong>Kiểm tra kết nối</strong> rồi tick bật lưu trữ và bấm <strong>Lưu cấu hình</strong>.</li>
             </ol>
+
+            <div class="gdrive-notes-box">
+                <h4>Lưu ý xử lý nhanh nếu gặp cảnh báo hoặc lỗi kết nối</h4>
+                <ul>
+                    <li><strong>Hiện màn hình "Google hasn't verified this app" khi ủy quyền:</strong> Đây là cảnh báo mặc định của Google cho mọi script cá nhân bạn tự tạo (tài khoản nhà phát triển chính là Gmail của bạn). Bấm <strong>Advanced (Nâng cao)</strong> &rarr; <strong>Go to &lt;Tên dự án&gt; (unsafe)</strong> &rarr; <strong>Allow (Cho phép)</strong>. Chỉ cần làm 1 lần duy nhất, khách mời sẽ không bao giờ thấy màn hình này.</li>
+                    <li><strong>Báo lỗi chưa bật quyền "Bất kỳ ai (Anyone)":</strong> Kiểm tra lại mục <em>Ai có quyền truy cập</em> phải chọn dòng cuối cùng là <strong>Bất kỳ ai (Anyone)</strong>, không chọn nhầm <em>Bất kỳ ai có Tài khoản Google</em>. Khi sửa lại quyền, vào <strong>Triển khai &rarr; Quản lý các tệp triển khai &rarr; biểu tượng cây bút Sửa &rarr; chọn Phiên bản: Phiên bản mới (New version) &rarr; Triển khai</strong>.</li>
+                    <li><strong>Dán nhầm link chạy thử <code>/dev</code> hoặc link nhiều tài khoản <code>/u/0/</code>:</strong> Bắt buộc dùng URL triển khai chính thức kết thúc bằng <code>/exec</code> (hệ thống tự bỏ <code>/u/0/</code> nếu có).</li>
+                    <li><strong>Tài khoản công ty / trường học (Google Workspace):</strong> Một số tổ chức khóa quyền <em>Bất kỳ ai</em> — hãy dùng tài khoản <code>@gmail.com</code> cá nhân để thiết lập nhanh nhất.</li>
+                    <li><strong>Lỗi "Sai mã bảo mật (Secret Token)":</strong> Chuỗi <code>SECRET_TOKEN</code> trong tệp <code>Code.gs</code> phải khớp hoàn toàn với ô <em>Mã bảo mật</em> phía trên (bấm <strong>Sao chép mã Apps Script</strong> để lấy mã đã điền sẵn).</li>
+                </ul>
+            </div>
+
             <div class="row-actions" style="margin-bottom:8px">
                 <button type="button" class="btn btn-outline btn-xs" data-gdrive-copy-script>Sao chép mã Apps Script</button>
             </div>

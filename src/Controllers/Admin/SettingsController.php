@@ -272,7 +272,7 @@ final class SettingsController extends Controller
         $this->requireCsrf();
 
         $enabled = $this->request->input('gdrive_enabled') === '1';
-        $webhookUrl = trim($this->request->rawInput('gdrive_webhook_url'));
+        $webhookUrl = GoogleDriveService::normalizeWebhookUrl($this->request->rawInput('gdrive_webhook_url'));
         $secret = trim($this->request->rawInput('gdrive_secret'));
         $folderRaw = trim($this->request->rawInput('gdrive_folder_id'));
         $folderId = GoogleDriveService::extractFolderId($folderRaw);

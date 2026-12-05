@@ -787,6 +787,39 @@
     line-height: 1.5;
 }
 
+.gdrive-notes-box {
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border-radius: 9px;
+    border: 1px solid #f0d7a7;
+    background: #fffbeb;
+    color: #451a03;
+    font-size: 0.83rem;
+    line-height: 1.55;
+}
+
+.gdrive-notes-box h4 {
+    margin: 0 0 8px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #78350f;
+}
+
+.gdrive-notes-box ul {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 6px;
+}
+
+.gdrive-notes-box code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(180, 83, 9, 0.1);
+    color: #92400e;
+    font-size: 0.8rem;
+}
+
 .gdrive-code-box {
     margin: 0;
     padding: 12px 14px;
