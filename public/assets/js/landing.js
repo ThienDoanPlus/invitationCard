@@ -133,4 +133,40 @@
         });
         menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeMenu));
     }
+
+    /* Nút cuộn nhanh lên đầu trang (Auto Top) kèm vòng tiến trình đọc */
+    const backTopBtn = document.querySelector('[data-back-top]');
+    if (backTopBtn) {
+        const progressCircle = backTopBtn.querySelector('[data-back-top-progress]');
+        const radius = 21;
+        const circumference = 2 * Math.PI * radius;
+        if (progressCircle) {
+            progressCircle.style.strokeDasharray = String(circumference);
+            progressCircle.style.strokeDashoffset = String(circumference);
+        }
+
+        let ticking = false;
+        const syncBackTop = () => {
+            ticking = false;
+            const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+            const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const ratio = Math.max(0, Math.min(1, scrollY / docH));
+            backTopBtn.classList.toggle('is-visible', scrollY > 260);
+            if (progressCircle) {
+                progressCircle.style.strokeDashoffset = String(circumference * (1 - ratio));
+            }
+        };
+
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                ticking = true;
+                requestAnimationFrame(syncBackTop);
+            }
+        }, { passive: true });
+        syncBackTop();
+
+        backTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
 })();

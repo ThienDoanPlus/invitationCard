@@ -154,12 +154,13 @@ $renderBlockBar = static fn (string $blockKey, string $label): string => '';
 
 $themeFamily = ThemeSectionMotifService::family((string) $theme);
 $themeOrnamentSvg = ThemeSectionMotifService::ornament((string) $theme);
+$themeCornerSvg = ThemeSectionMotifService::cornerFiligree((string) $theme);
 $renderOrnament = static fn (): string => $themeOrnamentSvg;
 
-$renderCornerBrackets = static fn (): string => '<span class="corner-bracket cb-tl" aria-hidden="true"></span>'
-    . '<span class="corner-bracket cb-tr" aria-hidden="true"></span>'
-    . '<span class="corner-bracket cb-bl" aria-hidden="true"></span>'
-    . '<span class="corner-bracket cb-br" aria-hidden="true"></span>';
+$renderCornerBrackets = static fn (): string => '<span class="corner-bracket corner-bracket--svg cb-tl" aria-hidden="true">' . $themeCornerSvg . '</span>'
+    . '<span class="corner-bracket corner-bracket--svg cb-tr" aria-hidden="true">' . $themeCornerSvg . '</span>'
+    . '<span class="corner-bracket corner-bracket--svg cb-bl" aria-hidden="true">' . $themeCornerSvg . '</span>'
+    . '<span class="corner-bracket corner-bracket--svg cb-br" aria-hidden="true">' . $themeCornerSvg . '</span>';
 
 $heroSlot = $slotImages['hero'] ?? null;
 $heroLeftSlot = $slotImages['hero_left'] ?? null;
@@ -824,6 +825,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
 
             <div class="couple-split-layout">
                 <article class="person-card person-card--editorial">
+                    <?= $renderCornerBrackets() ?>
                     <div class="ribbon-badge"><span><?= $e($lang->t('couple.groom_side')) ?></span></div>
                     <div class="slot-frame-wrap person-photo-wrap">
                         <div class="person-photo-slot media-slot has-image" data-slot-box="groom" data-zoom="<?= sprintf('%.2f', (float) ($groomSlot['zoom'] ?? 1.0)) ?>">
@@ -851,6 +853,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                 </div>
 
                 <article class="person-card person-card--editorial">
+                    <?= $renderCornerBrackets() ?>
                     <div class="ribbon-badge"><span><?= $e($lang->t('couple.bride_side')) ?></span></div>
                     <div class="slot-frame-wrap person-photo-wrap">
                         <div class="person-photo-slot media-slot has-image" data-slot-box="bride" data-zoom="<?= sprintf('%.2f', (float) ($brideSlot['zoom'] ?? 1.0)) ?>">
@@ -1030,6 +1033,7 @@ $renderHeroCta = static function () use ($isBlockOn, $settings, $giftAccounts, $
                              data-ev-map="<?= $e($ev['map_url'] ?? '') ?>"
                              data-ev-coords="<?= $e($ev['coords'] ?? '') ?>">
                         <div class="venue-card-top">
+                            <?= $renderCornerBrackets() ?>
                             <div class="venue-card-inner">
                                 <p class="event-time">
                                     <span <?= $editMode ? 'contenteditable="true" data-ev-field="time"' : '' ?>><?= $e($ev['time'] ?? '') ?></span>

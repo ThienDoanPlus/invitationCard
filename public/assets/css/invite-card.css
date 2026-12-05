@@ -22,24 +22,24 @@
 }
 
 .invite-stage {
-    width: min(440px, 100%);
+    width: min(620px, 96vw);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 16px;
+    gap: 18px;
     margin: auto;
 }
 
 .invite-envelope {
     position: relative;
-    width: min(350px, 100%);
-    min-height: 486px;
-    perspective: 1400px;
+    width: min(460px, 94vw);
+    min-height: 580px;
+    perspective: 1600px;
     transition: width 0.55s ease, min-height 0.55s ease;
 }
 
 .invite-overlay.is-opened .invite-envelope {
-    width: min(430px, 100%);
+    width: min(580px, 95vw);
     min-height: auto;
 }
 
@@ -137,15 +137,17 @@
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 58px;
+    bottom: 68px;
     z-index: 5;
-    padding: 34px 22px 22px;
+    padding: 42px 28px 26px;
     text-align: center;
-    background: linear-gradient(180deg, #fffcf6, #f7efe0);
+    background:
+        radial-gradient(circle at 50% 0%, rgba(215, 178, 105, 0.14), transparent 62%),
+        linear-gradient(180deg, #fffdf8, #f7eedc);
     color: #362016;
     border-top: 2px solid #d7b269;
     border-bottom: 2px solid #d7b269;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24), inset 0 4px 0 rgba(215, 178, 105, 0.22), inset 0 -4px 0 rgba(215, 178, 105, 0.22);
     cursor: pointer;
     transition: opacity 0.35s ease, transform 0.45s ease;
 }
@@ -157,31 +159,32 @@
 
 .wax-seal-btn {
     position: absolute;
-    top: -30px;
+    top: -36px;
     left: 50%;
     transform: translateX(-50%);
-    width: 58px;
-    height: 58px;
+    width: 72px;
+    height: 72px;
     border-radius: 50%;
-    border: 2px solid #f7e4b2;
-    background: radial-gradient(circle at 32% 30%, #f3d78f, #c7963e 65%, #936a20);
+    border: 2.5px solid #f7e4b2;
+    background: radial-gradient(circle at 32% 28%, #fae3a2, #ce9a3e 62%, #8e631a);
     color: #fffaf0;
     font-family: 'Prata', var(--font-display);
-    font-size: 0.85rem;
+    font-size: 0.96rem;
     letter-spacing: 0.06em;
     cursor: pointer;
-    box-shadow: 0 6px 18px rgba(45, 24, 6, 0.36), inset 0 0 0 4px rgba(255, 245, 215, 0.25);
-    transition: transform 0.25s ease;
+    box-shadow: 0 10px 24px rgba(45, 24, 6, 0.42), 0 0 0 5px rgba(215, 178, 105, 0.28), inset 0 0 0 5px rgba(255, 245, 215, 0.28);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .wax-seal-btn:hover {
-    transform: translateX(-50%) scale(1.06);
+    transform: translateX(-50%) scale(1.07);
+    box-shadow: 0 12px 28px rgba(45, 24, 6, 0.48), 0 0 0 7px rgba(215, 178, 105, 0.36), inset 0 0 0 5px rgba(255, 245, 215, 0.34);
 }
 
 .band-kicker {
     margin: 0 0 6px;
-    font-size: 0.68rem;
-    letter-spacing: 0.26em;
+    font-size: 0.72rem;
+    letter-spacing: 0.28em;
     color: #8b6a4e;
     font-weight: 600;
 }
@@ -189,31 +192,47 @@
 .band-guest {
     margin: 0 0 6px;
     font-family: 'Prata', var(--font-display);
-    font-size: 1.4rem;
+    font-size: 1.65rem;
     color: var(--accent);
     line-height: 1.25;
 }
 
+.band-trim {
+    display: block;
+    width: 72%;
+    height: 1px;
+    margin: 0 auto 10px;
+    background: linear-gradient(90deg, transparent, rgba(215, 178, 105, 0.72), transparent);
+}
+
+.band-trim--bottom {
+    margin: 10px auto 0;
+}
+
 .band-date {
     margin: 0;
-    font-size: 0.78rem;
-    letter-spacing: 0.2em;
+    font-size: 0.86rem;
+    letter-spacing: 0.22em;
     color: #7c5f48;
+    font-weight: 600;
 }
 
 /* TỜ THIỆP VÒM NGÀ BÊN TRONG KHI ĐÃ MỞ */
 .invite-arch-sheet {
     position: absolute;
     inset: 0;
-    max-height: 486px;
+    max-height: 580px;
     overflow: hidden;
     z-index: 3;
-    background: var(--surface, #fffaf0);
+    background:
+        radial-gradient(circle at 50% 10%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 48%),
+        radial-gradient(circle at 50% 92%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 46%),
+        var(--surface, #fffaf0);
     color: var(--card-text-color, var(--text));
-    border-radius: 210px 210px 14px 14px;
-    padding: 12px;
-    border: 1px solid color-mix(in srgb, var(--accent) 42%, #d4af64);
-    box-shadow: 0 28px 70px rgba(15, 10, 8, 0.28);
+    border-radius: 260px 260px 18px 18px;
+    padding: 16px;
+    border: 1.5px solid color-mix(in srgb, var(--accent) 52%, #d4af64);
+    box-shadow: 0 34px 86px rgba(15, 10, 8, 0.34), 0 0 0 1px rgba(212, 175, 100, 0.28);
     opacity: 0;
     transform: translateY(28px) scale(0.95);
     pointer-events: none;
@@ -231,29 +250,74 @@
 }
 
 .arch-sheet-inner {
-    border: 1px solid color-mix(in srgb, var(--accent) 28%, #d4af64);
-    border-radius: 200px 200px 10px 10px;
-    padding: 32px 24px 26px;
+    position: relative;
+    border: 1.5px solid color-mix(in srgb, var(--accent) 40%, #d4af64);
+    box-shadow:
+        inset 0 0 0 5px color-mix(in srgb, var(--surface, #fffaf0) 90%, transparent),
+        inset 0 0 0 6px color-mix(in srgb, var(--accent) 26%, #d4af64);
+    border-radius: 248px 248px 14px 14px;
+    padding: 46px 42px 36px;
     text-align: center;
+    background-image:
+        radial-gradient(color-mix(in srgb, var(--accent) 9%, transparent) 1px, transparent 1px);
+    background-size: 24px 24px;
+}
+
+.sheet-corner {
+    position: absolute;
+    width: 54px;
+    height: 54px;
+    color: color-mix(in srgb, var(--accent) 74%, #c9a14d);
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.85;
+}
+
+.sheet-corner.is-tl { top: 14px; left: 14px; }
+.sheet-corner.is-tr { top: 14px; right: 14px; transform: scaleX(-1); }
+.sheet-corner.is-bl { bottom: 14px; left: 14px; transform: scaleY(-1); }
+.sheet-corner.is-br { bottom: 14px; right: 14px; transform: scale(-1); }
+
+/* Ẩn 2 góc trên ở dạng vòm cong để không chạm mép bo tròn; hiện đủ 4 góc ở thiệp vuông/chữ nhật & VIP */
+.invite-overlay:not(.is-vip-sheet):not(.style-minimal-frame):not(.style-editorial-issue):not(.style-cinema-ticket):not(.style-zen-letter) .sheet-corner.is-tl,
+.invite-overlay:not(.is-vip-sheet):not(.style-minimal-frame):not(.style-editorial-issue):not(.style-cinema-ticket):not(.style-zen-letter) .sheet-corner.is-tr {
+    display: none;
 }
 
 .sheet-ornament {
     display: block;
-    margin: 0 auto 10px;
+    margin: 0 auto 12px;
     color: var(--accent);
 }
 
+.sheet-crest-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 0 auto 16px;
+    color: var(--accent);
+}
+
+.sheet-crest-sprig {
+    flex-shrink: 0;
+    opacity: 0.88;
+}
+
 .sheet-crest {
-    width: 48px;
-    height: 48px;
-    margin: 0 auto 12px;
+    width: 64px;
+    height: 64px;
+    margin: 0;
     border-radius: 50%;
-    border: 1px solid color-mix(in srgb, var(--accent) 55%, #d4af64);
-    box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px color-mix(in srgb, var(--accent) 30%, #d4af64);
+    border: 1.5px solid color-mix(in srgb, var(--accent) 62%, #d4af64);
+    box-shadow:
+        inset 0 0 0 4px var(--surface),
+        inset 0 0 0 5px color-mix(in srgb, var(--accent) 36%, #d4af64),
+        0 6px 18px color-mix(in srgb, var(--accent) 16%, transparent);
     display: grid;
     place-items: center;
     font-family: 'Prata', var(--font-display);
-    font-size: 0.78rem;
+    font-size: 0.92rem;
     color: var(--accent);
 }
 
@@ -267,58 +331,77 @@
 }
 
 .sheet-greeting {
-    margin: 0 0 8px;
+    margin: 0 0 10px;
     font-family: 'Prata', var(--font-display);
-    font-size: var(--card-font-size, 20px);
+    font-size: max(var(--card-font-size, 22px), 22px);
     color: var(--accent);
-    line-height: 1.3;
+    line-height: 1.28;
 }
 
 .sheet-body {
-    margin: 0 auto 14px;
-    max-width: 320px;
+    margin: 0 auto 16px;
+    max-width: 440px;
     font-family: 'Lora', serif;
     font-style: italic;
-    font-size: 0.88rem;
-    line-height: 1.55;
+    font-size: 0.96rem;
+    line-height: 1.62;
     color: var(--text-muted);
 }
 
 .sheet-divider {
-    width: 68px;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    margin: 12px auto 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 14px auto 16px;
+    color: var(--accent);
+}
+
+.sheet-divider svg {
+    display: block;
+    max-width: 100%;
+}
+
+.sheet-bottom-ornament {
+    display: flex;
+    justify-content: center;
+    margin: 14px auto 14px;
+    color: var(--accent);
+    opacity: 0.85;
+}
+
+.sheet-bottom-ornament svg {
+    display: block;
+    max-width: 100%;
 }
 
 .sheet-ceremony-label {
-    margin: 0 0 6px;
-    font-size: 0.68rem;
-    letter-spacing: 0.26em;
+    margin: 0 0 8px;
+    font-size: 0.74rem;
+    letter-spacing: 0.28em;
     text-transform: uppercase;
     color: var(--text-muted);
 }
 
 .sheet-couple {
-    margin: 0 0 8px;
+    margin: 0 0 10px;
     font-family: 'Prata', var(--font-display);
-    font-size: clamp(1.38rem, 4.4vw, 1.85rem);
+    font-size: clamp(1.72rem, 4.6vw, 2.38rem);
     font-weight: 400;
-    line-height: 1.25;
+    line-height: 1.22;
     color: var(--card-text-color, var(--text));
 }
 
 .sheet-couple span {
     font-family: 'Great Vibes', var(--font-display);
     color: var(--accent);
-    font-size: 1.15em;
-    margin: 0 4px;
+    font-size: 1.18em;
+    margin: 0 6px;
 }
 
 .sheet-time-line {
-    margin: 0 0 8px;
-    font-size: 0.78rem;
-    letter-spacing: 0.14em;
+    margin: 0 0 10px;
+    font-size: 0.84rem;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--text-muted);
 }
@@ -326,18 +409,18 @@
 .sheet-date-pipes {
     display: inline-flex;
     align-items: center;
-    gap: 12px;
-    margin: 0 0 6px;
+    gap: 16px;
+    margin: 0 0 8px;
     font-family: 'Prata', var(--font-display);
-    font-size: 1.55rem;
+    font-size: clamp(1.75rem, 4.4vw, 2.15rem);
     color: var(--card-text-color, var(--text));
 }
 
 .sheet-date-pipes i {
     display: block;
-    width: 1px;
-    height: 22px;
-    background: color-mix(in srgb, var(--accent) 55%, #d4af64);
+    width: 1.5px;
+    height: 26px;
+    background: color-mix(in srgb, var(--accent) 62%, #d4af64);
 }
 
 .sheet-lunar {
@@ -376,19 +459,19 @@
 }
 
 .invite-envelope .sheet-body {
-    font-size: calc(0.88rem * var(--card-font-scale, 1));
+    font-size: calc(0.96rem * var(--card-font-scale, 1));
 }
 
 .invite-envelope .sheet-couple {
-    font-size: calc(clamp(1.38rem, 4.4vw, 1.85rem) * var(--card-font-scale, 1));
+    font-size: calc(clamp(1.72rem, 4.6vw, 2.38rem) * var(--card-font-scale, 1));
 }
 
 .invite-envelope .sheet-time-line {
-    font-size: calc(0.78rem * var(--card-font-scale, 1));
+    font-size: calc(0.84rem * var(--card-font-scale, 1));
 }
 
 .invite-envelope .sheet-lunar {
-    font-size: calc(0.8rem * var(--card-font-scale, 1));
+    font-size: calc(0.86rem * var(--card-font-scale, 1));
 }
 
 .sheet-venue-title {
@@ -403,16 +486,30 @@
 }
 
 .sheet-venue-addr {
-    margin: 0 0 6px;
+    margin: 0 0 8px;
     color: var(--text-muted);
-    font-size: 0.8rem;
+    font-size: 0.85rem;
 }
 
 .sheet-map-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
     font-size: 0.8rem;
     font-weight: 600;
     color: var(--accent);
-    text-decoration: underline;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sheet-map-link:hover {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    text-decoration: none;
 }
 
 /* RSVP nội tuyến ngay trong thiệp mở đầu */
@@ -560,44 +657,44 @@
    10 MẪU THIỆP MỞ ĐẦU VIP (31–40 BẢN ONLINE — THIẾT KẾ RIÊNG BIỆT)
    ========================================================================== */
 .invite-overlay.is-vip-sheet {
-    padding: 26px 16px;
+    padding: 28px 16px;
     align-items: start;
 }
 
 .invite-overlay.is-vip-sheet .invite-stage {
-    width: min(472px, 100%);
+    width: min(620px, 96vw);
 }
 
 .invite-overlay.is-vip-sheet .invite-envelope {
-    width: min(464px, 100%);
+    width: min(600px, 95vw);
     min-height: auto;
 }
 
 .invite-overlay.is-vip-sheet .invite-arch-sheet {
-    border-radius: 6px;
-    padding: 8px;
+    border-radius: 8px;
+    padding: 12px;
 }
 
 .invite-overlay.is-vip-sheet .arch-sheet-inner {
     position: relative;
-    border-radius: 4px;
-    padding: 36px 28px 30px;
+    border-radius: 6px;
+    padding: 46px 42px 38px;
 }
 
 .invite-overlay.is-vip-sheet .sheet-greeting {
-    font-size: clamp(1.9rem, 5vw, 2.55rem);
+    font-size: clamp(2.05rem, 5.2vw, 2.75rem);
     line-height: 1.16;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
 }
 
 .invite-overlay.is-vip-sheet .sheet-couple {
-    font-size: clamp(1.55rem, 4.4vw, 2.1rem);
-    margin-bottom: 12px;
+    font-size: clamp(1.85rem, 4.8vw, 2.5rem);
+    margin-bottom: 14px;
 }
 
 .invite-overlay.is-vip-sheet .sheet-date-pipes {
-    font-size: clamp(1.65rem, 4.6vw, 2.15rem);
-    gap: 14px;
+    font-size: clamp(1.85rem, 4.8vw, 2.35rem);
+    gap: 16px;
 }
 
 /* 31. Thiệp Gatsby dạ tiệc (art-deco-gala) */
@@ -651,9 +748,9 @@
 .vip-octagon-photo {
     position: relative;
     z-index: 2;
-    width: 138px;
-    height: 138px;
-    padding: 3px;
+    width: 168px;
+    height: 168px;
+    padding: 3.5px;
     background: #d8b666;
     clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
 }
@@ -691,11 +788,7 @@
     transform: rotate(45deg);
 }
 .style-art-deco-gala .sheet-divider {
-    width: 150px;
-    height: 3px;
-    border-top: 1px solid #d8b666;
-    border-bottom: 1px solid rgba(216, 182, 102, 0.45);
-    background: none;
+    color: #d8b666;
 }
 .style-art-deco-gala .sheet-enter-btn,
 .style-art-deco-gala .invite-skip-btn {
@@ -764,8 +857,8 @@
 }
 
 .vip-imperial-photo {
-    width: 146px;
-    height: 146px;
+    width: 172px;
+    height: 172px;
     border-radius: 50%;
     padding: 4px;
     border: 3px solid #1b3d7a;
@@ -1453,19 +1546,19 @@
 }
 
 .vip-peacock-fan {
-    width: 82px;
+    width: 98px;
     height: auto;
     flex-shrink: 0;
-    margin-inline: -24px;
+    margin-inline: -28px;
     z-index: 3;
     pointer-events: none;
 }
 
 .vip-emerald-arch {
     position: relative;
-    width: 176px;
+    width: 206px;
     aspect-ratio: 220 / 260;
-    padding: 8px;
+    padding: 9px;
 }
 
 .vip-emerald-outline {
@@ -1550,13 +1643,23 @@
     }
 
     .invite-envelope {
-        width: min(320px, 100%);
-        min-height: 416px;
+        width: min(360px, 100%);
+        min-height: 460px;
+    }
+
+    .sheet-corner {
+        width: 38px;
+        height: 38px;
+    }
+
+    .sheet-crest-sprig {
+        width: 40px;
+        height: 18px;
     }
 
     .env-belly-band {
-        bottom: 42px;
-        padding: 28px 16px 18px;
+        bottom: 46px;
+        padding: 32px 16px 18px;
     }
 
     .band-guest {

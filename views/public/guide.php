@@ -75,3 +75,18 @@
         <?php endif; ?>
     </div>
 </main>
+
+<button type="button"
+        class="lp-back-top"
+        id="lp-back-top"
+        data-back-top
+        aria-label="Lên đầu trang"
+        title="Lên đầu trang">
+    <svg class="lp-back-top-ring" viewBox="0 0 48 48" aria-hidden="true">
+        <circle class="lp-back-top-track" cx="24" cy="24" r="21"/>
+        <circle class="lp-back-top-progress" cx="24" cy="24" r="21" data-back-top-progress/>
+    </svg>
+    <svg class="lp-back-top-arrow" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 15.5 V4.5 M5.2 9.2 L10 4.4 L14.8 9.2"/>
+    </svg>
+</button>
