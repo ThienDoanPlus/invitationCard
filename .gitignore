@@ -1,9 +1,13 @@
 # Tệp cấu hình môi trường và dữ liệu vận hành
 .env
+.env.*
+!.env.example
+docker-compose.override.yml
 storage/database/*.db
 storage/database/*.db-wal
 storage/database/*.db-shm
 storage/database/*.db-journal
+storage/database/*.sqlite*
 storage/database/backups/*
 !storage/database/backups/.gitkeep
 storage/tenants/*
@@ -14,10 +18,17 @@ storage/logs/*
 !storage/logs/.gitkeep
 storage/uploads/photos/*
 !storage/uploads/photos/.gitkeep
+storage/uploads/guest_photos/*
+!storage/uploads/guest_photos/.gitkeep
 storage/uploads/media/*
 !storage/uploads/media/.gitkeep
 storage/cache/*
 !storage/cache/.gitkeep
+
+# Thư mục phụ thuộc và nhật ký phát sinh
+vendor/
+node_modules/
+*.log
 
 # Tệp hệ điều hành và trình soạn thảo
 .DS_Store
